@@ -91,8 +91,9 @@ export function useRevealOnScroll() {
             const delay = parseFloat(el.dataset.revealDelay || "0");
             gsap.from(el, {
               opacity: 0,
-              y: 34,
-              duration: 1,
+              y: 64,
+              scale: 0.975,
+              duration: 1.25,
               ease: "power3.out",
               delay,
               stagger: parseFloat(el.dataset.revealStagger || "0"),

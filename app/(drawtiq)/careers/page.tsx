@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Faq } from "@/components/faq";
-import { getCareersFaqs, getCareersPerks, getCareersProcess, getCareersRoles, getGlobalSettings } from "@/lib/content/cms";
+import { getCareersFaqs, getCareersPerks, getCareersProcess, getGlobalSettings } from "@/lib/content/cms";
+import { getCareerRoles } from "@/lib/content/careers";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
@@ -30,34 +31,6 @@ const perks = [
   { n: "06", title: "Tools that sing", body: "The kit you need to do great work, and a say in what we use next." },
 ];
 
-const roles = [
-  {
-    title: "Senior Product Designer",
-    meta: "Full-time · Remote (EU/US overlap)",
-    body: "Lead end-to-end product design for our partners — from research and flows to polished, motion-ready interfaces.",
-  },
-  {
-    title: "Brand Designer",
-    meta: "Full-time · Remote",
-    body: "Shape identities and systems that hold together across products, campaigns, and the everyday details.",
-  },
-  {
-    title: "Motion Designer",
-    meta: "Contract · Remote",
-    body: "Bring brands and interfaces to life with motion that explains, guides, and delights.",
-  },
-  {
-    title: "Video Editor",
-    meta: "Contract · Remote",
-    body: "Cut story-first films and social edits from the first assembly through colour, sound, and delivery.",
-  },
-  {
-    title: "Design Engineer",
-    meta: "Full-time · Remote",
-    body: "Build the front-ends our designers imagine — accessible, fast, and animated with real craft.",
-  },
-];
-
 const process = [
   { n: "01", title: "Say hello", body: "Send your portfolio and a short note about the work you love to make." },
   { n: "02", title: "A real conversation", body: "A relaxed call about your experience, your goals, and how we might work together." },
@@ -82,7 +55,7 @@ const faqs = [
 
 export default async function CareersPage() {
   const [perksResult, rolesResult, processResult, faqsResult, { data: settings }, hero, why, rolesHeading, roleOpen, hiring, faqHeading, cta] = await Promise.all([
-    getCareersPerks(), getCareersRoles(), getCareersProcess(), getCareersFaqs(), getGlobalSettings(),
+    getCareersPerks(), getCareerRoles(), getCareersProcess(), getCareersFaqs(), getGlobalSettings(),
     pageContent("careers", "hero", {
       eyebrow: "08 / Careers",
       heading: "Do the best work<br />of your <em>career.</em>",
@@ -126,7 +99,7 @@ export default async function CareersPage() {
   const careersEmail = settings?.careers_email || "contact@drawtiq.com";
   const perkItems = perksResult.data.length
     ? perksResult.data.map((item) => ({ n: item.number, title: item.title, body: item.body })) : perks;
-  const roleItems = rolesResult.data.length ? rolesResult.data : roles;
+  const roleItems = rolesResult;
   const processItems = processResult.data.length
     ? processResult.data.map((item) => ({ n: item.number, title: item.title, body: item.body })) : process;
   const faqItems = faqsResult.data.length
@@ -184,10 +157,10 @@ export default async function CareersPage() {
                 <h3>{role.title}</h3>
                 <span className="role-meta mono">{role.meta}</span>
               </div>
-              <p>{role.body}</p>
-              <a href={`mailto:${careersEmail}`} className="text-link">
+              <p>{role.summary}</p>
+              <Link href={`/careers/${role.slug}`} className="text-link">
                 {rolesHeading.applyLabel} <span>↗</span>
-              </a>
+              </Link>
             </article>
           ))}
         </div>

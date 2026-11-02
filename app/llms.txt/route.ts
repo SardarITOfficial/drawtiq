@@ -41,6 +41,7 @@ export async function GET() {
     `- [Services](${absoluteUrl("/services")}): What the studio designs and how engagements work.`,
     `- [Pricing](${absoluteUrl("/pricing")}): Monthly plans, add-ons, and pricing questions.`,
     `- [About](${absoluteUrl("/about")}): The studio, its values, and disciplines.`,
+    `- [Team](${absoluteUrl("/team")}): The studio disciplines and how the team works.`,
     `- [Insights](${absoluteUrl("/insights")}): Studio notes on design and product thinking.`,
     `- [Careers](${absoluteUrl("/careers")}): Open roles and the hiring process.`,
     `- [Contact](${absoluteUrl("/contact")}): Start a project.`,

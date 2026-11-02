@@ -9,11 +9,20 @@ import type { NavItem } from "@/lib/content/cms";
 const links = [
   { href: "/work", label: "Work" },
   { href: "/services", label: "Services" },
+  { href: "/design-review", label: "Audit" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
   { href: "/insights", label: "Insights" },
   { href: "/careers", label: "Careers" },
 ];
+
+/** Show the design review ("Audit") after Services, even if the CMS menu predates it. */
+function withReviewLink(items: NavItem[]): NavItem[] {
+  if (items.some((item) => item.href === "/design-review")) return items;
+  const services = items.findIndex((item) => item.href === "/services");
+  const review = { ...items[0], id: "/design-review", href: "/design-review", label: "Audit", is_external: false };
+  return services === -1 ? [...items, review] : [...items.slice(0, services + 1), review, ...items.slice(services + 1)];
+}
 
 export function Nav({
   items,
@@ -35,7 +44,7 @@ export function Nav({
   const [isScrolled, setIsScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const navigation = items?.length ? items : links.map((link, index) => ({
+  const navigation = items?.length ? withReviewLink(items) : links.map((link, index) => ({
     ...link,
     id: link.href,
     order_index: index,

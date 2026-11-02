@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProjectShot } from "@/components/project-shot";
 import type { PublicProject } from "@/lib/content/types";
 import {
   projectEyebrow,
@@ -15,7 +16,8 @@ export function PortfolioCard({
   project: PublicProject;
   labels?: { noteForm?: string; noteDefault?: string; growth?: string };
 }) {
-  const kind = projectVisualKind(project);
+  // A project image sits on the coloured background in place of the drawn mock-up.
+  const kind = project.coverImage ? "image" : projectVisualKind(project);
   const brand =
     project.visual?.brand ??
     project.title.trim().split(/\s+/)[0]?.toLowerCase() ??
@@ -35,6 +37,9 @@ export function PortfolioCard({
       data-category={projectFilterCategory(project)}
       href={`/case-study/${project.slug}`}
     >
+      {project.coverImage ? (
+        <ProjectShot project={project} image={project.coverImage} label={projectListLabel(project)} />
+      ) : null}
       {kind === "fintech" && (
         <div className="project-visual visual-fintech">
           <div className="mock-window">

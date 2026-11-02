@@ -4,15 +4,16 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AdminRecordForm } from "../../../_components/admin-record-form";
 import { deleteCmsRecord, saveCmsRecord } from "../../actions";
 import { cmsHref, safeAdminReturn } from "../../collection-table";
+import { HOMEPAGE_SECTION_DEFAULTS } from "@/components/homepage-sections";
 import { cmsTablePermission, isCmsTable } from "../../config";
-import { SINGLETON_TABLES, fieldsFor } from "../../schema";
+import { SINGLETON_TABLES, cmsItemLabel, fieldsFor } from "../../schema";
 
 export default async function CmsRecordPage({
   params,
   searchParams,
 }: {
   params: { table: string; id: string };
-  searchParams?: { saved?: string; return?: string; page_key?: string };
+  searchParams?: { saved?: string; return?: string; page_key?: string; section_key?: string };
 }) {
   if (!isCmsTable(params.table)) notFound();
   const isNew = params.id === "new";
@@ -29,9 +30,16 @@ export default async function CmsRecordPage({
     isNew && searchParams?.page_key && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(searchParams.page_key)
       ? searchParams.page_key
       : undefined;
+  // A homepage section that only exists as built-in content starts from that
+  // content, so the editor changes what visitors already see.
+  const sectionKey = isNew ? searchParams?.section_key : undefined;
+  const homepageDefaults =
+    params.table === "homepage_sections" && sectionKey && HOMEPAGE_SECTION_DEFAULTS[sectionKey]
+      ? { section_key: sectionKey, content: HOMEPAGE_SECTION_DEFAULTS[sectionKey], order_index: 0, is_visible: true }
+      : undefined;
   let fields = fieldsFor(
     params.table,
-    data ?? (pageKey ? { page_key: pageKey } : undefined)
+    data ?? homepageDefaults ?? (pageKey ? { page_key: pageKey } : undefined)
   );
 
   if (params.table === "pricing_plan_features") {
@@ -73,7 +81,7 @@ export default async function CmsRecordPage({
         hiddenFields={{ table: params.table }}
         mode={isNew ? "create" : "edit"}
         recordId={isNew ? undefined : params.id}
-        itemLabel={isSingleton ? "settings record" : "CMS record"}
+        itemLabel={isSingleton ? "settings" : cmsItemLabel(params.table)}
         listHref={returnTo ?? `/admin/cms/${params.table}`}
         editHrefTemplate={cmsHref(`/admin/cms/${params.table}/[id]`, { return: returnTo })}
         saved={searchParams?.saved === "1"}

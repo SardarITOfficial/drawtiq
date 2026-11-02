@@ -5,6 +5,7 @@ import { CmsCollectionTable } from "../../cms/collection-table";
 import { CMS_TABLE_LABELS } from "../../cms/schema";
 import { CollectionSummary } from "../collection-summary";
 import { getWebsitePage } from "../config";
+import { MissingHomepageSections } from "../missing-homepage-sections";
 
 type PageEditorProps = { params: { page: string } };
 
@@ -37,6 +38,7 @@ export default function WebsitePageEditor({ params }: PageEditorProps) {
       />
 
       <div className="admin-page-sections">
+        {page.key === "homepage" ? <MissingHomepageSections /> : null}
         {page.sections.map((section) => (
           <section
             className="admin-panel"

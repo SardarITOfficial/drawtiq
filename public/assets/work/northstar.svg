@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c8ff43" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#c8ff43" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c8ff43"/>
+      <stop offset="1" stop-color="#9fd62a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="#151713"/>
+  <!-- Sidebar -->
+  <rect width="230" height="800" fill="#1b1e18"/>
+  <circle cx="58" cy="62" r="16" fill="#c8ff43"/>
+  <text x="86" y="69" fill="#f5f3ed" font-size="22" font-weight="700">northstar</text>
+  <g font-size="16" fill="#8d9386">
+    <rect x="28" y="128" width="174" height="44" rx="12" fill="#262a22"/>
+    <text x="52" y="156" fill="#f5f3ed">Overview</text>
+    <text x="52" y="214">Accounts</text>
+    <text x="52" y="262">Budgets</text>
+    <text x="52" y="310">Goals</text>
+    <text x="52" y="358">Insights</text>
+  </g>
+  <rect x="28" y="640" width="174" height="120" rx="16" fill="#262a22"/>
+  <text x="48" y="676" fill="#8d9386" font-size="13">Next step</text>
+  <text x="48" y="704" fill="#f5f3ed" font-size="17" font-weight="700">Build a safety net</text>
+  <rect x="48" y="724" width="134" height="8" rx="4" fill="#3a3f34"/>
+  <rect x="48" y="724" width="92" height="8" rx="4" fill="#c8ff43"/>
+  <!-- Header -->
+  <text x="276" y="80" fill="#8d9386" font-size="16">Good morning, Maya</text>
+  <text x="276" y="122" fill="#f5f3ed" font-size="34" font-weight="700">Your money, at a glance</text>
+  <rect x="1000" y="64" width="160" height="48" rx="24" fill="#c8ff43"/>
+  <text x="1080" y="94" fill="#151713" font-size="16" font-weight="700" text-anchor="middle">Add funds</text>
+  <!-- Balance card -->
+  <rect x="276" y="160" width="560" height="360" rx="24" fill="#1e211b"/>
+  <text x="308" y="208" fill="#8d9386" font-size="15">Total balance</text>
+  <text x="308" y="268" fill="#f5f3ed" font-size="56" font-weight="700">$248,590.00</text>
+  <rect x="308" y="288" width="150" height="32" rx="16" fill="#2c3423"/>
+  <text x="324" y="310" fill="#c8ff43" font-size="15" font-weight="700">↗ 12.8% this month</text>
+  <path d="M308 470 C350 455 362 474 404 432 S470 448 512 404 S590 430 640 386 S720 412 770 360 L804 352 L804 492 L308 492Z" fill="url(#area)"/>
+  <path d="M308 470 C350 455 362 474 404 432 S470 448 512 404 S590 430 640 386 S720 412 770 360 L804 352" fill="none" stroke="#c8ff43" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="804" cy="352" r="8" fill="#c8ff43"/>
+  <!-- Card -->
+  <rect x="868" y="160" width="292" height="176" rx="24" fill="url(#card)"/>
+  <text x="896" y="204" fill="#151713" font-size="16" font-weight="700">northstar</text>
+  <text x="896" y="290" fill="#151713" font-size="20" letter-spacing="3">•••• 4821</text>
+  <circle cx="1100" cy="208" r="16" fill="#151713" opacity=".2"/>
+  <circle cx="1122" cy="208" r="16" fill="#151713" opacity=".35"/>
+  <!-- Spending -->
+  <rect x="868" y="360" width="292" height="160" rx="24" fill="#1e211b"/>
+  <text x="896" y="400" fill="#8d9386" font-size="15">Spending this week</text>
+  <g fill="#3a3f34">
+    <rect x="896" y="440" width="22" height="56" rx="6"/>
+    <rect x="932" y="424" width="22" height="72" rx="6"/>
+    <rect x="968" y="452" width="22" height="44" rx="6"/>
+    <rect x="1040" y="432" width="22" height="64" rx="6"/>
+    <rect x="1076" y="460" width="22" height="36" rx="6"/>
+    <rect x="1112" y="444" width="22" height="52" rx="6"/>
+  </g>
+  <rect x="1004" y="412" width="22" height="84" rx="6" fill="#c8ff43"/>
+  <!-- Activity -->
+  <rect x="276" y="548" width="884" height="212" rx="24" fill="#1e211b"/>
+  <text x="308" y="592" fill="#f5f3ed" font-size="20" font-weight="700">Recent activity</text>
+  <g font-size="16">
+    <circle cx="326" cy="636" r="18" fill="#2c3423"/>
+    <text x="358" y="642" fill="#f5f3ed">Salary · Studio Ltd</text>
+    <text x="1128" y="642" fill="#c8ff43" text-anchor="end" font-weight="700">+ $6,400.00</text>
+    <circle cx="326" cy="690" r="18" fill="#262a22"/>
+    <text x="358" y="696" fill="#f5f3ed">Groceries · Market Hall</text>
+    <text x="1128" y="696" fill="#8d9386" text-anchor="end">− $84.20</text>
+    <circle cx="326" cy="740" r="18" fill="#262a22"/>
+    <text x="358" y="746" fill="#f5f3ed">Savings goal · Rainy day</text>
+    <text x="1128" y="746" fill="#8d9386" text-anchor="end">− $250.00</text>
+  </g>
+</svg>

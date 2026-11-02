@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1200" height="800" fill="#f6f2ea"/>
+  <!-- Logo panel -->
+  <rect x="40" y="40" width="680" height="460" rx="28" fill="#2f4a3a"/>
+  <g transform="translate(380 230)">
+    <ellipse rx="44" ry="92" fill="#f2b8a2" transform="rotate(-30)"/>
+    <ellipse rx="44" ry="92" fill="#f7d8c9" transform="rotate(30)"/>
+    <circle r="28" fill="#f6f2ea"/>
+  </g>
+  <text x="380" y="420" fill="#f6f2ea" font-size="64" font-weight="700" text-anchor="middle" letter-spacing="-2">bloomwell</text>
+  <text x="380" y="462" fill="#b9cbb3" font-size="18" text-anchor="middle" letter-spacing="4">A SOFTER KIND OF WELLNESS</text>
+  <!-- Palette -->
+  <rect x="750" y="40" width="410" height="220" rx="28" fill="#ffffff"/>
+  <text x="780" y="86" fill="#2f4a3a" font-size="16" font-weight="700" letter-spacing="2">PALETTE</text>
+  <g>
+    <rect x="780" y="110" width="80" height="120" rx="16" fill="#2f4a3a"/>
+    <rect x="874" y="110" width="80" height="120" rx="16" fill="#f2b8a2"/>
+    <rect x="968" y="110" width="80" height="120" rx="16" fill="#d9e5cd"/>
+    <rect x="1062" y="110" width="68" height="120" rx="16" fill="#f6f2ea" stroke="#e3ddd1" stroke-width="2"/>
+  </g>
+  <!-- Type -->
+  <rect x="750" y="280" width="410" height="220" rx="28" fill="#d9e5cd"/>
+  <text x="780" y="326" fill="#2f4a3a" font-size="16" font-weight="700" letter-spacing="2">TYPE</text>
+  <text x="780" y="440" fill="#2f4a3a" font-size="120" font-weight="700" letter-spacing="-6">Aa</text>
+  <text x="960" y="390" fill="#2f4a3a" font-size="18">Warm, rounded</text>
+  <text x="960" y="420" fill="#2f4a3a" font-size="18">and easy to read.</text>
+  <!-- App tiles -->
+  <rect x="40" y="530" width="340" height="230" rx="28" fill="#f2b8a2"/>
+  <text x="72" y="584" fill="#2f4a3a" font-size="16" font-weight="700" letter-spacing="2">TODAY</text>
+  <text x="72" y="650" fill="#2f4a3a" font-size="40" font-weight="700" letter-spacing="-1">Breathe in,</text>
+  <text x="72" y="696" fill="#2f4a3a" font-size="40" font-weight="700" letter-spacing="-1">slow down.</text>
+  <rect x="410" y="530" width="310" height="230" rx="28" fill="#ffffff"/>
+  <circle cx="565" cy="630" r="62" fill="none" stroke="#e8efe2" stroke-width="16"/>
+  <circle cx="565" cy="630" r="62" fill="none" stroke="#2f4a3a" stroke-width="16" stroke-dasharray="290 400" stroke-linecap="round" transform="rotate(-90 565 630)"/>
+  <text x="565" y="642" fill="#2f4a3a" font-size="34" font-weight="700" text-anchor="middle">74%</text>
+  <text x="565" y="736" fill="#6b7c6a" font-size="16" text-anchor="middle">Weekly calm goal</text>
+  <rect x="750" y="530" width="410" height="230" rx="28" fill="#2f4a3a"/>
+  <text x="780" y="584" fill="#b9cbb3" font-size="16" font-weight="700" letter-spacing="2">VOICE</text>
+  <text x="780" y="646" fill="#f6f2ea" font-size="30" font-weight="700">Gentle, never preachy.</text>
+  <text x="780" y="690" fill="#b9cbb3" font-size="20">Small steps, said kindly.</text>
+  <rect x="780" y="712" width="150" height="16" rx="8" fill="#f2b8a2"/>
+</svg>

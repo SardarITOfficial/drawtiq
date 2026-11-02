@@ -7,7 +7,7 @@ import {
   moveCmsRecordUp,
   toggleCmsVisibilityAction,
 } from "./actions";
-import { CMS_SCHEMAS, SINGLETON_TABLES } from "./schema";
+import { CMS_SCHEMAS, cmsItemLabel, SINGLETON_TABLES } from "./schema";
 
 // The public site reads these fixed ids first (lib/content/cms.ts), then the
 // lowest id. Other rows are legacy duplicates the site never shows.
@@ -112,7 +112,7 @@ export async function CmsCollectionTable({
         <p>No records yet. The public page uses its built-in content.</p>
         {showCreate ? (
           <Link className="admin-text-link" href={newHref}>
-            {isSingleton ? "Create settings" : "Create the first record"}
+            {isSingleton ? "Create settings" : `Add the first ${cmsItemLabel(table)}`}
           </Link>
         ) : null}
       </div>
@@ -222,7 +222,7 @@ export async function CmsCollectionTable({
       {showCreate ? (
         <p className="admin-collection-add">
           <Link className="admin-text-link" href={newHref}>
-            + Add {pageKey ? "section" : "record"}
+            + Add {cmsItemLabel(table)}
           </Link>
         </p>
       ) : null}

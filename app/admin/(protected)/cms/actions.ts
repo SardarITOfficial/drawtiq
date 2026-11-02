@@ -30,6 +30,8 @@ function buildRecord(table: string, formData: FormData) {
   }
 
   for (const field of fields) {
+    if (field.type === "heading") continue;
+
     if (field.json) {
       const raw = formString(formData, field.name).trim();
       const isArray = field.name === "options" || field.name === "social_links";
@@ -86,6 +88,15 @@ function buildRecord(table: string, formData: FormData) {
     }
 
     record[field.name] = raw.trim() ? raw : null;
+  }
+
+  // Job pages and applications are addressed by slug, so every role needs one.
+  if (table === "careers_roles" && !fieldErrors.title) {
+    const slug = String(record.slug ?? record.title ?? "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    record.slug = slug || "role";
   }
 
   return { record, fieldErrors };

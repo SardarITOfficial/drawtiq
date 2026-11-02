@@ -3,13 +3,16 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { SkipLink } from "@/components/skip-link";
 import { CursorLabel } from "@/components/cursor-label";
 import { BackToTop } from "@/components/back-to-top";
-import { Footer } from "@/components/footer";
+import { FOOTER_MODERN_DEFAULTS, FooterModern } from "@/components/footer-modern";
 import { Nav } from "@/components/nav";
 import { ServicePreview } from "@/components/service-preview";
 import SmoothScroll from "@/components/smooth-scroll";
 import GsapBootstrap from "@/components/gsap-init";
 import AnimationsProvider from "@/components/animations-provider";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
+import { ChatWidget } from "@/components/chat-widget";
+import { aiConfigured } from "@/lib/ai/claude";
+import { CHATBOT_DEFAULTS } from "@/lib/ai/chatbot-copy";
 import { getFooterLinks, getFooterSocial, getGlobalSettings, getNavItems } from "@/lib/content/cms";
 import { pageContent } from "@/lib/content/page-content";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/components/json-ld";
@@ -30,6 +33,10 @@ export default async function DrawtiqLayout({ children }: { children: ReactNode 
       footerCtaLabel: "Start a project",
       copyrightSuffix: "Made with care.",
     }),
+  ]);
+  const [footerCopy, chatbotCopy] = await Promise.all([
+    pageContent("global", "footer-modern", FOOTER_MODERN_DEFAULTS),
+    pageContent("global", "chatbot", CHATBOT_DEFAULTS),
   ]);
   // The white logo is used wherever the background is dark: the footer, and
   // the header in dark mode.
@@ -53,11 +60,12 @@ export default async function DrawtiqLayout({ children }: { children: ReactNode 
         <div id="smooth-wrapper">
           <div id="smooth-content">
             {children}
-             <Footer links={footerLinks} social={footerSocial} settings={settings} site={footerSite} />
+            <FooterModern links={footerLinks} social={footerSocial} settings={settings} site={footerSite} copy={footerCopy} />
           </div>
         </div>
 
         <BackToTop />
+        <ChatWidget copy={chatbotCopy} ai={aiConfigured()} />
         <CursorLabel />
         <ServicePreview />
         <div className="paper-grain" aria-hidden="true" />

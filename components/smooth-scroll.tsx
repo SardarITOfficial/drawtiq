@@ -52,7 +52,7 @@ export default function SmoothScroll() {
       smootherRef.current = ScrollSmoother.create({
         wrapper,
         content,
-        smooth: 1.1,
+        smooth: 1.45,
         smoothTouch: 0,
         effects: false,
         normalizeScroll: false,

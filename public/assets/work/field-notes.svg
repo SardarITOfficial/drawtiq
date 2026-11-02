@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.6" fill="#c9cfc4"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="#eef1ea"/>
+  <!-- Notebook covers -->
+  <g transform="rotate(-4 300 420)">
+    <rect x="80" y="110" width="400" height="580" rx="14" fill="#2f3a2c"/>
+    <rect x="80" y="110" width="26" height="580" rx="8" fill="#252e23"/>
+    <text x="140" y="190" fill="#d6dfd2" font-size="20" font-weight="700" letter-spacing="4">FIELD NOTES</text>
+    <text x="140" y="220" fill="#8f9b88" font-size="16" letter-spacing="3">/ 006</text>
+    <text x="140" y="560" fill="#f5f3ed" font-size="58" font-weight="700" letter-spacing="-2">Make room</text>
+    <text x="140" y="622" fill="#c8ff43" font-size="58" font-weight="700" letter-spacing="-2">to think.</text>
+  </g>
+  <g transform="rotate(3 700 400)">
+    <rect x="520" y="100" width="380" height="560" rx="14" fill="#d6dfd2"/>
+    <rect x="520" y="100" width="24" height="560" rx="8" fill="#c3cebe"/>
+    <text x="574" y="176" fill="#2f3a2c" font-size="20" font-weight="700" letter-spacing="4">FIELD NOTES</text>
+    <text x="574" y="206" fill="#5d6a57" font-size="16" letter-spacing="3">/ 005</text>
+    <circle cx="710" cy="400" r="100" fill="none" stroke="#2f3a2c" stroke-width="3"/>
+    <circle cx="710" cy="400" r="60" fill="none" stroke="#2f3a2c" stroke-width="3"/>
+    <circle cx="710" cy="400" r="20" fill="#2f3a2c"/>
+  </g>
+  <!-- Open page -->
+  <rect x="900" y="80" width="260" height="640" rx="14" fill="#fbfaf6"/>
+  <rect x="900" y="80" width="260" height="640" rx="14" fill="url(#dots)"/>
+  <text x="926" y="136" fill="#2f3a2c" font-size="18" font-weight="700">Ideas, Tue</text>
+  <path d="M926 190 C980 170 1030 210 1120 180" fill="none" stroke="#2f3a2c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M926 240 C990 226 1060 252 1110 236" fill="none" stroke="#2f3a2c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M926 290 C970 280 1010 300 1060 288" fill="none" stroke="#2f3a2c" stroke-width="3" stroke-linecap="round"/>
+  <rect x="926" y="350" width="208" height="150" rx="10" fill="none" stroke="#2f3a2c" stroke-width="3" stroke-dasharray="10 8"/>
+  <path d="M950 470 L1000 410 L1040 450 L1070 420 L1110 470" fill="none" stroke="#2f3a2c" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="1100" cy="390" r="14" fill="#c8ff43" stroke="#2f3a2c" stroke-width="3"/>
+  <path d="M926 560 C990 548 1040 572 1120 556" fill="none" stroke="#2f3a2c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M926 610 C980 600 1020 618 1080 606" fill="none" stroke="#2f3a2c" stroke-width="3" stroke-linecap="round"/>
+</svg>

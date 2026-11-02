@@ -1,7 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
+import { ProjectShot } from "@/components/project-shot";
 import { StudioVisual } from "@/components/studio-visual";
 import { ShowcaseStage } from "@/components/showcase-motion";
+import { BrandArt, MotionArt, ProductArt, VideoArt } from "@/components/service-art";
 import { TestimonialCarousel } from "@/components/testimonial-carousel";
 import {
   getContactFormFields,
@@ -14,7 +16,7 @@ import { CONTACT_FIELD_FALLBACKS } from "@/lib/content/contact-fallbacks";
 import { getPublishedProjects } from "@/lib/content/data";
 import { getPublishedServices } from "@/lib/content/data";
 import { getPublishedPosts } from "@/lib/content/data";
-import { getServiceIcon, serviceHref } from "@/lib/content/presentation";
+import { getServiceIcon, projectListLabel, serviceHref } from "@/lib/content/presentation";
 import type { PublicService } from "@/lib/content/types";
 
 /**
@@ -63,8 +65,8 @@ const TRUST_STRIP_FALLBACK = {
 const WORK_FALLBACK = {
   eyebrow: "01 / Selected work",
   heading: "Thoughtful work.<br /><em>Made to be used.</em>",
-  cta: { label: "Have a project in mind?", href: "#contact" },
-  bottomCta: { label: "Let's make yours next", href: "#contact" },
+  cta: { label: "Have a project in mind?", href: "/contact" },
+  bottomCta: { label: "Let's make yours next", href: "/contact" },
   featuredProjects: ["northstar", "bloomwell", "form-object", "orbit"],
 };
 
@@ -106,7 +108,7 @@ const STUDIO_FALLBACK = {
     { index: "03", label: "Care in the details" },
   ],
   linkLabel: "A little about our approach",
-  linkHref: "#contact",
+  linkHref: "/contact",
   artIndex: "DRAWING NO. 008",
   artCaption: "FORM / FUNCTION / FEELING",
   stamp: "A little<br />more thought<br />goes a long way.",
@@ -273,8 +275,12 @@ const HOMEPAGE_ORDER = [
 ] as const;
 
 // Kept in the code (and in the CMS) for use elsewhere, but not shown on the
-// homepage: the original hero and the "Good work comes from" principles strip.
-const HIDDEN_ON_HOMEPAGE = new Set(["hero", "trust-strip"]);
+// homepage: the original hero, the "Good work comes from" principles strip and
+// the "Your turn" contact block (the footer and /contact page cover it).
+const HIDDEN_ON_HOMEPAGE = new Set(["hero", "trust-strip", "contact-section"]);
+
+/** CMS links to the removed "#contact" block go to the contact page instead. */
+const toContactPage = (href: string) => (href === "#contact" ? "/contact" : href);
 
 const HOMEPAGE_COMPONENTS: Record<string, () => Promise<any>> = {
   hero: HomepageHero,
@@ -535,74 +541,19 @@ export async function HomepageShowcaseSection({ variant = "dark" }: { variant?: 
 
           <div className="sc-bento">
             <ShowcaseCardShell card={cards.product} area="product">
-              <span className="sc-ui">
-                <span className="sc-ui-top"><i /><i /><i /><b /></span>
-                <span className="sc-ui-body">
-                  <span className="sc-ui-side"><i /><i /><i /><i /></span>
-                  <span className="sc-ui-main">
-                    <span className="sc-ui-kpi"><i /><b /></span>
-                    <span className="sc-bars">
-                      {[62, 38, 74, 50, 88, 44, 70].map((height, i) => (
-                        <i key={i} style={{ "--h": `${height}%`, "--i": i } as CSSProperties} />
-                      ))}
-                    </span>
-                    <svg className="sc-spark" viewBox="0 0 200 48" preserveAspectRatio="none">
-                      <path d="M2 40 C28 38 40 22 66 26 S112 12 140 16 S180 6 198 6" pathLength="1" />
-                    </svg>
-                  </span>
-                </span>
-              </span>
+              <ProductArt />
             </ShowcaseCardShell>
 
             <ShowcaseCardShell card={cards.brand} area="brand">
-              <span className="sc-brand">
-                <svg className="sc-ring" viewBox="0 0 200 200">
-                  <defs>
-                    <path id={ringId} d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
-                  </defs>
-                  <text>
-                    <textPath href={`#${ringId}`}>IDENTITY · TYPE · COLOUR · VOICE · SYSTEM · </textPath>
-                  </text>
-                </svg>
-                <span className="sc-specimen">Aa</span>
-                <span className="sc-swatches">
-                  <i className="sw-primary" /><i className="sw-black" /><i className="sw-background" /><i className="sw-white" />
-                </span>
-              </span>
+              <BrandArt ringId={ringId} />
             </ShowcaseCardShell>
 
             <ShowcaseCardShell card={cards.motion} area="motion">
-              <span className="sc-motion">
-                <svg className="sc-curve" viewBox="0 0 240 120">
-                  <path className="sc-curve-guide" d="M12 108 L228 12" />
-                  <path className="sc-curve-path" d="M12 108 C92 108 116 12 228 12" />
-                  <circle className="sc-handle" cx="92" cy="108" r="3.5" />
-                  <circle className="sc-handle" cx="116" cy="12" r="3.5" />
-                  <circle className="sc-dot sc-dot-moving" r="7">
-                    <animateMotion dur="2.4s" repeatCount="indefinite" path="M12 108 C92 108 116 12 228 12" keyPoints="0;1;1" keyTimes="0;0.75;1" calcMode="linear" />
-                  </circle>
-                  <circle className="sc-dot sc-dot-static" cx="228" cy="12" r="7" />
-                </svg>
-                <span className="sc-timeline">
-                  <i /><i /><i />
-                  <b className="sc-scrub" />
-                </span>
-              </span>
+              <MotionArt />
             </ShowcaseCardShell>
 
             <ShowcaseCardShell card={cards.video} area="video">
-              <span className="sc-video">
-                <span className="sc-frames">
-                  {[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}
-                  <b className="sc-playhead" />
-                </span>
-                <span className="sc-wave">
-                  {Array.from({ length: 28 }, (_, i) => (
-                    <i key={i} style={{ "--i": i, "--h": `${30 + ((i * 37) % 65)}%` } as CSSProperties} />
-                  ))}
-                </span>
-                <span className="sc-timecode mono">00:00:24:12</span>
-              </span>
+              <VideoArt />
             </ShowcaseCardShell>
           </div>
         </div>
@@ -675,7 +626,7 @@ export async function HomepageWorkSection() {
           <p className="eyebrow">{content.eyebrow}</p>
           <h2><RichText value={content.heading} /></h2>
         </div>
-        <Link href={content.cta.href} className="text-link">
+        <Link href={toContactPage(content.cta.href)} className="text-link">
           {content.cta.label} <span>↗</span>
         </Link>
       </div>
@@ -696,7 +647,10 @@ export async function HomepageWorkSection() {
               data-category="uiux"
               href={`/case-study/${project.slug}`}
             >
-              {kind === "fintech" && (
+              {project.coverImage ? (
+                <ProjectShot project={project} image={project.coverImage} label={projectListLabel(project)} />
+              ) : null}
+              {!project.coverImage && kind === "fintech" && (
                 <div className="project-visual visual-fintech">
                   <div className="mock-window">
                     <div className="mock-top">
@@ -728,7 +682,7 @@ export async function HomepageWorkSection() {
                   <span className="visual-label mono">PRODUCT DESIGN / CONCEPT</span>
                 </div>
               )}
-              {kind === "bloom" && (
+              {!project.coverImage && kind === "bloom" && (
                 <div className="project-visual visual-bloom">
                   <div className="bloom-card">
                     <span className="bloom-symbol">{project.visual?.number ?? "b."}</span>
@@ -740,7 +694,7 @@ export async function HomepageWorkSection() {
                   <span className="visual-label mono">IDENTITY / CONCEPT</span>
                 </div>
               )}
-              {kind === "form" && (
+              {!project.coverImage && kind === "form" && (
                 <div className="project-visual visual-form">
                   <div className="form-package">
                     <span>{project.visual?.brand ?? project.title.toUpperCase()}</span>
@@ -756,7 +710,7 @@ export async function HomepageWorkSection() {
                   <span className="visual-label mono">ART DIRECTION / CONCEPT</span>
                 </div>
               )}
-              {kind === "orbit" && (
+              {!project.coverImage && kind === "orbit" && (
                 <div className="project-visual visual-orbit">
                   <div className="orbit-panel">
                     <div className="orbit-sidebar">
@@ -801,7 +755,7 @@ export async function HomepageWorkSection() {
                   <span className="visual-label mono">SAAS / CONCEPT</span>
                 </div>
               )}
-              {!kind || (kind !== "fintech" && kind !== "bloom" && kind !== "form" && kind !== "orbit") && (
+              {!project.coverImage && (!kind || (kind !== "fintech" && kind !== "bloom" && kind !== "form" && kind !== "orbit")) && (
                 <div className="project-visual visual-form">
                   <div className="form-package">
                     <span>{project.visual?.brand ?? project.title.toUpperCase()}</span>
@@ -830,7 +784,7 @@ export async function HomepageWorkSection() {
         })}
       </div>
       <div className="work-bottom">
-        <a href={content.bottomCta.href} className="text-link">
+        <a href={toContactPage(content.bottomCta.href)} className="text-link">
           {content.bottomCta.label} <span>↗</span>
         </a>
       </div>
@@ -954,7 +908,7 @@ export async function HomepageStudioSection() {
           {content.paragraphs.map((p: any, i: number) => (
             <p key={i}>{p}</p>
           ))}
-          <a href={content.linkHref} className="text-link">
+          <a href={toContactPage(content.linkHref)} className="text-link">
             {content.linkLabel} <span>↗</span>
           </a>
           <div className="studio-values">
@@ -970,6 +924,9 @@ export async function HomepageStudioSection() {
     </section>
   );
 }
+
+/** Shown until the admin enters each client's real name and role. */
+const PLACEHOLDER_CLIENT = { name: "Client name", role: "Role · Company" };
 
 export async function HomepageTestimonials() {
   const [{ data: sections }, { data: testimonials }] = await Promise.all([
@@ -1000,8 +957,19 @@ export async function HomepageTestimonials() {
               emphasis: item.emphasis || item.quote,
               number: item.number || String(index + 1).padStart(2, "0"),
               label: item.label || "Studio note",
+              name: item.client_name || PLACEHOLDER_CLIENT.name,
+              role: item.client_role || PLACEHOLDER_CLIENT.role,
+              avatar: item.avatar_path || null,
             }))
-          : content.items
+          : (content.items as Array<Record<string, string>>).map((item) => ({
+              quote: item.quote,
+              emphasis: item.emphasis,
+              number: item.number,
+              label: item.label,
+              name: item.name || PLACEHOLDER_CLIENT.name,
+              role: item.role || PLACEHOLDER_CLIENT.role,
+              avatar: item.avatar || null,
+            }))
       }
     />
   );
@@ -1026,7 +994,7 @@ export async function HomepageInsightsSection() {
           <p className="eyebrow">{content.eyebrow}</p>
           <h2><RichText value={content.heading} /></h2>
         </div>
-        <Link href={content.cta.href} className="text-link">
+        <Link href={toContactPage(content.cta.href)} className="text-link">
           {content.cta.label} <span>↗</span>
         </Link>
       </div>
@@ -1152,3 +1120,20 @@ function HomepageContactField({ field }: { field: (typeof CONTACT_FIELD_FALLBACK
     </label>
   );
 }
+
+/**
+ * Built-in content for each homepage section, by CMS section_key. The admin
+ * uses it to pre-fill a section that has no CMS row yet, so editors start
+ * from exactly what the homepage shows today.
+ */
+export const HOMEPAGE_SECTION_DEFAULTS: Record<string, Record<string, unknown>> = {
+  "showcase-light": SHOWCASE_FALLBACK,
+  hero: HERO_FALLBACK,
+  "trust-strip": TRUST_STRIP_FALLBACK,
+  "work-section": WORK_FALLBACK,
+  "services-section": SERVICES_FALLBACK,
+  "process-section": PROCESS_FALLBACK,
+  "studio-section": STUDIO_FALLBACK,
+  "insights-section": INSIGHTS_FALLBACK,
+  "contact-section": CONTACT_FALLBACK,
+};

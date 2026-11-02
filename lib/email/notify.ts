@@ -45,16 +45,27 @@ function plainTextBody(inquiry: InquiryNotification): string {
     .join("\n");
 }
 
+export type EmailMessage = {
+  to: string[];
+  subject: string;
+  text: string;
+  replyTo?: string;
+};
+
+/** Studio recipients for a notification kind, from the environment. */
+export function notificationRecipients(kind: "inquiry" | "careers"): string[] {
+  const value =
+    (kind === "careers" ? envValue("CAREERS_NOTIFICATION_TO") : "") ||
+    envValue("INQUIRY_NOTIFICATION_TO");
+  return value.split(",").map((item) => item.trim()).filter(Boolean);
+}
+
 /**
- * Send a best-effort notification using Resend's HTTP API.
- *
- * The inquiry is already stored before this runs. Missing configuration or a
- * provider outage must never cause the visitor to resubmit and create a
- * duplicate inquiry, so this function reports failure instead of throwing.
+ * Send one email through Resend's HTTP API. Best-effort: missing configuration
+ * or a provider outage is reported, never thrown, so a stored submission is
+ * never turned into an error that invites a duplicate.
  */
-export async function sendInquiryNotification(
-  inquiry: InquiryNotification
-): Promise<NotificationResult> {
+export async function sendEmail(message: EmailMessage): Promise<NotificationResult> {
   const provider = envValue("EMAIL_PROVIDER").toLowerCase() || "resend";
 
   if (provider === "none" || provider === "disabled") {
@@ -62,24 +73,15 @@ export async function sendInquiryNotification(
   }
 
   if (provider !== "resend") {
-    console.error("Inquiry notification skipped: unsupported EMAIL_PROVIDER.");
+    console.error("Email skipped: unsupported EMAIL_PROVIDER.");
     return { sent: false, reason: "unsupported" };
   }
 
   const apiKey = envValue("RESEND_API_KEY");
-  const to = envValue("INQUIRY_NOTIFICATION_TO");
   const from = envValue("INQUIRY_NOTIFICATION_FROM");
+  const recipients = message.to.map((value) => value.trim()).filter(Boolean);
 
-  if (!apiKey || !to || !from) {
-    return { sent: false, reason: "not-configured" };
-  }
-
-  const recipients = to
-    .split(",")
-    .map((value) => value.trim())
-    .filter(Boolean);
-
-  if (recipients.length === 0) {
+  if (!apiKey || !from || recipients.length === 0) {
     return { sent: false, reason: "not-configured" };
   }
 
@@ -96,28 +98,37 @@ export async function sendInquiryNotification(
       body: JSON.stringify({
         from,
         to: recipients,
-        reply_to: inquiry.email,
-        subject: `New Drawtiq inquiry — ${inquiry.service ?? "General"}`,
-        text: plainTextBody(inquiry),
+        ...(message.replyTo ? { reply_to: message.replyTo } : {}),
+        subject: message.subject,
+        text: message.text,
       }),
       signal: controller.signal,
       cache: "no-store",
     });
 
     if (!response.ok) {
-      console.error("Inquiry notification failed:", response.status);
+      console.error("Email failed:", response.status);
       return { sent: false, reason: "provider-error" };
     }
 
     return { sent: true, reason: "sent" };
   } catch (error) {
-    // Do not log the inquiry body or recipient address.
-    console.error(
-      "Inquiry notification failed:",
-      error instanceof Error ? error.name : "unknown error"
-    );
+    // Never log message bodies or recipient addresses.
+    console.error("Email failed:", error instanceof Error ? error.name : "unknown error");
     return { sent: false, reason: "provider-error" };
   } finally {
     clearTimeout(timeout);
   }
+}
+
+/** New-inquiry notification to the studio (INQUIRY_NOTIFICATION_TO). */
+export async function sendInquiryNotification(
+  inquiry: InquiryNotification
+): Promise<NotificationResult> {
+  return sendEmail({
+    to: notificationRecipients("inquiry"),
+    replyTo: inquiry.email,
+    subject: `New Drawtiq inquiry — ${inquiry.service ?? "General"}`,
+    text: plainTextBody(inquiry),
+  });
 }

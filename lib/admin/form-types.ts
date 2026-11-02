@@ -5,7 +5,11 @@ export type AdminFormFieldType =
   | "textarea"
   | "select"
   | "checkbox"
-  | "json";
+  | "json"
+  /** Path/URL input with upload to the media bucket and a preview. */
+  | "image"
+  /** Not an input: a sub-heading that groups the fields after it. */
+  | "heading";
 
 export type AdminFormField = {
   name: string;
@@ -19,4 +23,6 @@ export type AdminFormField = {
   defaultValue?: string | number | boolean;
   fullWidth?: boolean;
   mono?: boolean;
+  /** Storage folder for "image" fields, e.g. "services". */
+  folder?: string;
 };

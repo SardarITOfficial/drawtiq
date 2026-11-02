@@ -1,19 +1,31 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Faq } from "@/components/faq";
-import { getPublishedServiceDetail } from "@/lib/content/data";
+import { getPublishedServiceDetail, getServiceDetailBySlug } from "@/lib/content/data";
 import { pageContent } from "@/lib/content/page-content";
 import { breadcrumbJsonLd, faqJsonLd, JsonLd, serviceJsonLd } from "@/components/json-ld";
+import { serviceArtKind } from "@/components/service-art";
+import { ServiceHeroVisual } from "@/components/service-hero-visual";
 
-export async function ServiceDetailPage({ routeSlug }: { routeSlug: string }) {
+/**
+ * A service detail page. Built-in services pass their routeSlug (e.g.
+ * "service-ui-ux"); services added in the admin pass serviceSlug and render
+ * at /services/<slug>.
+ */
+export async function ServiceDetailPage({ routeSlug: builtInRoute, serviceSlug }: { routeSlug?: string; serviceSlug?: string }) {
   const [{ data: detail }, copy] = await Promise.all([
-    getPublishedServiceDetail(routeSlug),
+    serviceSlug
+      ? getServiceDetailBySlug(serviceSlug).then((data) => ({ data }))
+      : getPublishedServiceDetail(builtInRoute ?? ""),
     pageContent("service-details", "shared", { eyebrowSuffix: "Service detail", heroPrimaryLabel: "Start a project", heroPrimaryHref: "/contact", heroSecondaryLabel: "Explore deliverables", approachEyebrow: "How we approach it", faqEyebrow: "A few common questions", faqHeading: "Good to <em>know.</em>" }),
   ]);
 
   if (!detail) {
     notFound();
   }
+
+  const routeSlug = detail.routeSlug;
+  const artId = `svc-${routeSlug.replace(/[^a-z0-9-]/gi, "-")}`;
 
   return (
     <main id="main">
@@ -45,67 +57,17 @@ export async function ServiceDetailPage({ routeSlug }: { routeSlug: string }) {
         </div>
       </section>
 
-      {detail.visual === "motion" && (
-        <section className="section-wrap">
-          <div className="service-visual visual-motion">
-            <div className="motion-stage">
-              <div className="motion-orb"></div>
-              <svg viewBox="0 0 520 300" preserveAspectRatio="none" aria-hidden="true">
-                <path
-                  d="M24 258 C 150 258, 168 42, 260 42 S 372 258, 496 42"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                <line x1="24" y1="258" x2="496" y2="258" stroke="currentColor" strokeDasharray="4 9" opacity=".28" />
-                <circle cx="24" cy="258" r="7" fill="var(--accent)" />
-                <circle cx="260" cy="42" r="7" fill="var(--accent)" />
-                <circle cx="496" cy="42" r="7" fill="var(--accent)" />
-              </svg>
-              <div className="motion-bar">
-                <i style={{ height: "34%" }}></i>
-                <i style={{ height: "58%" }}></i>
-                <i style={{ height: "44%" }}></i>
-                <i style={{ height: "82%" }}></i>
-                <i style={{ height: "62%" }}></i>
-                <i style={{ height: "96%" }}></i>
-              </div>
-              <span className="motion-badge mono">EASE / 400MS</span>
-            </div>
-            <span className="visual-label mono">MOTION SYSTEM / DRAWTIQ</span>
-          </div>
-        </section>
-      )}
+      <section className="section-wrap svc-hero-section">
+        <ServiceHeroVisual
+          kind={serviceArtKind(`${routeSlug} ${detail.heroTitle}`)}
+          id={artId}
+          title={detail.heroTitle}
+          number={detail.number}
+          caption={detail.lead}
+          image={detail.image}
+        />
+      </section>
 
-      {detail.visual === "video" && (
-        <section className="section-wrap">
-          <div className="service-visual visual-video">
-            <div className="video-preview">
-              <span className="video-play">▶</span>
-              <div className="video-lines">
-                <i></i>
-                <i></i>
-                <i></i>
-              </div>
-            </div>
-            <div className="video-timeline">
-              <span className="video-track-head mono">TIMELINE</span>
-              <div className="video-track">
-                <span className="clip clip-a"></span>
-                <span className="clip clip-b"></span>
-                <span className="clip clip-c"></span>
-                <span className="playhead"></span>
-              </div>
-              <div className="video-track thin">
-                <span className="clip clip-d"></span>
-                <span className="clip clip-e"></span>
-              </div>
-            </div>
-            <span className="visual-label mono">POST-PRODUCTION / DRAWTIQ</span>
-          </div>
-        </section>
-      )}
 
       <section className="page-content section-wrap">
         <div className="service-detail-grid">

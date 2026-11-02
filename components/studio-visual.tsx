@@ -80,9 +80,7 @@ export function StudioVisual() {
       poster="/assets/studio/drawtiq_orbital_chart_poster.webp"
       aria-hidden="true"
     >
-      <source src="/assets/studio/drawtiq_orbital_chart.webm" type="video/webm" />
       <source src="/assets/studio/drawtiq_orbital_chart.mp4" type="video/mp4" />
-      <img src="/assets/studio/drawtiq_orbital_chart.gif" alt="" aria-hidden="true" loading="lazy" />
     </video>
   );
 }

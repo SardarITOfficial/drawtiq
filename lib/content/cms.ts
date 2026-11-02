@@ -109,6 +109,9 @@ export type Testimonial = {
   emphasis: string | null;
   number: string | null;
   label: string | null;
+  client_name?: string | null;
+  client_role?: string | null;
+  avatar_path?: string | null;
   order_index: number;
   is_visible: boolean;
 };
@@ -117,6 +120,11 @@ export type TeamMember = {
   id: string;
   role: string;
   discipline: string | null;
+  name?: string | null;
+  photo_path?: string | null;
+  bio?: string | null;
+  linkedin_url?: string | null;
+  website_url?: string | null;
   order_index: number;
   is_visible: boolean;
 };

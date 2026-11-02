@@ -1,24 +1,24 @@
+/** The live site. Auth emails always land here unless NEXT_PUBLIC_SITE_URL says otherwise. */
+export const LIVE_SITE_URL = "https://drawtiq.netlify.app";
+
 /**
- * Canonical public site URL used in auth email redirects.
+ * Canonical public site URL used in auth email redirects (password reset,
+ * invitations).
  *
- * Set NEXT_PUBLIC_SITE_URL to the live site so a reset requested from a local
- * build still sends the user to the production password screen. When it is
- * absent, the current browser origin is used.
+ * Uses NEXT_PUBLIC_SITE_URL when set, otherwise the live site, so a reset
+ * requested from a local build still sends the user to the production
+ * password screen. The browser origin is no longer used as a fallback.
  */
-export function getSiteUrl(fallbackOrigin?: string) {
+export function getSiteUrl() {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
 
-  for (const value of [configured, fallbackOrigin]) {
-    if (!value) {
-      continue;
-    }
-
+  if (configured) {
     try {
-      return new URL(value).origin;
+      return new URL(configured).origin;
     } catch {
-      // Ignore an invalid environment value and use the browser origin.
+      // Ignore an invalid environment value and use the live site.
     }
   }
 
-  return "";
+  return LIVE_SITE_URL;
 }

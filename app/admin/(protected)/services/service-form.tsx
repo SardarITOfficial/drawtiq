@@ -2,8 +2,19 @@
 
 import type { AdminService } from "@/lib/admin/types";
 import type { AdminFormField } from "@/lib/admin/form-types";
+import { fallbackServiceDetails } from "@/lib/content/fallback-services";
 import { AdminRecordForm } from "../_components/admin-record-form";
 import { deleteService, saveService } from "./actions";
+
+type ServiceDetail = {
+  number?: string;
+  introHeadingPrefix?: string;
+  introHeadingEmphasis?: string;
+  introParagraphs?: string[];
+  sectionLabel?: string;
+  pair?: Array<{ number?: string; title?: string; body?: string }>;
+  cta?: { heading?: string; body?: string; label?: string; href?: string };
+};
 
 export function ServiceForm({
   initial,
@@ -12,6 +23,14 @@ export function ServiceForm({
   initial?: AdminService;
   saved?: boolean;
 }) {
+  const detail = (initial?.detail ?? {}) as ServiceDetail;
+  // The built-in copy this service's page shows today, used as placeholders:
+  // a blank field keeps it.
+  const builtIn = fallbackServiceDetails.find((item) =>
+    initial?.slug ? item.serviceSlugs.includes(initial.slug) : false
+  );
+  const pair = detail.pair ?? [];
+
   const fields: AdminFormField[] = [
     {
       name: "title",
@@ -33,17 +52,28 @@ export function ServiceForm({
     },
     {
       name: "blurb",
-      label: "Blurb",
+      label: "Blurb (detail page title)",
       type: "text",
       defaultValue: initial?.blurb ?? "",
+      placeholder: builtIn?.heroTitle,
       fullWidth: true,
     },
     {
       name: "intro",
-      label: "Intro",
+      label: "Intro (detail page lead)",
       type: "textarea",
-      rows: 6,
+      rows: 4,
       defaultValue: initial?.intro ?? "",
+      placeholder: builtIn?.lead,
+      fullWidth: true,
+    },
+    {
+      name: "preview_path",
+      label: "Service image",
+      type: "image",
+      folder: "services",
+      defaultValue: initial?.preview_path ?? "",
+      hint: "Shown when visitors hover the service in the services list. PNG, JPEG, WebP, or GIF up to 5 MB.",
       fullWidth: true,
     },
     {
@@ -55,27 +85,119 @@ export function ServiceForm({
       mono: true,
     },
     {
-      name: "preview_path",
-      label: "Preview image path",
-      type: "text",
-      defaultValue: initial?.preview_path ?? "",
-      placeholder: "/assets/services/preview.jpg",
-      mono: true,
-    },
-    {
       name: "tags",
       label: "Tags",
       type: "text",
       defaultValue: initial?.tags?.join(", ") ?? "",
       hint: "Comma-separated.",
+    },
+
+    {
+      name: "detail_heading",
+      label: "Detail page content",
+      type: "heading",
+      hint: "Everything on the service's own page. Leave a field blank to keep the current built-in text shown in grey.",
+    },
+    {
+      name: "detail_number",
+      label: "Page number",
+      type: "text",
+      defaultValue: detail.number ?? "",
+      placeholder: builtIn?.number ?? "03",
+    },
+    {
+      name: "detail_section_label",
+      label: "Section label",
+      type: "text",
+      defaultValue: detail.sectionLabel ?? "",
+      placeholder: builtIn?.sectionLabel,
+    },
+    {
+      name: "detail_intro_heading",
+      label: "Intro heading",
+      type: "text",
+      defaultValue: detail.introHeadingPrefix ?? "",
+      placeholder: builtIn?.introHeadingPrefix,
+    },
+    {
+      name: "detail_intro_emphasis",
+      label: "Intro heading (italic ending)",
+      type: "text",
+      defaultValue: detail.introHeadingEmphasis ?? "",
+      placeholder: builtIn?.introHeadingEmphasis,
+    },
+    {
+      name: "detail_intro_paragraphs",
+      label: "Intro paragraphs",
+      type: "textarea",
+      rows: 6,
+      defaultValue: (detail.introParagraphs ?? []).join("\n\n"),
+      placeholder: builtIn?.introParagraphs.join("\n\n"),
+      hint: "Separate paragraphs with a blank line.",
       fullWidth: true,
+    },
+    ...[0, 1].flatMap((index): AdminFormField[] => [
+      {
+        name: `detail_pair_${index + 1}_number`,
+        label: `Feature card ${index + 1}: label`,
+        type: "text",
+        defaultValue: pair[index]?.number ?? "",
+        placeholder: builtIn?.pair[index]?.number,
+      },
+      {
+        name: `detail_pair_${index + 1}_title`,
+        label: `Feature card ${index + 1}: title`,
+        type: "text",
+        defaultValue: pair[index]?.title ?? "",
+        placeholder: builtIn?.pair[index]?.title,
+      },
+      {
+        name: `detail_pair_${index + 1}_body`,
+        label: `Feature card ${index + 1}: text`,
+        type: "textarea",
+        rows: 3,
+        defaultValue: pair[index]?.body ?? "",
+        placeholder: builtIn?.pair[index]?.body,
+        fullWidth: true,
+      },
+    ]),
+    {
+      name: "detail_cta_heading",
+      label: "Closing call to action: heading",
+      type: "text",
+      defaultValue: detail.cta?.heading ?? "",
+      placeholder: builtIn?.cta.heading,
+      fullWidth: true,
+    },
+    {
+      name: "detail_cta_body",
+      label: "Closing call to action: text",
+      type: "text",
+      defaultValue: detail.cta?.body ?? "",
+      placeholder: builtIn?.cta.body,
+      fullWidth: true,
+    },
+    {
+      name: "detail_cta_label",
+      label: "Closing call to action: button label",
+      type: "text",
+      defaultValue: detail.cta?.label ?? "",
+      placeholder: builtIn?.cta.label,
+    },
+    {
+      name: "detail_cta_href",
+      label: "Closing call to action: button link",
+      type: "text",
+      defaultValue: detail.cta?.href ?? "",
+      placeholder: builtIn?.cta.href,
+      mono: true,
     },
     {
       name: "deliverables",
       label: "Deliverables JSON",
       type: "json",
       defaultValue: JSON.stringify(initial?.deliverables ?? [], null, 2),
-      hint: "A JSON array of deliverables, for example { \"title\": \"Research\", \"description\": \"...\" }.",
+      hint: "A JSON array of deliverables, for example { \"title\": \"Research\", \"description\": \"...\" }. Empty keeps the built-in list.",
       fullWidth: true,
     },
     {
@@ -83,8 +205,14 @@ export function ServiceForm({
       label: "FAQs JSON",
       type: "json",
       defaultValue: JSON.stringify(initial?.faqs ?? [], null, 2),
-      hint: "A JSON array of FAQ objects, for example { \"question\": \"...\", \"answer\": \"...\" }.",
+      hint: "A JSON array of FAQ objects, for example { \"question\": \"...\", \"answer\": \"...\" }. Empty keeps the built-in FAQs.",
       fullWidth: true,
+    },
+
+    {
+      name: "publishing_heading",
+      label: "Publishing & SEO",
+      type: "heading",
     },
     {
       name: "status",

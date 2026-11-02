@@ -46,7 +46,7 @@ export function ForgotPasswordForm({
       // browser that asked for it, so opening the email on a phone or from a
       // local build would fail. The password screen scrubs the token from the
       // URL before using it.
-      const redirectTo = `${getSiteUrl(window.location.origin)}/admin/set-password`;
+      const redirectTo = `${getSiteUrl()}/admin/set-password`;
       const supabase = createPasswordResetClient();
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(
         nextEmail,

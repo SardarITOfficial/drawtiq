@@ -42,6 +42,7 @@ type ProjectRow = {
   sort_order: number | null;
   seo_title: string | null;
   seo_description: string | null;
+  cover_image_path?: string | null;
 };
 
 type ServiceRow = {
@@ -57,6 +58,7 @@ type ServiceRow = {
   sort_order: number | null;
   seo_title: string | null;
   seo_description: string | null;
+  detail?: unknown;
 };
 
 type PostRow = {
@@ -77,10 +79,11 @@ type PostRow = {
 };
 
 const PROJECT_COLUMNS =
-  "slug, title, subtitle, category, discipline, industry, scope, summary, challenge, approach, solution, outcome, visual_key, gallery, featured, sort_order, seo_title, seo_description";
+  "slug, title, subtitle, category, discipline, industry, scope, summary, challenge, approach, solution, outcome, visual_key, cover_image_path, gallery, featured, sort_order, seo_title, seo_description";
 
-const SERVICE_COLUMNS =
-  "slug, title, blurb, intro, icon, preview_path, tags, deliverables, faqs, sort_order, seo_title, seo_description";
+// "*" rather than a column list so the optional detail column
+// (20261101000100) is read when it exists and never breaks the query before.
+const SERVICE_COLUMNS = "*";
 
 const POST_COLUMNS =
   "slug, title, excerpt, category, read_time, visual, label, display, body, sort_order, published_at, created_at, seo_title, seo_description";
@@ -253,7 +256,11 @@ function mapProject(row: ProjectRow): PublicProject {
     slug: row.slug,
     title: row.title || fallback?.title || "Untitled project",
     subtitle: asString(row.subtitle) ?? fallback?.subtitle ?? null,
-    lead: asString(row.summary) ?? fallback?.lead ?? null,
+    // The built-in project keeps its longer hero line until the summary is edited.
+    lead:
+      fallback?.lead && asString(row.summary) === fallback.summary
+        ? fallback.lead
+        : asString(row.summary) ?? fallback?.lead ?? null,
     summary: asString(row.summary) ?? fallback?.summary ?? null,
     category: asString(row.category) ?? fallback?.category ?? null,
     discipline: asString(row.discipline) ?? fallback?.discipline ?? null,
@@ -267,6 +274,7 @@ function mapProject(row: ProjectRow): PublicProject {
     featured: row.featured === true,
     sortOrder: asNumber(row.sort_order),
     gallery: Array.isArray(row.gallery) ? row.gallery : [],
+    coverImage: asString(row.cover_image_path) ?? fallback?.coverImage ?? null,
     seoTitle: asString(row.seo_title) ?? fallback?.seoTitle ?? null,
     seoDescription:
       asString(row.seo_description) ?? fallback?.seoDescription ?? null,
@@ -293,11 +301,43 @@ function mapService(row: ServiceRow): PublicService {
       : fallback?.deliverables ?? [],
     faqs: faqs.length ? faqs : fallback?.faqs ?? [],
     sortOrder: asNumber(row.sort_order),
-    detailPath: SERVICE_DETAIL_PATHS[row.slug] ?? "/services",
+    // Built-in services keep their dedicated pages; any other service gets /services/<slug>.
+    detailPath: SERVICE_DETAIL_PATHS[row.slug] ?? `/services/${row.slug}`,
     seoTitle: asString(row.seo_title) ?? fallback?.seoTitle ?? null,
     seoDescription:
       asString(row.seo_description) ?? fallback?.seoDescription ?? null,
+    detail: normalizeServiceDetail(row.detail),
   };
+}
+
+/** Keep only well-formed, non-empty overrides from services.detail. */
+function normalizeServiceDetail(value: unknown): PublicService["detail"] {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const raw = value as Record<string, unknown>;
+  const text = (item: unknown) => (typeof item === "string" && item.trim() ? item.trim() : undefined);
+  const detail: NonNullable<PublicService["detail"]> = {};
+
+  if (text(raw.number)) detail.number = text(raw.number);
+  if (text(raw.introHeadingPrefix)) detail.introHeadingPrefix = text(raw.introHeadingPrefix);
+  if (text(raw.introHeadingEmphasis)) detail.introHeadingEmphasis = text(raw.introHeadingEmphasis);
+  if (text(raw.sectionLabel)) detail.sectionLabel = text(raw.sectionLabel);
+
+  const paragraphs = Array.isArray(raw.introParagraphs) ? raw.introParagraphs.map(text).filter(Boolean) as string[] : [];
+  if (paragraphs.length) detail.introParagraphs = paragraphs;
+
+  if (Array.isArray(raw.pair)) {
+    detail.pair = raw.pair.slice(0, 2).map((card) => {
+      const item = (card && typeof card === "object" ? card : {}) as Record<string, unknown>;
+      return { number: text(item.number) ?? "", title: text(item.title) ?? "", body: text(item.body) ?? "" };
+    });
+  }
+
+  if (raw.cta && typeof raw.cta === "object") {
+    const cta = raw.cta as Record<string, unknown>;
+    detail.cta = { heading: text(cta.heading), body: text(cta.body), label: text(cta.label), href: text(cta.href) };
+  }
+
+  return detail;
 }
 
 function mapPost(row: PostRow): PublicPost {
@@ -470,10 +510,12 @@ export const getPublishedServiceDetail = cache(
       };
     }
 
+    // The most specific slug wins (graphic-design before brand-identity).
     const service =
-      collection.data.find((item) =>
-        fallbackDetail.serviceSlugs.includes(item.slug)
-      ) ?? null;
+      [...fallbackDetail.serviceSlugs]
+        .reverse()
+        .map((slug) => collection.data.find((item) => item.slug === slug))
+        .find(Boolean) ?? null;
 
     if (!service) {
       return {
@@ -486,8 +528,29 @@ export const getPublishedServiceDetail = cache(
     return {
       data: {
         ...fallbackDetail,
+        // Built-in hover drawings are not hero images; only admin uploads are.
+        image: service.previewPath && !service.previewPath.startsWith("/assets/services/") ? service.previewPath : null,
         heroTitle: service.blurb || fallbackDetail.heroTitle,
         lead: service.intro || fallbackDetail.lead,
+        number: service.detail?.number || fallbackDetail.number,
+        introHeadingPrefix: service.detail?.introHeadingPrefix || fallbackDetail.introHeadingPrefix,
+        introHeadingEmphasis: service.detail?.introHeadingEmphasis || fallbackDetail.introHeadingEmphasis,
+        introParagraphs: service.detail?.introParagraphs?.length
+          ? service.detail.introParagraphs
+          : fallbackDetail.introParagraphs,
+        sectionLabel: service.detail?.sectionLabel || fallbackDetail.sectionLabel,
+        // Each card field falls back on its own, so editing one title keeps the rest.
+        pair: fallbackDetail.pair.map((card, index) => ({
+          number: service.detail?.pair?.[index]?.number || card.number,
+          title: service.detail?.pair?.[index]?.title || card.title,
+          body: service.detail?.pair?.[index]?.body || card.body,
+        })),
+        cta: {
+          heading: service.detail?.cta?.heading || fallbackDetail.cta.heading,
+          body: service.detail?.cta?.body || fallbackDetail.cta.body,
+          label: service.detail?.cta?.label || fallbackDetail.cta.label,
+          href: service.detail?.cta?.href || fallbackDetail.cta.href,
+        },
         deliverables: service.deliverables.length
           ? service.deliverables
           : fallbackDetail.deliverables,
@@ -498,6 +561,52 @@ export const getPublishedServiceDetail = cache(
       },
       source: "database",
       error: collection.error,
+    };
+  }
+);
+
+/**
+ * Detail page content for a service added in the admin (one without a
+ * built-in page). Everything comes from the service's own fields, with
+ * neutral defaults for anything left empty.
+ */
+export const getServiceDetailBySlug = cache(
+  async (slug: string): Promise<ServiceDetailFallback | null> => {
+    const { data: services } = await getPublishedServices();
+    const index = services.findIndex((item) => item.slug === slug);
+    const service = services[index];
+    if (!service) return null;
+
+    const detail = service.detail ?? {};
+    const pair = (detail.pair ?? [])
+      .filter((card) => card?.title)
+      .map((card, i) => ({ number: card.number || `0${i + 1}`, title: card.title || "", body: card.body || "" }));
+
+    return {
+      routeSlug: `services/${service.slug}`,
+      serviceSlugs: [service.slug],
+      number: detail.number || String(index + 1).padStart(2, "0"),
+      heroTitle: service.blurb || service.title,
+      lead: service.intro || "",
+      introHeadingPrefix: detail.introHeadingPrefix || service.title,
+      introHeadingEmphasis: detail.introHeadingEmphasis || "",
+      introParagraphs: detail.introParagraphs ?? [],
+      sectionLabel: detail.sectionLabel || "What’s included",
+      deliverables: service.deliverables,
+      faqs: service.faqs,
+      pair,
+      cta: {
+        heading: detail.cta?.heading || "Have a project in mind?",
+        body: detail.cta?.body || "Tell us what you are working on and we will suggest a sensible place to start.",
+        label: detail.cta?.label || "Start a project",
+        href: detail.cta?.href || "/contact",
+      },
+      exploreHref: "/work",
+      exploreLabel: "Explore selected work",
+      visual: null,
+      image: service.previewPath && !service.previewPath.startsWith("/assets/services/") ? service.previewPath : null,
+      seoTitle: service.seoTitle || service.title,
+      seoDescription: service.seoDescription || service.intro || "",
     };
   }
 );

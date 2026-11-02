@@ -105,6 +105,7 @@ const navGroups: NavGroup[] = [
       { href: "/admin", label: "Overview", icon: "overview", exact: true },
       { href: "/admin/analytics/visitors", label: "Analytics", icon: "analytics" },
       { href: "/admin/inquiries", label: "Inquiries", icon: "inbox" },
+      { href: "/admin/applications", label: "Applications", icon: "briefcase" },
     ],
   },
   {
@@ -116,10 +117,13 @@ const navGroups: NavGroup[] = [
       { href: "/admin/pages/case-studies", label: "Case Studies", icon: "book", permission: "content:write" },
       { href: "/admin/pages/services", label: "Services", icon: "layers", permission: "content:write" },
       { href: "/admin/pages/about", label: "About", icon: "info", permission: "content:write" },
+      { href: "/admin/pages/team", label: "Team", icon: "users", permission: "content:write" },
       { href: "/admin/pages/pricing", label: "Pricing", icon: "tag", permission: "content:write" },
       { href: "/admin/pages/careers", label: "Careers", icon: "briefcase", permission: "content:write" },
       { href: "/admin/pages/insights", label: "Insights / Blog", icon: "pen", permission: "content:write" },
       { href: "/admin/pages/contact", label: "Contact", icon: "mail", permission: "content:write" },
+      { href: "/admin/pages/footer", label: "Footer", icon: "list", permission: "content:write" },
+      { href: "/admin/pages/ai-tools", label: "AI chat & review", icon: "inbox", permission: "content:write" },
     ],
   },
   {

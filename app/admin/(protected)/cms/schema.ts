@@ -14,6 +14,7 @@ export type CmsField = {
   fullWidth?: boolean;
   mono?: boolean;
   placeholder?: string;
+  folder?: string;
 };
 
 const visible: CmsField = { name: "is_visible", label: "Visible", type: "checkbox", bool: true };
@@ -25,8 +26,8 @@ export const CMS_SCHEMAS: Record<string, CmsField[]> = {
   global_settings: [
     { name: "site_name", label: "Site name", type: "text", required: true },
     { name: "site_tagline", label: "Site tagline", type: "text" },
-    { name: "logo_path", label: "Logo path", type: "text", mono: true },
-    { name: "footer_logo_path", label: "Footer logo path", type: "text", mono: true },
+    { name: "logo_path", label: "Logo (light backgrounds)", type: "image", folder: "brand", fullWidth: true, hint: "Header logo. Leave empty for the built-in logo." },
+    { name: "footer_logo_path", label: "White logo (dark backgrounds)", type: "image", folder: "brand", fullWidth: true, hint: "Footer and dark-mode header. Leave empty for the built-in white logo." },
     { name: "contact_email", label: "Contact email", type: "email" },
     { name: "careers_email", label: "Careers email", type: "email" },
     { name: "footer_tagline", label: "Footer tagline", type: "text" },
@@ -66,8 +67,11 @@ export const CMS_SCHEMAS: Record<string, CmsField[]> = {
   testimonials: [
     { name: "quote", label: "Quote", type: "textarea", required: true, rows: 4, fullWidth: true },
     { name: "emphasis", label: "Emphasis", type: "text", hint: "Text inside the quote to italicise. Leave blank to emphasise the whole quote." },
-    { name: "number", label: "Number", type: "text" },
-    { name: "label", label: "Label", type: "text" },
+    { name: "client_name", label: "Client name", type: "text", placeholder: "Jane Smith" },
+    { name: "client_role", label: "Client role & company", type: "text", placeholder: "Founder, Northstar" },
+    { name: "avatar_path", label: "Client photo", type: "image", folder: "testimonials", fullWidth: true, hint: "Square photo. Without one, a neutral placeholder is shown." },
+    { name: "number", label: "Number", type: "text", hint: "Used only for ordering labels." },
+    { name: "label", label: "Short label", type: "text", hint: "Fallback when no client name is set." },
     order,
     visible,
   ],
@@ -86,15 +90,30 @@ export const CMS_SCHEMAS: Record<string, CmsField[]> = {
     visible,
   ],
   team_members: [
-    { name: "role", label: "Role", type: "text", required: true },
+    { name: "name", label: "Full name", type: "text", hint: "Leave empty to show this row as a discipline card instead of a person." },
+    { name: "role", label: "Role / job title", type: "text", required: true },
     { name: "discipline", label: "Discipline", type: "text" },
+    { name: "photo_path", label: "Photo", type: "image", folder: "team", fullWidth: true, hint: "Square photo works best. Without one, initials are shown." },
+    { name: "bio", label: "Short bio", type: "textarea", rows: 3, fullWidth: true },
+    { name: "linkedin_url", label: "LinkedIn link", type: "text", placeholder: "https://linkedin.com/in/…" },
+    { name: "website_url", label: "Portfolio / website", type: "text", placeholder: "https://" },
     order,
     visible,
   ],
   careers_roles: [
-    { name: "title", label: "Title", type: "text", required: true },
-    { name: "meta", label: "Meta", type: "text", hint: "e.g. Full-time · Remote" },
-    { name: "body", label: "Body", type: "textarea", required: true, rows: 4, fullWidth: true },
+    { name: "title", label: "Job title", type: "text", required: true },
+    { name: "slug", label: "URL slug", type: "text", mono: true, hint: "Job page address: /careers/<slug>. Leave empty to create it from the title." },
+    { name: "employment_type", label: "Employment type", type: "text", placeholder: "Full-time" },
+    { name: "location", label: "Location", type: "text", placeholder: "Remote (EU/US overlap)" },
+    { name: "meta", label: "Card meta line", type: "text", hint: "Shown on the careers list, e.g. Full-time · Remote" },
+    { name: "body", label: "Short summary", type: "textarea", required: true, rows: 3, fullWidth: true, hint: "Shown on the careers list and at the top of the job page." },
+    { name: "job_details", label: "Job page content", type: "heading" },
+    { name: "description", label: "About the role", type: "textarea", rows: 6, fullWidth: true, hint: "Separate paragraphs with a blank line." },
+    { name: "responsibilities", label: "Responsibilities", type: "textarea", rows: 6, fullWidth: true, hint: "One item per line." },
+    { name: "requirements", label: "Requirements", type: "textarea", rows: 6, fullWidth: true, hint: "One item per line." },
+    { name: "nice_to_have", label: "Nice to have", type: "textarea", rows: 4, fullWidth: true, hint: "One item per line." },
+    { name: "publishing", label: "Publishing", type: "heading" },
+    { name: "is_open", label: "Accepting applications", type: "checkbox", bool: true },
     order,
     visible,
   ],
@@ -183,8 +202,8 @@ export const CMS_SCHEMAS: Record<string, CmsField[]> = {
     visible,
   ],
   page_sections: [
-    { name: "page_key", label: "Page key", type: "text", required: true, mono: true, hint: "homepage, work, services, case-studies, service-details, insights, insights-detail, pricing, careers, contact, about, global." },
-    { name: "section_key", label: "Section key", type: "text", required: true, mono: true, hint: "homepage/work/services/insights/pricing/careers/contact/about: seo (page metadata) · work: hero, cta, filters · services: hero, note, engagement-panels, list, cta · case-studies/service-details/insights-detail: shared · insights: hero, list, cta · pricing: copy · careers: hero, why, roles, role-open, hiring, faq, cta · contact: next-steps · global: site." },
+    { name: "page_key", label: "Page key", type: "text", required: true, mono: true, hint: "homepage, work, services, case-studies, service-details, insights, insights-detail, pricing, careers, careers-role, contact, about, team, design-review, global." },
+    { name: "section_key", label: "Section key", type: "text", required: true, mono: true, hint: "homepage/work/services/insights/pricing/careers/contact/about: seo (page metadata) · work: hero, cta, filters · services: hero, note, engagement-panels, list, cta · case-studies/service-details/insights-detail: shared · insights: hero, list, cta · pricing: copy · careers: hero, why, roles, role-open, hiring, faq, cta · contact: next-steps · team: hero, teams, people, cta · careers-role: shared, apply · design-review: hero, tool, cta · global: site, footer-modern, chatbot." },
     { name: "content", label: "Content JSON", type: "json", json: true, required: true, fullWidth: true, rows: 18 },
     order,
     visible,
@@ -204,16 +223,47 @@ export function fieldsFor(table: string, record?: Record<string, unknown>): Admi
     rows: field.rows,
     fullWidth: field.fullWidth,
     mono: field.mono,
+    folder: field.folder,
     options: field.options?.map((value) => ({ value, label: value })),
     defaultValue:
       field.json
         ? JSON.stringify(record?.[field.name] ?? (field.name === "content" ? {} : []), null, 2)
         : field.type === "checkbox"
-          ? Boolean(record?.[field.name] ?? (field.name === "is_visible" || field.name === "is_required"))
+          ? Boolean(record?.[field.name] ?? (field.name === "is_visible" || field.name === "is_required" || field.name === "is_open"))
           : Number.isFinite(record?.[field.name] as number)
             ? (record?.[field.name] as number)
             : String(record?.[field.name] ?? (field.name === "order_index" ? 0 : field.name === "field_type" ? "text" : "")),
   }));
+}
+
+/** Singular item name per collection, for "Add …" and "New …" buttons. */
+export const CMS_ITEM_LABELS: Record<string, string> = {
+  global_settings: "settings",
+  nav_items: "navigation link",
+  footer_links: "footer link",
+  footer_social: "social link",
+  homepage_sections: "homepage section",
+  testimonials: "testimonial",
+  about_sections: "about section",
+  about_values: "value",
+  team_members: "team member",
+  careers_roles: "job",
+  careers_perks: "perk",
+  careers_process: "hiring step",
+  careers_faqs: "FAQ",
+  pricing_plans: "plan",
+  pricing_plan_features: "plan feature",
+  pricing_addons: "add-on",
+  pricing_faqs: "FAQ",
+  pricing_included_features: "included feature",
+  pricing_engagement_models: "engagement model",
+  contact_settings: "contact settings",
+  contact_form_fields: "form field",
+  page_sections: "page section",
+};
+
+export function cmsItemLabel(table: string) {
+  return CMS_ITEM_LABELS[table] ?? "record";
 }
 
 export const CMS_TABLE_LABELS: Record<string, string> = {

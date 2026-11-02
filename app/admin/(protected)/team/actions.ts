@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -66,15 +65,9 @@ function refresh() {
   revalidatePath("/admin", "layout");
 }
 
-/** Where invitation and reset emails land. Prefers NEXT_PUBLIC_SITE_URL. */
+/** Where invitation and reset emails land: the live site (or NEXT_PUBLIC_SITE_URL). */
 function passwordRedirectUrl() {
-  const headerList = headers();
-  const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
-  const proto =
-    headerList.get("x-forwarded-proto") ??
-    (host?.startsWith("localhost") ? "http" : "https");
-  const origin = getSiteUrl(host ? `${proto}://${host}` : undefined);
-  return `${origin}/admin/set-password`;
+  return `${getSiteUrl()}/admin/set-password`;
 }
 
 function describeAuthAdminError(error: {

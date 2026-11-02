@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import NetlifyCommentStrip from "@/components/netlify-comment-strip";
 import { AuthLinkRedirect } from "@/components/auth-link-redirect";
 import { getGlobalSettings } from "@/lib/content/cms";
+import { THEME_INIT_SCRIPT } from "@/lib/theme/init-script";
 import { themeCss } from "@/lib/theme/colors";
 import { getThemeColors } from "@/lib/theme/server";
 import { SHARE_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -98,9 +99,12 @@ export default async function RootLayout({
       lang="en"
       data-theme="light"
       className={`${manrope.variable} ${dmSans.variable} ${dmMono.variable}`}
+      // The theme script below may switch data-theme before React hydrates.
+      suppressHydrationWarning
     >
       <head>
         <meta charSet="utf-8" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {/*
           Netlify injects a promotional HTML comment into <head> on its edge.
           React counts that comment as a head node, so hydration fails before

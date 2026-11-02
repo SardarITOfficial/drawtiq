@@ -1,4 +1,5 @@
 import type { PublicProject } from "@/lib/content/types";
+import { ProjectShot } from "@/components/project-shot";
 import {
   projectDetailLabel,
   projectVisualKind,
@@ -16,6 +17,10 @@ export function CaseStudyVisual({ project }: { project: PublicProject }) {
   const note =
     project.visual?.note ??
     (kind === "form" ? "Everyday objects, considered." : "Notes on better work.");
+
+  if (project.coverImage) {
+    return <ProjectShot project={project} image={project.coverImage} label={projectDetailLabel(project)} detail />;
+  }
 
   if (kind === "fintech") {
     return (

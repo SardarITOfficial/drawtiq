@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1200" height="800" fill="#f3ece4"/>
+  <!-- Poster -->
+  <rect x="40" y="40" width="520" height="720" rx="10" fill="#171916"/>
+  <text x="80" y="104" fill="#e7b9a3" font-size="18" font-weight="700" letter-spacing="4">FORM / OBJECT</text>
+  <text x="80" y="128" fill="#8e8a82" font-size="14" letter-spacing="2">ISSUE 04 · 2026</text>
+  <circle cx="380" cy="330" r="150" fill="#e7b9a3"/>
+  <rect x="120" y="250" width="150" height="230" fill="#f3ece4"/>
+  <text x="80" y="600" fill="#f3ece4" font-size="76" font-weight="700" letter-spacing="-3">Less,</text>
+  <text x="80" y="676" fill="#e7b9a3" font-size="76" font-weight="700" letter-spacing="-3">but better.</text>
+  <text x="80" y="724" fill="#8e8a82" font-size="16">Everyday objects, considered.</text>
+  <!-- Box packaging -->
+  <g transform="translate(620 80)">
+    <path d="M60 120 L270 40 L500 120 L290 200Z" fill="#f9d9c8"/>
+    <path d="M60 120 L290 200 L290 480 L60 400Z" fill="#e7b9a3"/>
+    <path d="M290 200 L500 120 L500 400 L290 480Z" fill="#d49b80"/>
+    <text x="96" y="240" fill="#171916" font-size="24" font-weight="700" letter-spacing="2" transform="skewY(19) translate(0 -70)">FORM</text>
+    <circle cx="395" cy="290" r="54" fill="#171916" opacity=".85"/>
+    <text x="96" y="300" fill="#171916" font-size="14" letter-spacing="2" transform="skewY(19) translate(0 -70)">CERAMIC · 01</text>
+  </g>
+  <!-- Detail cards -->
+  <rect x="620" y="600" width="250" height="160" rx="18" fill="#ffffff"/>
+  <text x="648" y="644" fill="#8e8a82" font-size="14" letter-spacing="2">MATERIAL</text>
+  <text x="648" y="690" fill="#171916" font-size="30" font-weight="700">Stoneware</text>
+  <rect x="648" y="716" width="60" height="16" rx="8" fill="#e7b9a3"/>
+  <rect x="890" y="600" width="270" height="160" rx="18" fill="#e7b9a3"/>
+  <text x="918" y="644" fill="#171916" font-size="14" letter-spacing="2">PALETTE</text>
+  <circle cx="944" cy="704" r="26" fill="#171916"/>
+  <circle cx="1004" cy="704" r="26" fill="#f3ece4"/>
+  <circle cx="1064" cy="704" r="26" fill="#d49b80"/>
+  <circle cx="1124" cy="704" r="26" fill="#f9d9c8"/>
+</svg>

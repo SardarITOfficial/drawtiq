@@ -4,7 +4,7 @@ import { requirePagePermission } from "@/lib/auth";
 import { AdminPageHeader } from "../../_components/admin-ui";
 import { cmsHref, CmsCollectionTable } from "../collection-table";
 import { cmsTablePermission, isCmsTable } from "../config";
-import { CMS_TABLE_DESCRIPTIONS, CMS_TABLE_LABELS, SINGLETON_TABLES } from "../schema";
+import { CMS_TABLE_DESCRIPTIONS, CMS_TABLE_LABELS, cmsItemLabel, SINGLETON_TABLES } from "../schema";
 
 const PAGE_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -37,7 +37,7 @@ export default async function CmsCollectionPage({
               className="admin-button"
               href={cmsHref(`/admin/cms/${params.table}/new`, { page_key: pageKey })}
             >
-              New record
+              New {cmsItemLabel(params.table)}
             </Link>
           )
         }

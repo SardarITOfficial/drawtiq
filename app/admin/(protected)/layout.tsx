@@ -50,7 +50,7 @@ export default async function ProtectedAdminLayout({
           <p className="admin-user">{session.user.email}</p>
           <div className="admin-denied">
             <SignOutButton />
-            <Link className="admin-link" href="/">
+            <Link className="admin-link" href="/" target="_blank" rel="noopener noreferrer">
               Return to the public site
             </Link>
           </div>
@@ -74,7 +74,7 @@ export default async function ProtectedAdminLayout({
         </Suspense>
 
         <div className="admin-sidebar-footer">
-          <Link className="admin-link" href="/">
+          <Link className="admin-link" href="/" target="_blank" rel="noopener noreferrer">
             View public site ↗
           </Link>
           <SignOutButton />
@@ -95,7 +95,7 @@ export default async function ProtectedAdminLayout({
             </p>
           </div>
           <div className="admin-header-actions">
-            <Link className="admin-link" href="/">
+            <Link className="admin-link" href="/" target="_blank" rel="noopener noreferrer">
               Public site ↗
             </Link>
             <SignOutButton />

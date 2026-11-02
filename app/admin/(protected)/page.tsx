@@ -165,7 +165,7 @@ export default async function AdminHomePage({ searchParams }: PageProps) {
           title="No visitor data yet"
           description="Once a visitor accepts anonymous analytics and browses the public site, real sessions, page views, and trends will appear here. Nothing is fabricated while the dashboard is empty."
           action={
-            <Link className="admin-button admin-button-secondary" href="/">
+            <Link className="admin-button admin-button-secondary" href="/" target="_blank" rel="noopener noreferrer">
               Open public site
             </Link>
           }

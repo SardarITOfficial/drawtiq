@@ -35,6 +35,8 @@ export type PublicProject = {
   featured: boolean;
   sortOrder: number;
   gallery: unknown[];
+  /** Cover image uploaded in the admin; replaces the illustration when set. */
+  coverImage?: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
   visual?: ProjectVisualMeta;
@@ -64,6 +66,10 @@ export type PublicService = {
   detailPath: string;
   seoTitle: string | null;
   seoDescription: string | null;
+  /** Detail page overrides edited in the admin (services.detail). */
+  detail?: Partial<Pick<ServiceDetailFallback, "number" | "introHeadingPrefix" | "introHeadingEmphasis" | "introParagraphs" | "sectionLabel" | "pair">> & {
+    cta?: Partial<ServiceCta>;
+  };
 };
 
 export type ServiceCta = {
@@ -90,6 +96,8 @@ export type ServiceDetailFallback = {
   exploreHref: string;
   exploreLabel: string;
   visual: "motion" | "video" | null;
+  /** Service image uploaded in admin, shown in the detail hero. */
+  image?: string | null;
   seoTitle: string;
   seoDescription: string;
 };

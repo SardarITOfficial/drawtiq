@@ -73,6 +73,8 @@ export type AdminService = {
   tags: string[];
   deliverables: unknown[];
   faqs: unknown[];
+  /** Detail page overrides (20261101000100); absent before that migration. */
+  detail?: Record<string, unknown>;
   status: ContentStatus;
   sort_order: number;
   seo_title: string | null;

@@ -131,6 +131,31 @@ export const WEBSITE_PAGES: WebsitePage[] = [
     ],
   },
   {
+    key: "team",
+    label: "Team",
+    publicHref: "/team",
+    description: "The Team page: intro, the teams row, the member roster, and the careers call to action.",
+    sections: [
+      {
+        table: "team_members",
+        title: "Team members",
+        description: "People on the Team page: name, role, team (discipline), photo, bio, and links. Rows without a name show only as discipline cards on the About page.",
+      },
+      copy("team", "Page copy. Section keys: hero (eyebrow, heading, lead), teams (eyebrow, items: name + body), people (eyebrow, heading, note), cta (heading, paragraph, button), seo."),
+    ],
+  },
+  {
+    key: "footer",
+    label: "Footer",
+    publicHref: "/",
+    description: "Footer links, social profiles, and the footer's text.",
+    sections: [
+      { table: "footer_links", title: "Footer links", description: "Page links in the footer columns, in order." },
+      { table: "footer_social", title: "Social profiles", description: "Links under Connect (Facebook, LinkedIn, Dribbble, Behance…)." },
+      copy("global", "Footer text and style. Section key footer-modern: eyebrow, heading, emphasis, ctaLabel, ctaHref, status, marquee (list of words), exploreLabel, companyLabel, connectLabel, wordmark.", "Footer text"),
+    ],
+  },
+  {
     key: "pricing",
     label: "Pricing",
     publicHref: "/pricing",
@@ -178,6 +203,16 @@ export const WEBSITE_PAGES: WebsitePage[] = [
       { table: "contact_settings", title: "Contact page settings", description: "Hero, copy, email, and form labels." },
       { table: "contact_form_fields", title: "Form fields", description: "Fields in the contact form, in order." },
       copy("contact", "Next steps copy and SEO for the Contact page."),
+    ],
+  },
+  {
+    key: "ai-tools",
+    label: "AI chat & design review",
+    publicHref: "/design-review",
+    description: "The chat assistant shown on every page, and the free design review page.",
+    sections: [
+      copy("design-review", "Design review page. Section keys: hero (eyebrow, heading, lead), tool (inputLabel, placeholder, button, note), cta (heading, paragraph, button), seo.", "Design review page"),
+      copy("global", "Chat assistant: section key chatbot (enabled true/false, title, status, greeting, quickReplies list, placeholder, knowledge: extra facts, one per line, e.g. Logo design starts at $500 and takes 2 weeks. The free assistant answers with the line that best matches a question). Other global keys belong to the header and footer.", "Chat assistant"),
     ],
   },
 ];

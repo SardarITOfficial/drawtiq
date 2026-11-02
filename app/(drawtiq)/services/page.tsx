@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getPublishedServices } from "@/lib/content/data";
-import { getServiceIcon, serviceHref } from "@/lib/content/presentation";
+import { ServiceIndexGrid } from "@/components/service-index-grid";
 import { pageContent, getPageSeo } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
@@ -53,36 +53,7 @@ export default async function ServicesPage() {
       <section className="page-content section-wrap">
         <h2 className="sr-only">{list.heading}</h2>
         {services.length > 0 ? (
-          <div className="service-list">
-            {services.map((service, index) => {
-              const icon = getServiceIcon(service.icon);
-
-              return (
-                <Link
-                  key={service.slug}
-                  className="service-row"
-                  href={serviceHref(service)}
-                >
-                  <span className="service-number mono">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div className={`service-icon ${icon.className}`}>
-                    {icon.glyph}
-                  </div>
-                  <div className="service-title">
-                    <h3>{service.title}</h3>
-                    <p>{service.blurb ?? ""}</p>
-                  </div>
-                  <div className="service-detail">
-                    {service.tags.length
-                      ? service.tags.join(" · ")
-                      : list.tagsFallback}
-                  </div>
-                  <span className="service-arrow">↗</span>
-                </Link>
-              );
-            })}
-          </div>
+          <ServiceIndexGrid services={services} tagsFallback={list.tagsFallback} />
         ) : (
           <p className="lead">{list.emptyText}</p>
         )}

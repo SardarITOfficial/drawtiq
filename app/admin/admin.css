@@ -876,7 +876,8 @@ textarea.admin-input {
   text-transform: uppercase;
 }
 
-.admin-badge-published {
+.admin-badge-published,
+.admin-badge-hired {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-ink);
@@ -889,13 +890,16 @@ textarea.admin-input {
 }
 
 .admin-badge-read,
-.admin-badge-replied {
+.admin-badge-replied,
+.admin-badge-reviewing,
+.admin-badge-shortlisted {
   border-color: var(--ink);
   color: var(--ink);
 }
 
 .admin-badge-archived,
-.admin-badge-draft {
+.admin-badge-draft,
+.admin-badge-rejected {
   border-color: var(--line);
   color: var(--muted);
 }
@@ -2224,4 +2228,49 @@ a.admin-analytics-bar-label:hover {
   .admin-theme-preview-nav span:not(.admin-theme-preview-cta) {
     display: none;
   }
+}
+
+/* Image upload field and form section headings */
+.admin-image-field {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-image-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-image-row .admin-input {
+  flex: 1 1 260px;
+  margin-top: 0;
+}
+
+.admin-image-preview {
+  max-width: 280px;
+  max-height: 180px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  object-fit: cover;
+  background: var(--surface);
+}
+
+.admin-form-heading {
+  grid-column: 1 / -1;
+  margin-top: 18px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-form-heading h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: -.02em;
+}
+
+.admin-form-heading .admin-field-hint {
+  margin: 6px 0 0;
 }

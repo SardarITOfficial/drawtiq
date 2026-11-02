@@ -119,11 +119,12 @@ export function ProjectForm({
     },
     {
       name: "cover_image_path",
-      label: "Cover image path",
-      type: "text",
+      label: "Cover image",
+      type: "image",
+      folder: "projects",
       defaultValue: initial?.cover_image_path ?? "",
-      placeholder: "/assets/projects/project.jpg",
-      mono: true,
+      hint: "Project image (screenshot or mock-up), shown on the project's coloured background on the homepage, Work page and case study. Leave empty to use the built-in image.",
+      fullWidth: true,
     },
     {
       name: "gallery",

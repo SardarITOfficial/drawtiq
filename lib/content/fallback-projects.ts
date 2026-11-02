@@ -8,6 +8,7 @@ import type { PublicProject } from "./types";
 export const fallbackProjects: PublicProject[] = [
   {
     slug: "northstar",
+    coverImage: "/assets/work/northstar.svg",
     title: "Northstar Finance",
     subtitle: "Making money feel human.",
     lead: "A calmer, clearer way to understand your financial picture and take the next step with confidence.",
@@ -38,6 +39,7 @@ export const fallbackProjects: PublicProject[] = [
   },
   {
     slug: "bloomwell",
+    coverImage: "/assets/work/bloomwell.svg",
     title: "Bloomwell",
     subtitle: "A softer kind of wellness.",
     lead: "An approachable visual identity and digital experience for everyday wellbeing.",
@@ -66,6 +68,7 @@ export const fallbackProjects: PublicProject[] = [
   },
   {
     slug: "form-object",
+    coverImage: "/assets/work/form-object.svg",
     title: "Form & Object",
     subtitle: "Less, but better.",
     lead: "A considered visual world for everyday objects that deserve a little more thought.",
@@ -95,6 +98,7 @@ export const fallbackProjects: PublicProject[] = [
   },
   {
     slug: "orbit",
+    coverImage: "/assets/work/orbit.svg",
     title: "Orbit Workspace",
     subtitle: "Less admin. More momentum.",
     lead: "A more coherent workspace experience designed to help teams understand what needs attention.",
@@ -123,6 +127,7 @@ export const fallbackProjects: PublicProject[] = [
   },
   {
     slug: "goodkind",
+    coverImage: "/assets/work/goodkind.svg",
     title: "Goodkind",
     subtitle: "Care, made visible.",
     lead: "A warm, flexible identity direction for a purpose-led community brand.",
@@ -151,6 +156,7 @@ export const fallbackProjects: PublicProject[] = [
   },
   {
     slug: "field-notes",
+    coverImage: "/assets/work/field-notes.svg",
     title: "Field Notes",
     subtitle: "Make room to think.",
     lead: "An editorial design concept for sharing ideas, observations, and work in progress.",

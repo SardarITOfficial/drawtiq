@@ -159,11 +159,11 @@ export default async function CaseStudyPage({ params }: Props) {
           <div>
             <p className="eyebrow">{copy.challengeEyebrow}</p>
             <h2 id="case-problem-title" data-reveal data-reveal-delay="0.2">{copy.challengeHeading}</h2>
+          </div>
+          <div>
             <p id="case-challenge" data-reveal data-reveal-delay="0.25">
               {challenge}
             </p>
-          </div>
-          <div>
             <p>
               {copy.challengeExtra}
             </p>
@@ -172,7 +172,9 @@ export default async function CaseStudyPage({ params }: Props) {
         <div className="case-story">
           <div>
             <p className="eyebrow">{copy.approachEyebrow}</p>
-            <h2 id="case-approach" data-reveal data-reveal-delay="0.3">{copy.approachHeading}</h2>
+            <h2 id="case-approach-title" data-reveal data-reveal-delay="0.3">{copy.approachHeading}</h2>
+          </div>
+          <div>
             <p id="case-approach">{approach}</p>
             {!project.approach && (
               <ul>
@@ -187,6 +189,8 @@ export default async function CaseStudyPage({ params }: Props) {
           <div>
             <p className="eyebrow">{copy.solutionEyebrow}</p>
             <h2 id="case-solution" data-reveal data-reveal-delay="0.35">{copy.solutionHeading}</h2>
+          </div>
+          <div>
             <p>{solution}</p>
             <div className="case-stats">
               {(copy.stats as Array<{ number: string; label: string }>).map((stat) => (
@@ -202,6 +206,8 @@ export default async function CaseStudyPage({ params }: Props) {
           <div>
             <p className="eyebrow">{copy.outcomeEyebrow}</p>
             <h2 id="case-outcome" data-reveal data-reveal-delay="0.4">{copy.outcomeHeading}</h2>
+          </div>
+          <div>
             <p>{outcome}</p>
             <p className="team-note">
               {copy.disclaimer}
@@ -210,20 +216,22 @@ export default async function CaseStudyPage({ params }: Props) {
         </div>
       </section>
 
-      <div className="page-cta">
-        <div>
-          <h2 data-reveal data-reveal-delay="0.45">{copy.ctaHeading}</h2>
-          <p>{copy.ctaBody}</p>
+      <section className="section-wrap">
+        <div className="page-cta">
+          <div>
+            <h2 data-reveal data-reveal-delay="0.45">{copy.ctaHeading}</h2>
+            <p>{copy.ctaBody}</p>
+          </div>
+          <Link href={copy.ctaHref} className="button button-dark">
+            {copy.ctaLabel} <span>↗</span>
+          </Link>
         </div>
-        <Link href={copy.ctaHref} className="button button-dark">
-          {copy.ctaLabel} <span>↗</span>
-        </Link>
-      </div>
-      <p style={{ padding: "40px 0" }}>
-        <Link href="/work" className="text-link" data-reveal data-reveal-delay="0.5">
-          {copy.backLabel} <span>↗</span>
-        </Link>
-      </p>
+        <p className="page-back">
+          <Link href="/work" className="text-link">
+            {copy.backLabel}
+          </Link>
+        </p>
+      </section>
     </main>
   );
 }

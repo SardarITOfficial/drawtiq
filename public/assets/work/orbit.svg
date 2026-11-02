@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1200" height="800" fill="#ffffff"/>
+  <!-- Sidebar -->
+  <rect width="240" height="800" fill="#f4f6fb"/>
+  <text x="36" y="72" fill="#1c201a" font-size="28" font-weight="700">orbit<tspan fill="#5b6cff">.</tspan></text>
+  <g font-size="16" fill="#6b7280">
+    <rect x="20" y="118" width="200" height="44" rx="12" fill="#ffffff"/>
+    <rect x="20" y="118" width="4" height="44" rx="2" fill="#5b6cff"/>
+    <text x="44" y="146" fill="#1c201a" font-weight="700">Overview</text>
+    <text x="44" y="204">Projects</text>
+    <text x="44" y="252">Reports</text>
+    <text x="44" y="300">Team</text>
+    <text x="44" y="348">Settings</text>
+  </g>
+  <g transform="translate(36 680)">
+    <circle cx="20" cy="20" r="20" fill="#5b6cff"/>
+    <circle cx="48" cy="20" r="20" fill="#c8ff43" stroke="#f4f6fb" stroke-width="4"/>
+    <circle cx="76" cy="20" r="20" fill="#ffb4a2" stroke="#f4f6fb" stroke-width="4"/>
+    <text x="108" y="26" fill="#6b7280" font-size="14">+9 online</text>
+  </g>
+  <!-- Header -->
+  <text x="280" y="70" fill="#6b7280" font-size="14" letter-spacing="2">MONDAY, OCTOBER 12</text>
+  <text x="280" y="114" fill="#1c201a" font-size="38" font-weight="700" letter-spacing="-1">Your team, in sync.</text>
+  <rect x="1010" y="70" width="150" height="46" rx="23" fill="#1c201a"/>
+  <text x="1085" y="99" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">New project</text>
+  <!-- Stats -->
+  <g font-size="14">
+    <rect x="280" y="150" width="280" height="130" rx="20" fill="#f4f6fb"/>
+    <text x="306" y="190" fill="#6b7280">Active projects</text>
+    <text x="306" y="252" fill="#1c201a" font-size="48" font-weight="700">18</text>
+    <rect x="580" y="150" width="280" height="130" rx="20" fill="#f4f6fb"/>
+    <text x="606" y="190" fill="#6b7280">Team velocity</text>
+    <text x="606" y="252" fill="#1c201a" font-size="48" font-weight="700">+24%</text>
+    <rect x="880" y="150" width="280" height="130" rx="20" fill="#5b6cff"/>
+    <text x="906" y="190" fill="#dfe3ff">On track</text>
+    <text x="906" y="252" fill="#ffffff" font-size="48" font-weight="700">92%</text>
+  </g>
+  <!-- Chart -->
+  <rect x="280" y="306" width="580" height="454" rx="20" fill="#f4f6fb"/>
+  <text x="306" y="348" fill="#1c201a" font-size="18" font-weight="700">Delivery this quarter</text>
+  <g fill="#d7dff1">
+    <rect x="316" y="560" width="34" height="160" rx="8"/>
+    <rect x="368" y="510" width="34" height="210" rx="8"/>
+    <rect x="420" y="540" width="34" height="180" rx="8"/>
+    <rect x="472" y="460" width="34" height="260" rx="8"/>
+    <rect x="524" y="490" width="34" height="230" rx="8"/>
+    <rect x="576" y="420" width="34" height="300" rx="8"/>
+    <rect x="628" y="450" width="34" height="270" rx="8"/>
+    <rect x="680" y="390" width="34" height="330" rx="8"/>
+    <rect x="732" y="430" width="34" height="290" rx="8"/>
+  </g>
+  <rect x="784" y="370" width="34" height="350" rx="8" fill="#5b6cff"/>
+  <!-- Tasks -->
+  <rect x="880" y="306" width="280" height="454" rx="20" fill="#f4f6fb"/>
+  <text x="906" y="348" fill="#1c201a" font-size="18" font-weight="700">Up next</text>
+  <g font-size="15">
+    <rect x="900" y="372" width="240" height="78" rx="14" fill="#ffffff"/>
+    <rect x="918" y="392" width="44" height="8" rx="4" fill="#c8ff43"/>
+    <text x="918" y="430" fill="#1c201a">Launch review</text>
+    <rect x="900" y="464" width="240" height="78" rx="14" fill="#ffffff"/>
+    <rect x="918" y="484" width="44" height="8" rx="4" fill="#5b6cff"/>
+    <text x="918" y="522" fill="#1c201a">Client workshop</text>
+    <rect x="900" y="556" width="240" height="78" rx="14" fill="#ffffff"/>
+    <rect x="918" y="576" width="44" height="8" rx="4" fill="#ffb4a2"/>
+    <text x="918" y="614" fill="#1c201a">Sprint planning</text>
+    <rect x="900" y="648" width="240" height="78" rx="14" fill="#ffffff" opacity=".6"/>
+    <text x="918" y="694" fill="#6b7280">+ Add a task</text>
+  </g>
+</svg>

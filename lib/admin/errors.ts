@@ -31,6 +31,7 @@ export function describeDbError(error: DbError) {
     case "42883":
       return "A required database function is missing. Apply the Supabase migrations (see README) and try again.";
     case "42703":
+    case "PGRST204":
       return "The database is missing a column this screen needs. Apply the Supabase migrations and try again.";
     // Custom codes raised by the team functions in 20261029000100_team_access.sql.
     case "DT403":

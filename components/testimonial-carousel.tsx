@@ -7,7 +7,26 @@ export type Testimonial = {
   emphasis: string;
   number: string;
   label: string;
+  /** Client details; when set they replace the number badge and label. */
+  name?: string | null;
+  role?: string | null;
+  avatar?: string | null;
 };
+
+const PLACEHOLDER_AVATAR = "/assets/avatars/placeholder.svg";
+
+function initials(value: string) {
+  return value.split(/s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
+}
+
+function Avatar({ item, className }: { item: Testimonial; className: string }) {
+  const src = item.avatar || (item.name ? PLACEHOLDER_AVATAR : null);
+  return (
+    <span className={className} aria-hidden="true">
+      {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : item.name ? initials(item.name) : item.number}
+    </span>
+  );
+}
 
 // A small studio manifesto, not invented client feedback.
 const fallbackTestimonials: Testimonial[] = [
@@ -150,12 +169,10 @@ export function TestimonialCarousel({
               {after}
             </blockquote>
             <figcaption className="quote-person">
-              <span className="quote-avatar" aria-hidden="true">
-                {testimonial.number}
-              </span>
+              <Avatar item={testimonial} className="quote-avatar" />
               <span className="quote-person-text">
-                <b>{testimonial.label}</b>
-                <span>{attribution}</span>
+                <b>{testimonial.name || testimonial.label}</b>
+                <span>{testimonial.name ? testimonial.role || attribution : attribution}</span>
               </span>
             </figcaption>
           </figure>
@@ -167,7 +184,7 @@ export function TestimonialCarousel({
       </div>
 
       <div className="quote-controls">
-        <div className="quote-people" ref={railRef} role="group" aria-label="Choose a studio note">
+        <div className="quote-people" ref={railRef} role="group" aria-label="Choose a testimonial">
           {items.map((person, index) => (
             <button
               key={person.number}
@@ -180,13 +197,11 @@ export function TestimonialCarousel({
               onClick={() => goManual(index)}
             >
               <span className="sr-only">
-                Read studio note {person.number}: {person.label}.{" "}
+                Read testimonial {person.number}: {person.name || person.label}.{" "}
               </span>
-              <span className="quote-tab-avatar" aria-hidden="true">
-                {person.number}
-              </span>
+              <Avatar item={person} className="quote-tab-avatar" />
               <span className="quote-tab-name" aria-hidden="true">
-                {person.label}
+                {person.name || person.label}
               </span>
             </button>
           ))}
@@ -199,7 +214,7 @@ export function TestimonialCarousel({
           <button
             type="button"
             className="quote-arrow"
-            aria-label="Previous studio note"
+            aria-label="Previous testimonial"
             onClick={() => goManual(active - 1)}
           >
             <span aria-hidden="true">←</span>
@@ -207,7 +222,7 @@ export function TestimonialCarousel({
           <button
             type="button"
             className="quote-arrow"
-            aria-label="Next studio note"
+            aria-label="Next testimonial"
             onClick={() => goManual(active + 1)}
           >
             <span aria-hidden="true">→</span>
@@ -216,7 +231,7 @@ export function TestimonialCarousel({
             <button
               type="button"
               className="quote-pause"
-              aria-label={paused ? "Play studio notes" : "Pause studio notes"}
+              aria-label={paused ? "Play testimonials" : "Pause testimonials"}
               aria-pressed={paused}
               onClick={() => setPaused((current) => !current)}
             >

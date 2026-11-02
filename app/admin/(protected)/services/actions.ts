@@ -14,6 +14,48 @@ import {
 } from "@/lib/admin/form-data";
 import { serviceInputSchema, uuidSchema } from "@/lib/validation/content";
 
+/** Build services.detail from the detail_* fields, dropping blank values. */
+function detailFromForm(formData: FormData) {
+  const text = (name: string) => formString(formData, name).trim();
+  const detail: Record<string, unknown> = {};
+  const set = (key: string, value: string) => {
+    if (value) detail[key] = value.slice(0, 2000);
+  };
+
+  set("number", text("detail_number"));
+  set("sectionLabel", text("detail_section_label"));
+  set("introHeadingPrefix", text("detail_intro_heading"));
+  set("introHeadingEmphasis", text("detail_intro_emphasis"));
+
+  const paragraphs = text("detail_intro_paragraphs")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+    .slice(0, 8);
+  if (paragraphs.length) detail.introParagraphs = paragraphs;
+
+  const pair = [1, 2].map((index) => ({
+    number: text(`detail_pair_${index}_number`),
+    title: text(`detail_pair_${index}_title`),
+    body: text(`detail_pair_${index}_body`),
+  }));
+  if (pair.some((card) => card.number || card.title || card.body)) detail.pair = pair;
+
+  const cta = {
+    heading: text("detail_cta_heading"),
+    body: text("detail_cta_body"),
+    label: text("detail_cta_label"),
+    href: text("detail_cta_href"),
+  };
+  if (cta.heading || cta.body || cta.label || cta.href) detail.cta = cta;
+
+  return detail;
+}
+
+function isMissingColumn(code: string | undefined) {
+  return code === "42703" || code === "PGRST204";
+}
+
 function revalidateService(id?: string) {
   revalidatePath("/admin");
   revalidatePath("/admin/services");
@@ -80,16 +122,24 @@ export async function saveService(
     };
   }
 
+  const detail = detailFromForm(formData);
+  const values = { ...parsed.data, detail };
+
   if (id) {
     const { data, error } = await supabase
       .from("services")
-      .update(parsed.data)
+      .update(values)
       .eq("id", id)
       .select("id")
       .maybeSingle();
 
     if (error) {
-      return { ok: false, error: describeDbError(error) };
+      return {
+        ok: false,
+        error: isMissingColumn(error.code)
+          ? "Detail page fields need 20261101000100_media_and_service_detail.sql. Apply it in the Supabase SQL Editor and save again."
+          : describeDbError(error),
+      };
     }
 
     if (!data) {
@@ -105,12 +155,17 @@ export async function saveService(
 
   const { data, error } = await supabase
     .from("services")
-    .insert(parsed.data)
+    .insert(values)
     .select("id")
     .single();
 
   if (error) {
-    return { ok: false, error: describeDbError(error) };
+    return {
+      ok: false,
+      error: isMissingColumn(error.code)
+        ? "Detail page fields need 20261101000100_media_and_service_detail.sql. Apply it in the Supabase SQL Editor and save again."
+        : describeDbError(error),
+    };
   }
 
   revalidateService(data.id);

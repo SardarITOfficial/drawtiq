@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AdminActionResult } from "@/lib/admin/action-result";
 import type { AdminFormField } from "@/lib/admin/form-types";
+import { ImageField } from "./image-field";
 
 type AdminRecordFormProps = {
   action: (formData: FormData) => Promise<AdminActionResult>;
@@ -127,6 +128,15 @@ export function AdminRecordForm({
         {fields.map((field) => {
           const errorMessage = fieldError(fieldErrors, field.name);
 
+          if (field.type === "heading") {
+            return (
+              <div className="admin-form-heading is-full" key={field.name}>
+                <h3>{field.label}</h3>
+                {field.hint ? <p className="admin-field-hint">{field.hint}</p> : null}
+              </div>
+            );
+          }
+
           if (field.type === "checkbox") {
             return (
               <div
@@ -165,7 +175,15 @@ export function AdminRecordForm({
                 {field.required ? <span aria-hidden="true"> *</span> : null}
               </label>
 
-              {field.type === "textarea" || field.type === "json" ? (
+              {field.type === "image" ? (
+                <ImageField
+                  id={`field-${field.name}`}
+                  name={field.name}
+                  defaultValue={String(field.defaultValue ?? "")}
+                  folder={field.folder ?? "uploads"}
+                  required={field.required}
+                />
+              ) : field.type === "textarea" || field.type === "json" ? (
                 <textarea
                   id={`field-${field.name}`}
                   className={inputClass}

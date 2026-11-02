@@ -4,6 +4,7 @@ import { getPageSeo } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import { HomepageStudioArt } from "@/components/homepage-sections";
+import { FALLBACK_TEAM, TeamGrid } from "@/components/team-grid";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo("about");
@@ -24,30 +25,6 @@ const fallbackValues = [
   ["05 / PRACTICAL", "Beautiful and useful.", "Creative ambition matters most when it works in the real world."],
   ["06 / CAREFUL", "Leave things better.", "We aim to deliver work teams can understand, use, and build on."],
 ];
-const fallbackTeam = [["Creative direction", "Strategy & visual systems"], ["Product design", "Research & interaction"], ["Brand design", "Identity & art direction"], ["Graphic design", "Campaigns & visual storytelling"]];
-
-const TEAM_ART = [
-  <svg key="system" viewBox="0 0 160 160" aria-hidden="true">
-    <circle cx="80" cy="80" r="48" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M30 80H130M80 30V130M45 45L115 115M115 45L45 115" stroke="currentColor" opacity=".6" />
-    <circle cx="80" cy="80" r="16" style={{ fill: "var(--accent)" }} />
-  </svg>,
-  <svg key="structure" viewBox="0 0 160 160" aria-hidden="true">
-    <rect x="36" y="36" width="88" height="88" fill="none" stroke="currentColor" />
-    <rect x="52" y="52" width="56" height="56" style={{ fill: "var(--accent)" }} />
-    <path d="M20 80H140M80 20V140" stroke="currentColor" opacity=".5" />
-  </svg>,
-  <svg key="direction" viewBox="0 0 160 160" aria-hidden="true">
-    <path d="M80 24L136 128H24Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="80" cy="86" r="25" style={{ fill: "var(--accent)" }} />
-    <path d="M80 24V128" stroke="currentColor" opacity=".4" />
-  </svg>,
-  <svg key="frame" viewBox="0 0 160 160" aria-hidden="true">
-    <path d="M40 40H120V120H40Z M56 56H104V104H56Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="80" cy="80" r="12" style={{ fill: "var(--accent)" }} />
-  </svg>,
-];
-
 function mergeSection(base: any, override: any): any {
   if (Array.isArray(base)) return Array.isArray(override) ? override : base;
   if (!base || typeof base !== "object") return override ?? base;
@@ -73,8 +50,6 @@ export default async function AboutPage() {
   const teamHeading = section(sections, "team", { eyebrow: "The people behind the pixels", heading: "Small team. <em>Long attention spans.</em>", note: "A flexible studio model brings the right creative skills together around each project.", disclaimer: "The team grid illustrates the studio disciplines, not named individual staff profiles." });
   const studioBand = section(sections, "studio-band", {
     image: "/assets/about/drawtiq-studio-1600.webp",
-    srcSet: "/assets/about/drawtiq-studio-800.webp 800w, /assets/about/drawtiq-studio-1200.webp 1200w, /assets/about/drawtiq-studio-1600.webp 1600w, /assets/about/drawtiq-studio-2000.webp 2000w, /assets/about/drawtiq-studio-2560.webp 2560w",
-    sizes: "100vw",
     width: 2752,
     height: 1536,
     alt: "Inside the Drawtiq studio: a bright workspace with desks, plants, and the Drawtiq logo and slogan on the wall.",
@@ -83,7 +58,7 @@ export default async function AboutPage() {
   });
   const cta = section(sections, "cta", { heading: "Good work starts with a good question.", paragraph: "Tell us what you're hoping to make better.", button: { label: "Start a conversation", href: "/contact" } });
   const valueItems = values.length ? values.map((item) => [item.index_label, item.title, item.body]) : fallbackValues;
-  const teamItems = team.length ? team.map((item) => [item.role, item.discipline || ""]) : fallbackTeam;
+  const teamItems: Array<[string, string]> = team.length ? team.map((item) => [item.role, item.discipline || ""]) : FALLBACK_TEAM;
   return (
     <main id="main">
       <section className="page-hero section-wrap">
@@ -100,9 +75,8 @@ export default async function AboutPage() {
       <figure className="studio-band">
         <img
           className="studio-band-media"
-          src={studioBand.image}
-          srcSet={studioBand.srcSet || undefined}
-          sizes={studioBand.sizes || undefined}
+          // Only the 1600px copy of the studio photo is kept.
+          src={/drawtiq-studio-\d+\.webp$|about\/drawtiq\.jpg$/.test(studioBand.image) ? "/assets/about/drawtiq-studio-1600.webp" : studioBand.image}
           width={studioBand.width}
           height={studioBand.height}
           alt={studioBand.alt}
@@ -147,17 +121,7 @@ export default async function AboutPage() {
           <p className="heading-note">{teamHeading.note}</p>
         </div>
 
-        <div className="team-grid">
-          {teamItems.map(([role, discipline], index) => (
-            <article className="team-card" key={`${role}-${index}`}>
-              <div className="team-art">{TEAM_ART[index % TEAM_ART.length]}</div>
-              <div className="team-meta">
-                <h3>{role}</h3>
-                <p>{discipline}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        <TeamGrid items={teamItems} />
 
         <p className="team-note">
           {teamHeading.disclaimer}
