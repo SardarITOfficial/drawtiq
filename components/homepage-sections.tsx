@@ -107,11 +107,21 @@ const STUDIO_FALLBACK = {
     { index: "02", label: "Plain talk over jargon" },
     { index: "03", label: "Care in the details" },
   ],
-  linkLabel: "A little about our approach",
-  linkHref: "/contact",
+  valuesTitle: "How we work with you",
+  linkLabel: "Meet the studio",
+  linkHref: "/about",
   artIndex: "DRAWING NO. 008",
   artCaption: "FORM / FUNCTION / FEELING",
   stamp: "A little<br />more thought<br />goes a long way.",
+};
+
+const STUDIO_VALUES_TITLE = STUDIO_FALLBACK.valuesTitle;
+
+/** What each studio value means for a client, used when the CMS value has no `text`. */
+const STUDIO_VALUE_NOTES: Record<string, string> = {
+  "Curiosity before assumptions": "We ask about your users and goals before we design, so we solve the real problem.",
+  "Plain talk over jargon": "Clear updates, honest answers and decisions you can follow.",
+  "Care in the details": "Spacing, states and edge cases get the same attention as the hero.",
 };
 
 const INSIGHTS_FALLBACK = {
@@ -871,17 +881,40 @@ export async function HomepageProcessSection() {
   );
 }
 
-/** The framed orbital artwork from "04 / The studio". Also used on About. */
-function StudioArt({ content }: { content: any }) {
+/**
+ * Studio visual from "04 / The studio" (also on About): the orbital chart as
+ * a dial on a dark instrument panel, with slow orbit rings around it, the
+ * caption as tags and the stamp as a single closing line.
+ */
+function StudioDial({ content }: { content: any }) {
+  const tags = String(content.artCaption || "")
+    .split("/")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+  const note = String(content.stamp || "").replace(/<br\s*\/?>/gi, " ").replace(/\s+/g, " ").trim();
+
   return (
-    <div className="studio-art">
-      <div className="studio-paper">
+    <div className="studio-dial">
+      <div className="sd-top">
         <span className="mono">{content.artIndex}</span>
-        <StudioVisual />
-        <span className="mono">{content.artCaption}</span>
+        <span className="sd-dots" aria-hidden="true"><i /><i /><i /></span>
       </div>
-      <div className="studio-stamp">
-        <RichText value={content.stamp} />
+      <div className="sd-stage">
+        <span className="sd-ring sd-ring-outer" aria-hidden="true" />
+        <span className="sd-ring sd-ring-inner" aria-hidden="true"><i /></span>
+        <div className="sd-disc">
+          <StudioVisual />
+        </div>
+      </div>
+      <div className="sd-foot">
+        {tags.length ? (
+          <ul className="sd-tags">
+            {tags.map((tag) => (
+              <li key={tag} className="mono">{tag}</li>
+            ))}
+          </ul>
+        ) : null}
+        {note ? <p className="sd-note">{note}</p> : null}
       </div>
     </div>
   );
@@ -890,17 +923,23 @@ function StudioArt({ content }: { content: any }) {
 /** The homepage studio artwork, with the same CMS content, for other pages. */
 export async function HomepageStudioArt() {
   const { data: sections } = await getHomepageSections();
-  return <StudioArt content={getSection(sections || [], "studio-section", STUDIO_FALLBACK)} />;
+  return <StudioDial content={getSection(sections || [], "studio-section", STUDIO_FALLBACK)} />;
 }
 
 export async function HomepageStudioSection() {
   const { data: sections } = await getHomepageSections();
   const content = getSection(sections || [], "studio-section", STUDIO_FALLBACK);
+  // The old default sent "A little about our approach" to the contact form;
+  // that link belongs on the About page. Custom CMS links are kept.
+  const legacyLink = content.linkLabel === "A little about our approach" && /^(#contact|\/contact)$/.test(content.linkHref);
+  const studioLink = legacyLink
+    ? { label: STUDIO_FALLBACK.linkLabel, href: STUDIO_FALLBACK.linkHref }
+    : { label: content.linkLabel, href: toContactPage(content.linkHref) };
 
   return (
     <section className="studio-section" id="studio">
       <div className="section-wrap studio-grid">
-        <StudioArt content={content} />
+        <StudioDial content={content} />
         <div className="studio-copy">
           <p className="eyebrow">{content.eyebrow}</p>
           <h2><RichText value={content.heading} /></h2>
@@ -908,17 +947,26 @@ export async function HomepageStudioSection() {
           {content.paragraphs.map((p: any, i: number) => (
             <p key={i}>{p}</p>
           ))}
-          <a href={toContactPage(content.linkHref)} className="text-link">
-            {content.linkLabel} <span>↗</span>
-          </a>
-          <div className="studio-values">
-            {content.values.map((v: any, i: number) => (
-              <div key={v.index}>
-                <b>{v.index.split(" ")[0]}</b>
-                <span>{v.label}</span>
-              </div>
-            ))}
+          <div className="studio-how">
+            <p className="studio-how-title mono">{content.valuesTitle || STUDIO_VALUES_TITLE}</p>
+            <ol>
+              {content.values.map((v: any) => {
+                const note = v.text || STUDIO_VALUE_NOTES[v.label];
+                return (
+                  <li key={v.index}>
+                    <b className="mono">{v.index.split(" ")[0]}</b>
+                    <div>
+                      <span>{v.label}</span>
+                      {note ? <p>{note}</p> : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
+          <Link href={studioLink.href} className="text-link studio-link">
+            {studioLink.label} <span>↗</span>
+          </Link>
         </div>
       </div>
     </section>

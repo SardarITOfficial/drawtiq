@@ -253,7 +253,7 @@ html[data-theme="dark"] .site-logo.site-logo-on-dark {
 
 .desktop-nav {
   display: flex;
-  gap: 30px;
+  gap: 35px;
   margin-left: 48px;
 }
 
@@ -7719,5 +7719,242 @@ body:has(.cb-launcher) .back-to-top {
   .cb-spinner,
   .is-active > .dr-progress-dot {
     animation: none;
+  }
+}
+
+/* Homepage studio visual (StudioDial in components/homepage-sections.tsx):
+   the orbital chart as a dial on a dark instrument panel, same in both themes. */
+.studio-dial {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 24px 24px;
+  border-radius: 28px;
+  color: #f3f2ec;
+  background:
+    radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--color-primary) 16%, transparent), transparent 58%),
+    radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1.4px) 0 0 / 18px 18px,
+    var(--color-black);
+  border: 1px solid rgba(255, 255, 255, .08);
+  box-shadow: 0 40px 70px -40px rgba(23, 25, 22, .55);
+  overflow: hidden;
+}
+
+.sd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sd-top .mono {
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: rgba(243, 242, 236, .55);
+}
+
+.sd-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.sd-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(243, 242, 236, .2);
+}
+
+.sd-dots i:first-child {
+  background: var(--color-primary);
+  box-shadow: 0 0 10px var(--color-primary);
+}
+
+.sd-stage {
+  position: relative;
+  width: min(100%, 460px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+}
+
+.sd-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.sd-ring-outer {
+  inset: 0;
+  border: 1px dashed rgba(243, 242, 236, .2);
+  animation: sd-spin 70s linear infinite;
+}
+
+.sd-ring-inner {
+  inset: 3.5%;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
+  animation: sd-spin 16s linear infinite reverse;
+}
+
+.sd-ring-inner i {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 14px var(--color-primary);
+}
+
+.sd-disc {
+  position: relative;
+  width: 89%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fdfdfd;
+  box-shadow:
+    0 0 0 8px rgba(243, 242, 236, .05),
+    0 0 70px color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.sd-disc .studio-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The chart has white margins; fill the disc with it. */
+  transform: scale(1.05);
+}
+
+.sd-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(243, 242, 236, .1);
+}
+
+.sd-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sd-tags li {
+  padding: 6px 12px;
+  border: 1px solid rgba(243, 242, 236, .16);
+  border-radius: 999px;
+  font-size: 10.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(243, 242, 236, .78);
+}
+
+.sd-note {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--color-primary);
+  font: 500 clamp(17px, 1.5vw, 20px)/1.35 var(--display);
+  letter-spacing: -.01em;
+  color: #f3f2ec;
+}
+
+@keyframes sd-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 640px) {
+  .studio-dial {
+    padding: 18px 18px 20px;
+    border-radius: 22px;
+  }
+
+  .sd-stage {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-ring {
+    animation: none;
+  }
+}
+
+/* Homepage studio section: give the dial an equal column so the chart reads. */
+.studio-grid:has(.studio-dial) {
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(36px, 6vw, 88px);
+}
+
+/* "How we work with you": titled list of values, each with what it means. */
+.studio-how {
+  margin-top: 34px;
+}
+
+.studio-how-title {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.studio-how ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.studio-how li {
+  display: flex;
+  gap: 22px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-how li b {
+  flex: none;
+  padding-top: 3px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: 999px;
+  width: 30px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+}
+
+.studio-how li span {
+  display: block;
+  font: 600 16px/1.3 var(--display);
+}
+
+.studio-how li p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.studio-copy > .studio-link {
+  margin-top: 26px;
+}
+
+@media (max-width: 900px) {
+  .studio-grid:has(.studio-dial) {
+    grid-template-columns: 1fr;
   }
 }
