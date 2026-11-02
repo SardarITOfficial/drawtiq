@@ -6108,15 +6108,19 @@ html:not([data-theme="dark"]) .is-light .sc-poster {
   overflow: hidden;
   text-align: center;
   line-height: .92;
-  /* Room below the baseline so the tail of the "q" is not cut off. */
-  padding-block: 8px clamp(36px, 5.5vw, 84px);
+  /* The word sits on the bottom bar, cut off below the baseline. */
+  padding-block: 8px 0;
   user-select: none;
 }
 
 .fm-wordmark-text {
+  /* Show about the top three quarters of the word: the cut falls just below
+     the baseline, leaving a short stub of the "q" tail so it still reads. */
+  height: .89em;
+  clip-path: inset(-.5em -.5em 0 -.5em);
   display: inline-flex;
   font-family: var(--display);
-  font-size: clamp(88px, 21vw, 340px);
+  font-size: clamp(100px, 24vw, 380px);
   letter-spacing: -.05em;
   cursor: crosshair;
 }
@@ -6128,9 +6132,10 @@ html:not([data-theme="dark"]) .is-light .sc-poster {
   --mx: 50%;
   --my: 50%;
   display: inline-block;
-  font-weight: var(--w);
+  /* Never lighter than 420 at rest; hover still pushes nearby letters to 800. */
+  font-weight: max(var(--w), 420);
   color: transparent;
-  -webkit-text-stroke: 1px var(--on-dark-line);
+  -webkit-text-stroke: 1.5px var(--on-dark-line);
   background-image: radial-gradient(
     circle calc(40px + var(--fill) * 160px) at var(--mx) var(--my),
     var(--color-primary) 0%,
