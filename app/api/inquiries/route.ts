@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { getContactFormFields } from "@/lib/content/cms";
-import { sendInquiryNotification } from "@/lib/email/notify";
+import { sendInquiryConfirmation, sendInquiryNotification } from "@/lib/email/notify";
 import { getSupabasePublicEnv, hasSupabaseEnv } from "@/lib/env";
 import {
   INQUIRY_BUDGETS,
@@ -261,15 +261,19 @@ export async function POST(request: Request) {
   const inquiryId = typeof data === "string" ? data : null;
 
   try {
-    await sendInquiryNotification({
-      id: inquiryId,
-      name,
-      email,
-      service: service || null,
-      budget: budgetValue || null,
-      message,
-      createdAt: new Date().toISOString(),
-    });
+    // Studio notification and sender confirmation go out together.
+    await Promise.all([
+      sendInquiryNotification({
+        id: inquiryId,
+        name,
+        email,
+        service: service || null,
+        budget: budgetValue || null,
+        message,
+        createdAt: new Date().toISOString(),
+      }),
+      sendInquiryConfirmation({ name, email, message }),
+    ]);
   } catch {
     // The inquiry is already stored. Notification failures must not turn a
     // successful submission into a client error and invite duplicates.

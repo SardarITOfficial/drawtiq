@@ -33,6 +33,7 @@ export function ImageField({
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [broken, setBroken] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
@@ -121,8 +122,21 @@ export function ImageField({
         />
       </div>
       {value ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="admin-image-preview" src={value} alt="" />
+        <figure className="admin-image-preview-frame">
+          {broken === value ? (
+            <p className="admin-field-error">This image could not be loaded. Check the path or upload it again.</p>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={value}
+              className="admin-image-preview"
+              src={value}
+              alt="Preview of the selected image"
+              onError={() => setBroken(value)}
+            />
+          )}
+          <figcaption className="admin-field-hint">Preview</figcaption>
+        </figure>
       ) : null}
       {status ? <p className="admin-inline-success">{status}</p> : null}
       {error ? <p className="admin-field-error">{error}</p> : null}

@@ -2,6 +2,7 @@
 
 import type { AdminService } from "@/lib/admin/types";
 import type { AdminFormField } from "@/lib/admin/form-types";
+import { seoText } from "@/lib/admin/seo";
 import { fallbackServiceDetails } from "@/lib/content/fallback-services";
 import { AdminRecordForm } from "../_components/admin-record-form";
 import { deleteService, saveService } from "./actions";
@@ -12,6 +13,7 @@ type ServiceDetail = {
   introHeadingEmphasis?: string;
   introParagraphs?: string[];
   sectionLabel?: string;
+  imageBackground?: string;
   pair?: Array<{ number?: string; title?: string; body?: string }>;
   cta?: { heading?: string; body?: string; label?: string; href?: string };
 };
@@ -75,6 +77,13 @@ export function ServiceForm({
       defaultValue: initial?.preview_path ?? "",
       hint: "Shown when visitors hover the service in the services list. PNG, JPEG, WebP, or GIF up to 5 MB.",
       fullWidth: true,
+    },
+    {
+      name: "detail_image_background",
+      label: "Service image background colour",
+      type: "color",
+      defaultValue: detail.imageBackground ?? "",
+      hint: "Fills the space behind the service image (shows through transparent PNGs). Leave empty for the built-in colour.",
     },
     {
       name: "icon",
@@ -238,7 +247,7 @@ export function ServiceForm({
       name: "seo_title",
       label: "SEO title",
       type: "text",
-      defaultValue: initial?.seo_title ?? "",
+      defaultValue: initial?.seo_title || (initial ? initial.blurb || builtIn?.heroTitle || initial.title : ""),
       fullWidth: true,
     },
     {
@@ -246,7 +255,7 @@ export function ServiceForm({
       label: "SEO description",
       type: "textarea",
       rows: 3,
-      defaultValue: initial?.seo_description ?? "",
+      defaultValue: initial?.seo_description || (initial ? seoText(initial.intro || builtIn?.lead || "") : ""),
       fullWidth: true,
     },
   ];

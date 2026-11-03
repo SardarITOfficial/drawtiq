@@ -37,6 +37,8 @@ export type PublicProject = {
   gallery: unknown[];
   /** Cover image uploaded in the admin; replaces the illustration when set. */
   coverImage?: string | null;
+  /** Admin-chosen colour behind the project image; null keeps the built-in one. */
+  backgroundColor?: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
   visual?: ProjectVisualMeta;
@@ -69,6 +71,8 @@ export type PublicService = {
   /** Detail page overrides edited in the admin (services.detail). */
   detail?: Partial<Pick<ServiceDetailFallback, "number" | "introHeadingPrefix" | "introHeadingEmphasis" | "introParagraphs" | "sectionLabel" | "pair">> & {
     cta?: Partial<ServiceCta>;
+    /** Hex colour behind the uploaded service image. */
+    imageBackground?: string;
   };
 };
 
@@ -98,6 +102,8 @@ export type ServiceDetailFallback = {
   visual: "motion" | "video" | null;
   /** Service image uploaded in admin, shown in the detail hero. */
   image?: string | null;
+  /** Admin-chosen colour behind that image. */
+  imageBackground?: string | null;
   seoTitle: string;
   seoDescription: string;
 };

@@ -132,3 +132,25 @@ export async function sendInquiryNotification(
     text: plainTextBody(inquiry),
   });
 }
+
+/** Confirmation to the person who sent the contact form. */
+export async function sendInquiryConfirmation(
+  inquiry: Pick<InquiryNotification, "name" | "email" | "message">
+): Promise<NotificationResult> {
+  const studio = notificationRecipients("inquiry")[0];
+  return sendEmail({
+    to: [inquiry.email],
+    ...(studio ? { replyTo: studio } : {}),
+    subject: "We received your message — Drawtiq",
+    text: [
+      `Hi ${inquiry.name},`,
+      "",
+      "This mail has been sent successfully. We will contact you as soon as possible.",
+      "",
+      "Your message:",
+      inquiry.message,
+      "",
+      "— The Drawtiq team",
+    ].join("\n"),
+  });
+}

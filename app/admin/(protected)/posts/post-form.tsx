@@ -2,6 +2,7 @@
 
 import type { AdminPost } from "@/lib/admin/types";
 import type { AdminFormField } from "@/lib/admin/form-types";
+import { seoText } from "@/lib/admin/seo";
 import { AdminRecordForm } from "../_components/admin-record-form";
 import { deletePost, savePost } from "./actions";
 
@@ -113,7 +114,7 @@ export function PostForm({
       name: "seo_title",
       label: "SEO title",
       type: "text",
-      defaultValue: initial?.seo_title ?? "",
+      defaultValue: initial?.seo_title || (initial ? `${initial.title} — Insights` : ""),
       fullWidth: true,
     },
     {
@@ -121,7 +122,7 @@ export function PostForm({
       label: "SEO description",
       type: "textarea",
       rows: 3,
-      defaultValue: initial?.seo_description ?? "",
+      defaultValue: initial?.seo_description || (initial ? seoText(initial.excerpt || "") : ""),
       fullWidth: true,
     },
   ];

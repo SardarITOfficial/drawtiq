@@ -23,7 +23,11 @@ export function ServiceIndexGrid({ services, tagsFallback }: { services: PublicS
                 <span className="sc-card-label">{service.title}</span>
                 <span className="sc-card-arrow" aria-hidden="true">↗</span>
               </span>
-              <span className="sc-card-art svc-tile-art" aria-hidden="true">
+              <span
+                className="sc-card-art svc-tile-art"
+                aria-hidden="true"
+                style={uploadedServiceImage(service.previewPath) && service.detail?.imageBackground ? { background: service.detail.imageBackground } : undefined}
+              >
                 {uploadedServiceImage(service.previewPath) ? (
                   <img src={uploadedServiceImage(service.previewPath)!} alt="" loading="lazy" decoding="async" />
                 ) : (

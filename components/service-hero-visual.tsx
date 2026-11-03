@@ -13,6 +13,7 @@ export function ServiceHeroVisual({
   number,
   caption,
   image,
+  imageBackground,
 }: {
   kind: ServiceArtKind;
   id: string;
@@ -20,12 +21,13 @@ export function ServiceHeroVisual({
   number: string;
   caption: string;
   image?: string | null;
+  imageBackground?: string | null;
 }) {
   return (
     <ShowcaseStage className={`sc-stage is-light svc-stage${image ? " has-image" : ""}`}>
       <div className="svc-visual">
         {image ? (
-          <div className="sc-card svc-photo">
+          <div className="sc-card svc-photo" style={imageBackground ? { background: imageBackground } : undefined}>
             <img src={image} alt={title} loading="eager" decoding="async" />
           </div>
         ) : null}

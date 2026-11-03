@@ -31,7 +31,8 @@ export function ProjectShot({
   label: string;
   detail?: boolean;
 }) {
-  const { className, style } = backdrop(project, detail);
+  const { className, style: builtIn } = backdrop(project, detail);
+  const style = project.backgroundColor ? { ...builtIn, background: project.backgroundColor } : builtIn;
   return (
     <div className={`${detail ? "case-visual" : "project-visual"} ${className} has-shot`} style={style}>
       {/* eslint-disable-next-line @next/next/no-img-element */}

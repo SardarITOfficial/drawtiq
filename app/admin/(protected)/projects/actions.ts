@@ -55,6 +55,7 @@ export async function saveProject(
     outcome: formString(formData, "outcome"),
     visual_key: formString(formData, "visual_key") || "custom",
     cover_image_path: formString(formData, "cover_image_path"),
+    background_color: formString(formData, "background_color"),
     gallery: gallery.value,
     featured: formData.get("featured"),
     status: formString(formData, "status") || "draft",
@@ -79,13 +80,31 @@ export async function saveProject(
     };
   }
 
+  // Before 20261103000100 the column is missing: save everything else, and
+  // only stop when a colour was actually chosen.
+  const { background_color: backgroundColor, ...withoutColor } = parsed.data;
+  const missingColumn = (error: { code?: string; message?: string }) =>
+    (error.code === "42703" || error.code === "PGRST204") && /background_color/.test(error.message ?? "");
+  const COLOR_MIGRATION =
+    "The background colour needs 20261103000100_project_background_color.sql. Apply it in the Supabase SQL Editor and save again.";
+
   if (id) {
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from("projects")
       .update(parsed.data)
       .eq("id", id)
       .select("id")
       .maybeSingle();
+
+    if (error && missingColumn(error)) {
+      if (backgroundColor) return { ok: false, error: COLOR_MIGRATION };
+      ({ data, error } = await supabase
+        .from("projects")
+        .update(withoutColor)
+        .eq("id", id)
+        .select("id")
+        .maybeSingle());
+    }
 
     if (error) {
       return { ok: false, error: describeDbError(error) };
@@ -102,14 +121,23 @@ export async function saveProject(
     return { ok: true, id };
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("projects")
     .insert(parsed.data)
     .select("id")
     .single();
 
-  if (error) {
-    return { ok: false, error: describeDbError(error) };
+  if (error && missingColumn(error)) {
+    if (backgroundColor) return { ok: false, error: COLOR_MIGRATION };
+    ({ data, error } = await supabase
+      .from("projects")
+      .insert(withoutColor)
+      .select("id")
+      .single());
+  }
+
+  if (error || !data) {
+    return { ok: false, error: error ? describeDbError(error) : "The project could not be saved." };
   }
 
   revalidateProject(data.id);

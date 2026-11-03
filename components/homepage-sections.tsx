@@ -625,9 +625,11 @@ export async function HomepageWorkSection() {
   const featuredSlugs = legacyIncompleteSelection
     ? WORK_FALLBACK.featuredProjects
     : storedFeaturedSlugs;
-  const featured = featuredSlugs.length
-    ? (projects ?? []).filter((project) => featuredSlugs.includes(project.slug))
-    : (projects ?? []).filter((project) => project.featured);
+  // The admin's Featured checkbox always counts, so a project whose slug
+  // changed (or a new one) is not dropped by the stored slug list.
+  const featured = (projects ?? []).filter(
+    (project) => project.featured || featuredSlugs.includes(project.slug)
+  );
 
   return (
     <section className="work-section section-wrap section-pad" id="work">
@@ -827,6 +829,7 @@ export async function HomepageServicesSection() {
               href={serviceHref(service)}
               className="service-row reveal"
               data-preview={service.previewPath}
+              data-preview-bg={service.detail?.imageBackground}
             >
               <span className="service-number mono">
                 {String(i + 1).padStart(2, "0")}

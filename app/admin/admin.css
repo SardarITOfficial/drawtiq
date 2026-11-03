@@ -2248,13 +2248,32 @@ a.admin-analytics-bar-label:hover {
   margin-top: 0;
 }
 
+.admin-image-preview-frame {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin: 0;
+}
+
+/* Checkerboard so white or transparent images are still visible. */
 .admin-image-preview {
-  max-width: 280px;
-  max-height: 180px;
+  display: block;
+  max-width: min(100%, 360px);
+  max-height: 240px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  object-fit: cover;
-  background: var(--surface);
+  object-fit: contain;
+  background: repeating-conic-gradient(#e6e5df 0% 25%, #fafaf7 0% 50%) 50% / 16px 16px;
+}
+
+.admin-color-swatch {
+  width: 52px;
+  height: 44px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
 }
 
 .admin-form-heading {
@@ -2273,4 +2292,31 @@ a.admin-analytics-bar-label:hover {
 
 .admin-form-heading .admin-field-hint {
   margin: 6px 0 0;
+}
+
+/* Chatbot messages: one conversation per panel, visitor and assistant turns. */
+.admin-chat-log {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+
+.admin-chat-log > div {
+  display: grid;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-chat-log dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.admin-chat-log dd {
+  margin: 0 0 6px;
+  white-space: pre-wrap;
 }

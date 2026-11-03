@@ -145,17 +145,6 @@ export const WEBSITE_PAGES: WebsitePage[] = [
     ],
   },
   {
-    key: "footer",
-    label: "Footer",
-    publicHref: "/",
-    description: "Footer links, social profiles, and the footer's text.",
-    sections: [
-      { table: "footer_links", title: "Footer links", description: "Page links in the footer columns, in order." },
-      { table: "footer_social", title: "Social profiles", description: "Links under Connect (Facebook, LinkedIn, Dribbble, Behance…)." },
-      copy("global", "Footer text and style. Section key footer-modern: eyebrow, heading, emphasis, ctaLabel, ctaHref, status, marquee (list of words), exploreLabel, companyLabel, connectLabel, wordmark.", "Footer text"),
-    ],
-  },
-  {
     key: "pricing",
     label: "Pricing",
     publicHref: "/pricing",

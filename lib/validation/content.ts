@@ -69,6 +69,10 @@ export const projectInputSchema = z.object({
   outcome: nullableText(8000, "Outcome"),
   visual_key: requiredText(80, "Visual key"),
   cover_image_path: nullableText(500, "Cover image path"),
+  background_color: nullableText(7, "Background colour").refine(
+    (value) => value === null || /^#[0-9a-f]{6}$/i.test(value),
+    "Use a hex colour such as #f3f2ec."
+  ),
   gallery: jsonArraySchema,
   featured: featuredSchema,
   status: contentStatusSchema,

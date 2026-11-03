@@ -1283,11 +1283,12 @@ blockquote em {
   place-items: center;
   font-size: 25px;
   margin-bottom: 22px;
-  transition: background .3s, transform .3s;
+  transition: background .3s, color .3s, transform .3s;
 }
 
 .process-step:hover .step-symbol {
   background: var(--accent);
+  color: var(--accent-ink);
   transform: rotate(12deg);
 }
 
@@ -2554,6 +2555,12 @@ blockquote em {
 
 .team-card:hover .team-art svg {
   transform: rotate(8deg) scale(1.08);
+  color: var(--accent-ink);
+}
+
+/* The accent centre shapes would vanish on the accent hover background. */
+.team-card:hover .team-art svg [style] {
+  fill: var(--accent-ink) !important;
 }
 
 .team-meta {
@@ -6869,6 +6876,7 @@ html:not([data-theme="dark"]) .is-light .svc-tile-tags span {
 
 .dr-form-row .button {
   flex-shrink: 0;
+  border-radius: 999px;
 }
 
 .dr-form-note {

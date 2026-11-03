@@ -65,6 +65,7 @@ export async function ServiceDetailPage({ routeSlug: builtInRoute, serviceSlug }
           number={detail.number}
           caption={detail.lead}
           image={detail.image}
+          imageBackground={detail.imageBackground}
         />
       </section>
 

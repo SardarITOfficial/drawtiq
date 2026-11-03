@@ -2,11 +2,13 @@ import { notFound } from "next/navigation";
 import { requirePagePermission } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AdminRecordForm } from "../../../_components/admin-record-form";
+import { AdminBackLink } from "../../../_components/admin-ui";
+import { getWebsitePage } from "../../../pages/config";
 import { deleteCmsRecord, saveCmsRecord } from "../../actions";
 import { cmsHref, safeAdminReturn } from "../../collection-table";
 import { HOMEPAGE_SECTION_DEFAULTS } from "@/components/homepage-sections";
 import { cmsTablePermission, isCmsTable } from "../../config";
-import { SINGLETON_TABLES, cmsItemLabel, fieldsFor } from "../../schema";
+import { CMS_TABLE_LABELS, SINGLETON_TABLES, cmsItemLabel, fieldsFor } from "../../schema";
 
 export default async function CmsRecordPage({
   params,
@@ -65,17 +67,16 @@ export default async function CmsRecordPage({
     );
   }
 
+  const backHref = returnTo ?? `/admin/cms/${params.table}`;
+
   return (
     <>
-      {!isNew ? (
-        <p className="admin-field-hint">
-          Record ID: <code>{params.id}</code>
-        </p>
-      ) : null}
+      <AdminBackLink href={backHref}>{backLabel(backHref, params.table)}</AdminBackLink>
       <AdminRecordForm
         action={saveCmsRecord}
         deleteAction={
-          isNew || isSingleton ? undefined : (id) => deleteCmsRecord(params.table, id)
+          // A bound server action, since a plain closure can't reach a client component.
+          isNew || isSingleton ? undefined : deleteCmsRecord.bind(null, params.table)
         }
         fields={fields}
         hiddenFields={{ table: params.table }}
@@ -88,4 +89,13 @@ export default async function CmsRecordPage({
       />
     </>
   );
+}
+
+/** Names the screen the back arrow returns to. */
+function backLabel(href: string, table: string) {
+  const page = href.match(/^\/admin\/pages\/([a-z0-9-]+)/)?.[1];
+  if (page) return getWebsitePage(page)?.label ?? "Back";
+  if (href.startsWith("/admin/header-footer")) return "Header & Footer";
+  if (href.startsWith("/admin/settings")) return "General";
+  return CMS_TABLE_LABELS[table] ?? "Back";
 }

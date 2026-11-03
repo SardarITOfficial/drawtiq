@@ -44,6 +44,8 @@ export function ServicePreview() {
       if (row === activeRow) return;
       activeRow = row;
       setSrc(row ? row.getAttribute("data-preview") : null);
+      // Admin-chosen colour behind the image; empty keeps the stylesheet's.
+      box.style.background = row?.getAttribute("data-preview-bg") ?? "";
     };
 
     const hide = () => {

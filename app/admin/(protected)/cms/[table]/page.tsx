@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePagePermission } from "@/lib/auth";
-import { AdminPageHeader } from "../../_components/admin-ui";
+import { AdminBackLink, AdminPageHeader } from "../../_components/admin-ui";
 import { cmsHref, CmsCollectionTable } from "../collection-table";
 import { cmsTablePermission, isCmsTable } from "../config";
 import { CMS_TABLE_DESCRIPTIONS, CMS_TABLE_LABELS, cmsItemLabel, SINGLETON_TABLES } from "../schema";
@@ -27,6 +27,7 @@ export default async function CmsCollectionPage({
 
   return (
     <>
+      <AdminBackLink href="/admin/cms">Site Settings</AdminBackLink>
       <AdminPageHeader
         kicker="Content / Collections"
         title={pageKey ? `${label}: ${pageKey}` : label}

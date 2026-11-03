@@ -51,6 +51,8 @@ export type AdminProject = {
   outcome: string | null;
   visual_key: string;
   cover_image_path: string | null;
+  /** Null until 20261103000100 is applied, or when the built-in colour is kept. */
+  background_color?: string | null;
   gallery: unknown[];
   featured: boolean;
   status: ContentStatus;

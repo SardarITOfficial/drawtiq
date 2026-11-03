@@ -123,6 +123,8 @@ export function ChatWidget({ copy, ai = false }: { copy: ChatbotCopy; ai?: boole
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const history = useRef<ApiMessage[]>([]);
+  // Groups this chat's turns in the admin; a new chat gets a new id.
+  const session = useRef<string | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -158,7 +160,7 @@ export function ChatWidget({ copy, ai = false }: { copy: ChatbotCopy; ai?: boole
       response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history.current }),
+        body: JSON.stringify({ messages: history.current, session: (session.current ??= crypto.randomUUID()) }),
       });
     } catch {
       update(replyId, { text: "I couldn't connect. Please check your connection and try again.", error: true });
@@ -251,6 +253,7 @@ export function ChatWidget({ copy, ai = false }: { copy: ChatbotCopy; ai?: boole
 
   const reset = () => {
     history.current = [];
+    session.current = null;
     setMessages([]);
     setInput("");
   };

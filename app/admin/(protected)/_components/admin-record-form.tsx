@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AdminActionResult } from "@/lib/admin/action-result";
 import type { AdminFormField } from "@/lib/admin/form-types";
+import { ColorField } from "./color-field";
 import { ImageField } from "./image-field";
 
 type AdminRecordFormProps = {
@@ -44,6 +45,14 @@ export function AdminRecordForm({
   const [savedState, setSavedState] = useState(saved);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const savedMessage = `${itemLabel.charAt(0).toUpperCase()}${itemLabel.slice(1)} saved.`;
+
+  // The confirmation clears itself after 10 seconds.
+  useEffect(() => {
+    if (!savedState) return;
+    const timer = window.setTimeout(() => setSavedState(false), 10_000);
+    return () => window.clearTimeout(timer);
+  }, [savedState]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -113,7 +122,7 @@ export function AdminRecordForm({
 
       {savedState ? (
         <div className="admin-alert admin-alert-success" role="status">
-          {itemLabel} saved.
+          {savedMessage}
         </div>
       ) : null}
 
@@ -183,6 +192,13 @@ export function AdminRecordForm({
                   folder={field.folder ?? "uploads"}
                   required={field.required}
                 />
+              ) : field.type === "color" ? (
+                <ColorField
+                  id={`field-${field.name}`}
+                  name={field.name}
+                  defaultValue={String(field.defaultValue ?? "")}
+                  placeholder={field.placeholder}
+                />
               ) : field.type === "textarea" || field.type === "json" ? (
                 <textarea
                   id={`field-${field.name}`}
@@ -248,6 +264,15 @@ export function AdminRecordForm({
           >
             Delete {itemLabel}
           </button>
+        ) : null}
+        {savedState ? (
+          <span className="admin-inline-success" role="status">
+            ✓ {savedMessage}
+          </span>
+        ) : error ? (
+          <span className="admin-field-error" role="alert">
+            Not saved. See the message above.
+          </span>
         ) : null}
       </div>
     </form>

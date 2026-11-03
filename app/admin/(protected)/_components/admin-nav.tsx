@@ -90,8 +90,9 @@ type NavGroup = {
   links: NavLink[];
 };
 
-const SETTINGS_PATHS = [
-  "/admin/cms/global_settings",
+const SETTINGS_PATHS = ["/admin/cms/global_settings"];
+
+const HEADER_FOOTER_PATHS = [
   "/admin/cms/nav_items",
   "/admin/cms/footer_links",
   "/admin/cms/footer_social",
@@ -104,7 +105,8 @@ const navGroups: NavGroup[] = [
     links: [
       { href: "/admin", label: "Overview", icon: "overview", exact: true },
       { href: "/admin/analytics/visitors", label: "Analytics", icon: "analytics" },
-      { href: "/admin/inquiries", label: "Inquiries", icon: "inbox" },
+      { href: "/admin/inquiries", label: "Contact messages", icon: "mail" },
+      { href: "/admin/chats", label: "Chatbot messages", icon: "inbox" },
       { href: "/admin/applications", label: "Applications", icon: "briefcase" },
     ],
   },
@@ -122,7 +124,6 @@ const navGroups: NavGroup[] = [
       { href: "/admin/pages/careers", label: "Careers", icon: "briefcase", permission: "content:write" },
       { href: "/admin/pages/insights", label: "Insights / Blog", icon: "pen", permission: "content:write" },
       { href: "/admin/pages/contact", label: "Contact", icon: "mail", permission: "content:write" },
-      { href: "/admin/pages/footer", label: "Footer", icon: "list", permission: "content:write" },
       { href: "/admin/pages/ai-tools", label: "AI chat & review", icon: "inbox", permission: "content:write" },
     ],
   },
@@ -135,24 +136,23 @@ const navGroups: NavGroup[] = [
       { href: "/admin/posts", label: "Blog posts", icon: "pen", permission: "content:write" },
       { href: "/admin/cms/testimonials", label: "Testimonials", icon: "quote", permission: "content:write" },
       { href: "/admin/cms/team_members", label: "Public team", icon: "users", permission: "content:write" },
-      { href: "/admin/cms", label: "All collections", icon: "list", permission: "content:write", exact: true },
-    ],
-  },
-  {
-    id: "access",
-    label: "Team & access",
-    links: [
-      { href: "/admin/team", label: "Team members", icon: "shield", permission: "users:manage" },
-      { href: "/admin/account", label: "My account", icon: "user" },
+      {
+        href: "/admin/header-footer",
+        label: "Header & Footer",
+        icon: "list",
+        permission: "settings:write",
+        matches: HEADER_FOOTER_PATHS,
+      },
     ],
   },
   {
     id: "settings",
     label: "Site settings",
     links: [
+      { href: "/admin/cms", label: "Site Settings", icon: "list", permission: "content:write", exact: true },
       {
         href: "/admin/settings",
-        label: "General & navigation",
+        label: "General",
         icon: "settings",
         permission: "settings:write",
         matches: SETTINGS_PATHS,
@@ -163,6 +163,15 @@ const navGroups: NavGroup[] = [
         icon: "palette",
         permission: "settings:write",
       },
+    ],
+  },
+  // Last, so it sits just above Sign out.
+  {
+    id: "access",
+    label: "Team & access",
+    links: [
+      { href: "/admin/team", label: "Team members", icon: "shield", permission: "users:manage" },
+      { href: "/admin/account", label: "My account", icon: "user" },
     ],
   },
 ];
@@ -176,7 +185,7 @@ function matchesPath(pathname: string, prefix: string) {
 /**
  * Pick exactly one active link: a record opened from a page editor
  * (?return=/admin/pages/x) highlights that page, otherwise the longest
- * matching prefix wins, and any other CMS record falls back to All collections.
+ * matching prefix wins, and any other CMS record falls back to Site Settings.
  */
 function activeHref(pathname: string, returnTo: string | null) {
   const target =

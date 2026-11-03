@@ -23,28 +23,6 @@ const SETTINGS: {
     description:
       "Site name, logos, contact and careers email, footer copy, social links, and default SEO.",
   },
-  {
-    table: "nav_items",
-    title: "Header navigation",
-    description: "Links in the site header, in order.",
-  },
-  {
-    table: "footer_links",
-    title: "Footer links",
-    description: "Link lists in the footer.",
-  },
-  {
-    table: "footer_social",
-    title: "Footer social links",
-    description: "Social and contact links in the footer.",
-  },
-  {
-    table: "page_sections",
-    pageKey: "global",
-    title: "Header & footer labels",
-    description:
-      "Logo alt text and the call-to-action labels and links in the header, mobile menu, and footer.",
-  },
 ];
 
 export default function SiteSettingsPage() {
@@ -53,7 +31,7 @@ export default function SiteSettingsPage() {
       <AdminPageHeader
         kicker="Site settings"
         title="Site settings"
-        description="Global configuration shared by every page. Page content is edited under Website pages."
+        description="Global configuration shared by every page. Header and footer are edited under Content / Header & Footer."
       />
 
       <Link className="admin-panel admin-record-link admin-settings-theme-link" href="/admin/settings/theme">

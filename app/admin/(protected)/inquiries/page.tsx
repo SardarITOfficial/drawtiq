@@ -10,7 +10,7 @@ import {
 } from "../_components/admin-ui";
 
 export const metadata: Metadata = {
-  title: "Inquiries",
+  title: "Contact messages",
 };
 
 const filters = [
@@ -32,9 +32,9 @@ export default async function AdminInquiriesPage({ searchParams }: PageProps) {
   return (
     <>
       <AdminPageHeader
-        kicker="Inbox / Project requests"
-        title="Inquiries"
-        description="Read incoming project inquiries and keep their status up to date."
+        kicker="Inbox / Contact form"
+        title="Contact messages"
+        description="Messages sent through the website contact form. Each sender gets a confirmation email, and the studio gets a copy."
       />
 
       <div className="admin-filter-row" role="group" aria-label="Filter inquiries">

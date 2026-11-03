@@ -58,8 +58,8 @@ export default async function CmsIndexPage() {
   return (
     <>
       <AdminPageHeader
-        kicker="Content"
-        title="All collections"
+        kicker="Site settings"
+        title="Site Settings"
         description="Every CMS collection in one list. The same records are also grouped by page under Website pages."
       />
 

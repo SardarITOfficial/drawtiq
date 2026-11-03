@@ -26,6 +26,8 @@ function detailFromForm(formData: FormData) {
   set("sectionLabel", text("detail_section_label"));
   set("introHeadingPrefix", text("detail_intro_heading"));
   set("introHeadingEmphasis", text("detail_intro_emphasis"));
+  const background = text("detail_image_background");
+  if (/^#[0-9a-f]{6}$/i.test(background)) detail.imageBackground = background;
 
   const paragraphs = text("detail_intro_paragraphs")
     .split(/\n\s*\n/)

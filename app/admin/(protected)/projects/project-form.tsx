@@ -2,6 +2,7 @@
 
 import type { AdminProject } from "@/lib/admin/types";
 import type { AdminFormField } from "@/lib/admin/form-types";
+import { seoText } from "@/lib/admin/seo";
 import { AdminRecordForm } from "../_components/admin-record-form";
 import { deleteProject, saveProject } from "./actions";
 
@@ -127,6 +128,13 @@ export function ProjectForm({
       fullWidth: true,
     },
     {
+      name: "background_color",
+      label: "Image background colour",
+      type: "color",
+      defaultValue: initial?.background_color ?? "",
+      hint: "The colour behind the project image. Leave empty for the built-in colour.",
+    },
+    {
       name: "gallery",
       label: "Gallery JSON",
       type: "json",
@@ -164,7 +172,7 @@ export function ProjectForm({
       name: "seo_title",
       label: "SEO title",
       type: "text",
-      defaultValue: initial?.seo_title ?? "",
+      defaultValue: initial?.seo_title || (initial ? `${initial.title} — Case Study` : ""),
       fullWidth: true,
     },
     {
@@ -172,7 +180,7 @@ export function ProjectForm({
       label: "SEO description",
       type: "textarea",
       rows: 3,
-      defaultValue: initial?.seo_description ?? "",
+      defaultValue: initial?.seo_description || (initial ? seoText(`Design concept for ${initial.title}. ${initial.summary || initial.subtitle || ""}`) : ""),
       fullWidth: true,
     },
   ];

@@ -43,6 +43,7 @@ type ProjectRow = {
   seo_title: string | null;
   seo_description: string | null;
   cover_image_path?: string | null;
+  background_color?: string | null;
 };
 
 type ServiceRow = {
@@ -78,8 +79,9 @@ type PostRow = {
   seo_description: string | null;
 };
 
-const PROJECT_COLUMNS =
-  "slug, title, subtitle, category, discipline, industry, scope, summary, challenge, approach, solution, outcome, visual_key, cover_image_path, gallery, featured, sort_order, seo_title, seo_description";
+// "*" so the optional background_color column (20261103000100) is read when
+// it exists and never breaks the query before.
+const PROJECT_COLUMNS = "*";
 
 // "*" rather than a column list so the optional detail column
 // (20261101000100) is read when it exists and never breaks the query before.
@@ -275,6 +277,7 @@ function mapProject(row: ProjectRow): PublicProject {
     sortOrder: asNumber(row.sort_order),
     gallery: Array.isArray(row.gallery) ? row.gallery : [],
     coverImage: asString(row.cover_image_path) ?? fallback?.coverImage ?? null,
+    backgroundColor: asString(row.background_color) ?? null,
     seoTitle: asString(row.seo_title) ?? fallback?.seoTitle ?? null,
     seoDescription:
       asString(row.seo_description) ?? fallback?.seoDescription ?? null,
@@ -321,6 +324,8 @@ function normalizeServiceDetail(value: unknown): PublicService["detail"] {
   if (text(raw.introHeadingPrefix)) detail.introHeadingPrefix = text(raw.introHeadingPrefix);
   if (text(raw.introHeadingEmphasis)) detail.introHeadingEmphasis = text(raw.introHeadingEmphasis);
   if (text(raw.sectionLabel)) detail.sectionLabel = text(raw.sectionLabel);
+  const background = text(raw.imageBackground);
+  if (background && /^#[0-9a-f]{6}$/i.test(background)) detail.imageBackground = background;
 
   const paragraphs = Array.isArray(raw.introParagraphs) ? raw.introParagraphs.map(text).filter(Boolean) as string[] : [];
   if (paragraphs.length) detail.introParagraphs = paragraphs;
@@ -530,6 +535,7 @@ export const getPublishedServiceDetail = cache(
         ...fallbackDetail,
         // Built-in hover drawings are not hero images; only admin uploads are.
         image: service.previewPath && !service.previewPath.startsWith("/assets/services/") ? service.previewPath : null,
+        imageBackground: service.detail?.imageBackground ?? null,
         heroTitle: service.blurb || fallbackDetail.heroTitle,
         lead: service.intro || fallbackDetail.lead,
         number: service.detail?.number || fallbackDetail.number,
@@ -605,6 +611,7 @@ export const getServiceDetailBySlug = cache(
       exploreLabel: "Explore selected work",
       visual: null,
       image: service.previewPath && !service.previewPath.startsWith("/assets/services/") ? service.previewPath : null,
+      imageBackground: service.detail?.imageBackground ?? null,
       seoTitle: service.seoTitle || service.title,
       seoDescription: service.seoDescription || service.intro || "",
     };

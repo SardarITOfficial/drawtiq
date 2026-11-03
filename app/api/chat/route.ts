@@ -4,6 +4,7 @@ import { z } from "zod";
 import { CLAUDE_MODEL, FALLBACK_BETA, claudeErrorMessage, getClaude } from "@/lib/ai/claude";
 import { allowRequest, clientKey, isSameSite } from "@/lib/ai/guard";
 import { CHATBOT_DEFAULTS } from "@/lib/ai/chatbot-copy";
+import { logChatTurn } from "@/lib/ai/chat-log";
 import { ruleReply } from "@/lib/ai/rule-bot";
 import { getGlobalSettings } from "@/lib/content/cms";
 import { getPublishedServices } from "@/lib/content/data";
@@ -36,7 +37,19 @@ const messageSchema = z.discriminatedUnion("role", [
   z.object({ role: z.literal("assistant"), content: z.array(z.record(z.unknown())).min(1).max(20) }),
 ]);
 
-const requestSchema = z.object({ messages: z.array(messageSchema).min(1).max(MAX_MESSAGES) });
+const requestSchema = z.object({
+  messages: z.array(messageSchema).min(1).max(MAX_MESSAGES),
+  // One id per chat window, so the admin can read each conversation in order.
+  session: z.string().uuid().optional(),
+});
+
+/** The visitor's latest typed question; tool results are not questions. */
+function latestQuestion(messages: z.infer<typeof requestSchema>["messages"]) {
+  const last = messages[messages.length - 1];
+  if (last.role !== "user") return "";
+  if (typeof last.content === "string") return last.content;
+  return last.content.map((block) => (block.type === "text" ? block.text : "")).join(" ").trim();
+}
 
 const reviewInput = z.object({ url: z.string().min(3).max(500) });
 
@@ -94,6 +107,8 @@ export async function POST(request: Request) {
   }
 
   const context = await studioContext();
+  const question = latestQuestion(parsed.data.messages);
+  const log = (answer: string) => logChatTurn(parsed.data.session, question, answer);
   const encoder = new TextEncoder();
   const send = (controller: ReadableStreamDefaultController, event: Record<string, unknown>) =>
     controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
@@ -103,14 +118,16 @@ export async function POST(request: Request) {
     const reply = ruleReply(parsed.data.messages, { email: context.email, services: context.services, knowledge: context.copy.knowledge });
     send(controller, { t: "text", v: reply.text });
     send(controller, { t: "final", content: reply.content, review: reply.review });
+    return log(reply.text);
   };
 
   const claude = getClaude();
   if (!claude) {
     const free = new ReadableStream({
-      start(controller) {
-        sendRuleReply(controller);
+      async start(controller) {
+        const logged = sendRuleReply(controller);
         controller.close();
+        await logged;
       },
     });
     return new Response(free, { headers });
@@ -171,9 +188,15 @@ export async function POST(request: Request) {
           }
         }
         send(controller, { t: "final", content: message.content, review });
+        await log(
+          message.content
+            .map((block) => (block.type === "text" ? block.text : ""))
+            .join("")
+            .trim() || (review?.url ? `Started a design review of ${review.url}` : "")
+        );
       } catch (error) {
         console.error("chat failed", error);
-        if (!streamed) sendRuleReply(controller);
+        if (!streamed) await sendRuleReply(controller);
         else send(controller, { t: "error", message: claudeErrorMessage(error).message });
       } finally {
         controller.close();

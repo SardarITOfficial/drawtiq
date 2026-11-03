@@ -8,6 +8,8 @@ export type AdminFormFieldType =
   | "json"
   /** Path/URL input with upload to the media bucket and a preview. */
   | "image"
+  /** Hex colour with a picker; empty keeps the built-in colour. */
+  | "color"
   /** Not an input: a sub-heading that groups the fields after it. */
   | "heading";
 
