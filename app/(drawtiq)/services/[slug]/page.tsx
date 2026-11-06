@@ -4,7 +4,8 @@ import { ServiceDetailPage } from "@/components/service-detail-page";
 import { getPublishedServices, getServiceDetailBySlug } from "@/lib/content/data";
 import { pageSeo } from "@/lib/seo";
 
-export const revalidate = 60;
+// Render per request: cached refreshes never complete on the host.
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 

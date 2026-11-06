@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { CLAUDE_MODEL, FALLBACK_BETA, claudeErrorMessage, getClaude } from "@/lib/ai/claude";
 import { allowRequest, clientKey, isSameSite } from "@/lib/ai/guard";
 import { CHATBOT_DEFAULTS } from "@/lib/ai/chatbot-copy";
@@ -34,13 +34,13 @@ const userBlock = z.union([
 const messageSchema = z.discriminatedUnion("role", [
   z.object({ role: z.literal("user"), content: z.union([z.string().min(1).max(2000), z.array(userBlock).min(1).max(4)]) }),
   // Assistant turns are echoed back exactly as the API returned them (thinking blocks included).
-  z.object({ role: z.literal("assistant"), content: z.array(z.record(z.unknown())).min(1).max(20) }),
+  z.object({ role: z.literal("assistant"), content: z.array(z.record(z.string(), z.unknown())).min(1).max(20) }),
 ]);
 
 const requestSchema = z.object({
   messages: z.array(messageSchema).min(1).max(MAX_MESSAGES),
   // One id per chat window, so the admin can read each conversation in order.
-  session: z.string().uuid().optional(),
+  session: z.string().guid().optional(),
 });
 
 /** The visitor's latest typed question; tool results are not questions. */

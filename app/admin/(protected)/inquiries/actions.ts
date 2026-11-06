@@ -6,7 +6,7 @@ import { describeDbError } from "@/lib/admin/errors";
 import type { AdminActionResult } from "@/lib/admin/action-result";
 import { formString, zodFieldErrors } from "@/lib/admin/form-data";
 import { inquiryStatusSchema, uuidSchema } from "@/lib/validation/content";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 
 const statusInputSchema = z.object({
   id: uuidSchema,

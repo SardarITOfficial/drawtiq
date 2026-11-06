@@ -1,8 +1,8 @@
 /**
- * Shared cache settings for public Supabase reads.
+ * Cache tag for public content.
  *
- * Public pages use a 60-second revalidation window, and admin mutations also
- * invalidate this tag so published changes appear immediately.
+ * Public pages now render per request with live Supabase reads, so nothing
+ * is cached under this tag. Admin mutations still call revalidateTag with it,
+ * which is harmless and keeps the door open if caching returns later.
  */
 export const PUBLIC_CONTENT_TAG = "public-content";
-export const PUBLIC_CONTENT_REVALIDATE = 60;

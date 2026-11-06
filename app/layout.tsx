@@ -7,7 +7,7 @@ import { getGlobalSettings } from "@/lib/content/cms";
 import { THEME_INIT_SCRIPT } from "@/lib/theme/init-script";
 import { themeCss } from "@/lib/theme/colors";
 import { getThemeColors } from "@/lib/theme/server";
-import { SHARE_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { isIndexingAllowed, SHARE_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./../styles/global.css";
 
 // The same Google Fonts files the site used before (latin subset), committed
@@ -73,6 +73,17 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [SHARE_IMAGE.url],
     },
     category: "Design Agency",
+    // Keep every page out of search and AI indexes until ALLOW_INDEXING=true.
+    ...(isIndexingAllowed()
+      ? {}
+      : {
+          robots: {
+            index: false,
+            follow: false,
+            nocache: true,
+            googleBot: { index: false, follow: false, noimageindex: true },
+          },
+        }),
     // themeColor: "#f5f3ed",
     icons: {
       icon: "/assets/Drawtiq-favicon.png",

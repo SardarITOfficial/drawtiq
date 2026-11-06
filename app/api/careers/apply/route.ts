@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { getCareerRole } from "@/lib/content/careers";
 import { getGlobalSettings } from "@/lib/content/cms";
 import { notificationRecipients, sendEmail } from "@/lib/email/notify";
@@ -47,7 +47,7 @@ const applicationSchema = z.object({
     .string()
     .transform(sanitizeMultiline)
     .pipe(z.string().min(20, "Tell us a little more (at least 20 characters).").max(6000, "Your note is too long.")),
-  consent: z.literal(true, { errorMap: () => ({ message: "Please agree so we can store your application." }) }),
+  consent: z.literal(true, { error: "Please agree so we can store your application." }),
   website: z.string().optional().default(""),
   elapsedMs: z.number().int().nonnegative().optional(),
 });

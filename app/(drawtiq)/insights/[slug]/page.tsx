@@ -7,7 +7,8 @@ import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import { pageSeo } from "@/lib/seo";
 import { articleJsonLd, breadcrumbJsonLd, JsonLd } from "@/components/json-ld";
 
-export const revalidate = 60;
+// Render per request: cached refreshes never complete on the host.
+export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ slug: string }>;

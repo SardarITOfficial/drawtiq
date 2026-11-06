@@ -4,7 +4,8 @@ import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 
-export const revalidate = 60;
+// Render per request: cached refreshes never complete on the host.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo("insights");

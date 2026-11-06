@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { CLAUDE_MODEL, FALLBACK_BETA, claudeErrorMessage, getClaude } from "@/lib/ai/claude";
 import { allowRequest, clientKey, isSameSite } from "@/lib/ai/guard";
 import type { DesignAdvice } from "@/lib/design-review/types";

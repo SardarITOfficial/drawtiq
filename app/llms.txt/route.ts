@@ -1,10 +1,10 @@
 import { getGlobalSettings, getPricingFaqs, getPricingPlans } from "@/lib/content/cms";
 import { getPublishedPosts, getPublishedServices } from "@/lib/content/data";
-import { absoluteUrl, SITE_NAME } from "@/lib/seo";
+import { absoluteUrl, isIndexingAllowed, SITE_NAME } from "@/lib/seo";
 
 // llms.txt (https://llmstxt.org): a plain-language map of the site for AI
 // answer engines. Built from the same published CMS content as the pages.
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 const DEFAULT_DESCRIPTION =
   "Drawtiq is an independent design studio for digital products and brand identities that need to work in the real world.";
@@ -18,6 +18,14 @@ function usd(value: number) {
 }
 
 export async function GET() {
+  // No map for AI answer engines while the site is kept out of indexes.
+  if (!isIndexingAllowed()) {
+    return new Response("Not found", {
+      status: 404,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
   const [{ data: settings }, { data: services }, { data: plans }, { data: faqs }, { data: posts }] =
     await Promise.all([
       getGlobalSettings(),

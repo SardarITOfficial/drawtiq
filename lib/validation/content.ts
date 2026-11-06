@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 
 export const contentStatusSchema = z.enum(["draft", "published", "archived"]);
 export const inquiryStatusSchema = z.enum([
@@ -18,7 +18,9 @@ export const slugSchema = z
     "Use lowercase letters, numbers, and single hyphens."
   );
 
-export const uuidSchema = z.string().uuid("Invalid record id.");
+// guid(), not uuid(): zod 4's uuid() is RFC-strict and rejects the fixed
+// settings row ids such as 00000000-0000-0000-0000-000000000001.
+export const uuidSchema = z.string().guid("Invalid record id.");
 
 const nullableText = (max: number, label: string) =>
   z.preprocess(
@@ -52,7 +54,7 @@ const featuredSchema = z.preprocess(
 );
 
 const jsonArraySchema = z.array(z.unknown()).max(100, "Too many items.");
-const jsonObjectSchema = z.record(z.unknown());
+const jsonObjectSchema = z.record(z.string(), z.unknown());
 
 export const projectInputSchema = z.object({
   slug: slugSchema,

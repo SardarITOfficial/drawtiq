@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
 import { getPublishedPosts, getPublishedProjects } from "@/lib/content/data";
-import { absoluteUrl } from "@/lib/seo";
+import { absoluteUrl, isIndexingAllowed } from "@/lib/seo";
 
-// Rebuilt with the public content cache, so new posts and case studies appear
-// without a redeploy.
-export const revalidate = 3600;
+// Rendered per request so new posts and case studies appear immediately.
+export const dynamic = "force-dynamic";
 
 const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }> = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
@@ -23,6 +22,9 @@ const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: Me
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Nothing to list while the site is kept out of search indexes.
+  if (!isIndexingAllowed()) return [];
+
   const [{ data: projects }, { data: posts }] = await Promise.all([
     getPublishedProjects(),
     getPublishedPosts(),

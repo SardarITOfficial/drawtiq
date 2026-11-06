@@ -17,6 +17,11 @@ import { getFooterLinks, getFooterSocial, getGlobalSettings, getNavItems } from 
 import { pageContent } from "@/lib/content/page-content";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/components/json-ld";
 
+// Every public page renders per request with live CMS content. Next's
+// background cache refresh never completes on Hostinger, which froze pages
+// at their build-time content and hid admin edits.
+export const dynamic = "force-dynamic";
+
 export default async function DrawtiqLayout({ children }: { children: ReactNode }) {
   const [{ data: navItems }, { data: footerLinks }, { data: footerSocial }, { data: settings }, site] = await Promise.all([
     getNavItems(), getFooterLinks(), getFooterSocial(), getGlobalSettings(),

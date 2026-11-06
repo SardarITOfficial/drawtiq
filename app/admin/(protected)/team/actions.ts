@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { checkPermission } from "@/lib/auth";
 import { ADMIN_ROLES, ADMIN_STATUSES, hasPermission } from "@/lib/auth/roles";
 import { describeDbError } from "@/lib/admin/errors";
@@ -40,7 +40,7 @@ const displayNameSchema = z
 // New members join as Admin, Editor, or Viewer. Promoting someone to Super
 // Admin is a separate, confirmed role change in the team list.
 const inviteRoleSchema = z.enum(["admin", "editor", "viewer"], {
-  errorMap: () => ({ message: "Choose Admin, Editor, or Viewer." }),
+  error: "Choose Admin, Editor, or Viewer.",
 });
 
 const inviteSchema = z.object({

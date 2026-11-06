@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/lib/validation/zod";
 import { requirePermission } from "@/lib/auth";
 import { applicationStatusSchema } from "@/lib/admin/applications";
 import { describeDbError } from "@/lib/admin/errors";
