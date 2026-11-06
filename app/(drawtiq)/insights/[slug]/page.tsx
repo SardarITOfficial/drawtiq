@@ -10,7 +10,7 @@ import { articleJsonLd, breadcrumbJsonLd, JsonLd } from "@/components/json-ld";
 export const revalidate = 60;
 
 type Props = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 export async function generateStaticParams() {
@@ -18,7 +18,8 @@ export async function generateStaticParams() {
   return posts.map((post) => ({ slug: post.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const [{ data: post }, seo] = await Promise.all([
     getPublishedPost(params.slug),
     getPageSeo("insights-detail"),
@@ -35,7 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }, { type: "article", publishedTime: post.date || null });
 }
 
-export default async function PostPage({ params }: Props) {
+export default async function PostPage(props: Props) {
+  const params = await props.params;
   const [{ data: post }, { data: posts }, postPage] = await Promise.all([
     getPublishedPost(params.slug),
     getPublishedPosts(),

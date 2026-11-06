@@ -12,10 +12,10 @@ export const metadata: Metadata = {
 };
 
 type LoginPageProps = {
-  searchParams?: {
+  searchParams?: Promise<{
     next?: string;
     setup?: string;
-  };
+  }>;
 };
 
 function safeNextPath(value: string | undefined) {
@@ -30,7 +30,8 @@ function safeNextPath(value: string | undefined) {
   return value;
 }
 
-export default async function AdminLoginPage({ searchParams }: LoginPageProps) {
+export default async function AdminLoginPage(props: LoginPageProps) {
+  const searchParams = await props.searchParams;
   const configured = hasSupabaseEnv();
 
   if (configured) {

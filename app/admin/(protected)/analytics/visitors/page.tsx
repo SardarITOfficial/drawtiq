@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 type PageProps = {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 const RANGE_LINKS = [
@@ -47,7 +47,8 @@ function pageHref(
   return `/admin/analytics/visitors?${params.toString()}`;
 }
 
-export default async function AdminVisitorsPage({ searchParams }: PageProps) {
+export default async function AdminVisitorsPage(props: PageProps) {
+  const searchParams = await props.searchParams;
   const window = getAnalyticsWindow(searchParams);
   const queryRaw = Array.isArray(searchParams?.q)
     ? searchParams?.q[0]

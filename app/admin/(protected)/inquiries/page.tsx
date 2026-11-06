@@ -22,10 +22,11 @@ const filters = [
 ];
 
 type PageProps = {
-  searchParams?: { status?: string };
+  searchParams?: Promise<{ status?: string }>;
 };
 
-export default async function AdminInquiriesPage({ searchParams }: PageProps) {
+export default async function AdminInquiriesPage(props: PageProps) {
+  const searchParams = await props.searchParams;
   const status = searchParams?.status ?? "";
   const result = await listInquiries(status || undefined);
 

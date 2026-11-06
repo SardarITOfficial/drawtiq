@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 // The settings layout already limits this route to Super Admin and Admin.
 export default async function ThemeSettingsPage() {
-  const result = await readThemeRow(createSupabaseServerClient());
+  const result = await readThemeRow((await createSupabaseServerClient()));
   const missingAll = !result.ok && result.missingColumns;
   const buttonTextSupported = result.ok && result.buttonTextSupported;
 

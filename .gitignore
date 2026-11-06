@@ -4,9 +4,14 @@ out/
 dist/
 build/
 
+# Never commit real environment files (incl. .env.production). Name-only
+# templates such as .env.production.example stay tracked.
 .env
-.env.local
-.env.*.local
+.env.*
+!.env*.example
+
+# Deployment archives
+*.zip
 
 # Supabase CLI local state
 supabase/.temp/

@@ -6,9 +6,10 @@ import { pageSeo } from "@/lib/seo";
 
 export const revalidate = 60;
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const detail = await getServiceDetailBySlug(params.slug);
   if (!detail) return { title: "Service not found" };
   return pageSeo({
@@ -19,7 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** Detail page for services added in the admin (built-in ones keep their own URLs). */
-export default async function ServiceSlugPage({ params }: Props) {
+export default async function ServiceSlugPage(props: Props) {
+  const params = await props.params;
   const { data: services } = await getPublishedServices();
   const service = services.find((item) => item.slug === params.slug);
   if (!service) notFound();

@@ -71,7 +71,7 @@ export async function CmsCollectionTable({
   /** Where the record editor's back link should go. */
   returnTo?: string;
 }) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const fields = CMS_SCHEMAS[table] ?? [];
   const canOrder = fields.some((field) => field.name === "order_index");
   const isSingleton = (SINGLETON_TABLES as readonly string[]).includes(table);

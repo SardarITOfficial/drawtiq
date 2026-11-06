@@ -10,7 +10,7 @@ import { breadcrumbJsonLd, caseStudyJsonLd, JsonLd } from "@/components/json-ld"
 export const revalidate = 60;
 
 type Props = {
-  params: { project: string };
+  params: Promise<{ project: string }>;
 };
 
 const CASE_STUDY_FALLBACK = {
@@ -58,7 +58,8 @@ const CASE_STUDY_FALLBACK = {
   backLabel: "← Back to all work",
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const [{ data: project }, seo] = await Promise.all([
     getPublishedProject(params.project),
     getPageSeo("case-studies"),
@@ -80,7 +81,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function CaseStudyPage({ params }: Props) {
+export default async function CaseStudyPage(props: Props) {
+  const params = await props.params;
   const [{ data: project }, copy] = await Promise.all([
     getPublishedProject(params.project),
     pageContent("case-studies", "shared", CASE_STUDY_FALLBACK),

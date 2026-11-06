@@ -7,7 +7,7 @@ import { getGlobalSettings } from "@/lib/content/cms";
 import { pageContent } from "@/lib/content/page-content";
 import { absoluteUrl, pageSeo } from "@/lib/seo";
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 const COPY = {
   eyebrow: "Careers / Open role",
@@ -38,7 +38,8 @@ export async function generateStaticParams() {
   return roles.map((role) => ({ slug: role.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const role = await getCareerRole(params.slug);
   if (!role) return { title: "Role not found" };
   return pageSeo({
@@ -48,7 +49,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function CareerRolePage({ params }: Props) {
+export default async function CareerRolePage(props: Props) {
+  const params = await props.params;
   const [role, steps, copy, { data: settings }] = await Promise.all([
     getCareerRole(params.slug),
     getHiringSteps(),

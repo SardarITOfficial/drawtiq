@@ -112,7 +112,7 @@ async function fetchRange(
     );
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
 
   const [sessionsResult, pageviewsResult] = await Promise.all([
     fetchPaged<AnalyticsSession>((from, to) =>
@@ -539,7 +539,7 @@ export async function getAnalyticsVisitors(
   // visitor avoids the PostgREST page cap silently dropping some visitors.
   const firstSeenByVisitor = new Map<string, string>();
   if (pageGroups.length) {
-    const supabase = createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient();
     const firstVisits = await Promise.all(
       pageGroups.map(async (visitor) => {
         const { data, error } = await supabase
@@ -598,7 +598,7 @@ export async function getAnalyticsVisitor(
     );
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: sessionData, error: sessionError } = await supabase
     .from("analytics_sessions")
     .select(SESSION_COLUMNS)

@@ -12,11 +12,13 @@ export const metadata: Metadata = {
 };
 
 type PageProps = {
-  params: { id: string };
-  searchParams?: { saved?: string };
+  params: Promise<{ id: string }>;
+  searchParams?: Promise<{ saved?: string }>;
 };
 
-export default async function EditPostPage({ params, searchParams }: PageProps) {
+export default async function EditPostPage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const result = await getPost(params.id);
 
   if (!result.ok) {

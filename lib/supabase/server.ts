@@ -8,8 +8,8 @@ import { getSupabasePublicEnv } from "@/lib/env";
  * Server Supabase client for Server Components, Route Handlers and Server
  * Actions. It reads the auth cookies set by the browser client / middleware.
  */
-export function createSupabaseServerClient() {
-  const cookieStore = cookies();
+export async function createSupabaseServerClient() {
+  const cookieStore = await cookies();
   const env = getSupabasePublicEnv();
 
   return createServerClient(

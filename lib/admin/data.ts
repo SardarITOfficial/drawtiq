@@ -39,7 +39,7 @@ export async function listProjects(): Promise<AdminDataResult<AdminProject[]>> {
     return notConfigured();
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("projects")
     .select("*")
@@ -64,7 +64,7 @@ export async function getProject(
     return { ok: false, data: null, error: "Invalid project id." };
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("projects")
     .select("*")
@@ -87,7 +87,7 @@ export async function listServices(): Promise<AdminDataResult<AdminService[]>> {
     return notConfigured();
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("services")
     .select("*")
@@ -112,7 +112,7 @@ export async function getService(
     return { ok: false, data: null, error: "Invalid service id." };
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("services")
     .select("*")
@@ -135,7 +135,7 @@ export async function listPosts(): Promise<AdminDataResult<AdminPost[]>> {
     return notConfigured();
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("blog_posts")
     .select("*")
@@ -160,7 +160,7 @@ export async function getPost(
     return { ok: false, data: null, error: "Invalid blog post id." };
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("blog_posts")
     .select("*")
@@ -185,7 +185,7 @@ export async function listInquiries(
     return notConfigured();
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const parsedStatus = inquiryStatusSchema.safeParse(status);
   let query = supabase.from("inquiries").select("*");
 
@@ -215,7 +215,7 @@ export async function getInquiry(
     return { ok: false, data: null, error: "Invalid inquiry id." };
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("inquiries")
     .select("*")
@@ -259,7 +259,7 @@ export async function listAdminTeam(): Promise<AdminDataResult<AdminTeamData>> {
     return notConfigured();
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("list_admin_team");
 
   if (!error) {
@@ -329,7 +329,7 @@ export async function listAdminAuditLog(
     return notConfigured();
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("admin_audit_log")
     .select("id, actor_email, action, target_email, details, created_at")
@@ -350,7 +350,7 @@ export async function getDashboardData(): Promise<
     return notConfigured();
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
 
   const [
     projects,

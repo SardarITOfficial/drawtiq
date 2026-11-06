@@ -8,11 +8,13 @@ export const metadata: Metadata = {
 };
 
 type PageProps = {
-  params: { id: string };
-  searchParams?: { saved?: string };
+  params: Promise<{ id: string }>;
+  searchParams?: Promise<{ saved?: string }>;
 };
 
-export default async function EditServicePage({ params, searchParams }: PageProps) {
+export default async function EditServicePage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const result = await getService(params.id);
 
   if (!result.ok) {

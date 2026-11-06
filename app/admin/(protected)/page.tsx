@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 type PageProps = {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 const RANGE_LINKS = [
@@ -48,7 +48,8 @@ const RANGE_LINKS = [
   { key: "90d" as const, label: "90 days" },
 ];
 
-export default async function AdminHomePage({ searchParams }: PageProps) {
+export default async function AdminHomePage(props: PageProps) {
+  const searchParams = await props.searchParams;
   const window = getAnalyticsWindow(searchParams);
   const [analytics, content, session] = await Promise.all([
     getAnalyticsDashboard(window),

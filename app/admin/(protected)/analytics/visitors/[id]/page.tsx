@@ -18,10 +18,11 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 type PageProps = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
-export default async function AdminVisitorDetailPage({ params }: PageProps) {
+export default async function AdminVisitorDetailPage(props: PageProps) {
+  const params = await props.params;
   const result = await getAnalyticsVisitor(params.id);
 
   if (!result.ok) {

@@ -40,7 +40,7 @@ function failure<T>(error: Parameters<typeof describeDbError>[0]): Result<T> {
 export async function listApplications(status?: string, role?: string): Promise<Result<AdminApplication[]>> {
   if (!hasSupabaseEnv()) return { ok: false, data: null, error: "Supabase is not configured." };
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   let query = supabase.from("job_applications").select("*");
   const parsedStatus = applicationStatusSchema.safeParse(status);
   if (parsedStatus.success) query = query.eq("status", parsedStatus.data);
@@ -55,7 +55,7 @@ export async function getApplication(id: string): Promise<Result<AdminApplicatio
   if (!hasSupabaseEnv()) return { ok: false, data: null, error: "Supabase is not configured." };
   if (!uuidSchema.safeParse(id).success) return { ok: false, data: null, error: "Invalid application id." };
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.from("job_applications").select("*").eq("id", id).maybeSingle();
   if (error) return failure(error);
   if (!data) return { ok: false, data: null, error: "Application not found." };

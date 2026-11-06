@@ -3,7 +3,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { PageCollectionLink } from "./config";
 
 async function countRows(table: PageCollectionLink["table"]) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const [all, published] = await Promise.all([
     supabase.from(table).select("id", { count: "exact", head: true }),
     supabase

@@ -10,18 +10,19 @@ import { HOMEPAGE_SECTION_DEFAULTS } from "@/components/homepage-sections";
 import { cmsTablePermission, isCmsTable } from "../../config";
 import { CMS_TABLE_LABELS, SINGLETON_TABLES, cmsItemLabel, fieldsFor } from "../../schema";
 
-export default async function CmsRecordPage({
-  params,
-  searchParams,
-}: {
-  params: { table: string; id: string };
-  searchParams?: { saved?: string; return?: string; page_key?: string; section_key?: string };
-}) {
+export default async function CmsRecordPage(
+  props: {
+    params: Promise<{ table: string; id: string }>;
+    searchParams?: Promise<{ saved?: string; return?: string; page_key?: string; section_key?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   if (!isCmsTable(params.table)) notFound();
   const isNew = params.id === "new";
   const isSingleton = (SINGLETON_TABLES as readonly string[]).includes(params.table);
   await requirePagePermission(cmsTablePermission(params.table));
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data } = isNew
     ? { data: null }
     : await supabase.from(params.table).select("*").eq("id", params.id).maybeSingle();

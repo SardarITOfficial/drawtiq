@@ -30,8 +30,10 @@ export const metadata: Metadata = {
   title: "Team & access",
 };
 
+type TeamFilters = { q?: string; role?: string; status?: string };
+
 type TeamPageProps = {
-  searchParams?: { q?: string; role?: string; status?: string };
+  searchParams?: Promise<TeamFilters>;
 };
 
 const STATUS_FILTERS = [
@@ -62,7 +64,7 @@ const PERMISSIONS = Object.keys(ADMIN_PERMISSION_LABELS) as AdminPermission[];
 
 function filterMembers(
   members: AdminTeamMember[],
-  { q, role, status }: NonNullable<TeamPageProps["searchParams"]>
+  { q, role, status }: TeamFilters
 ) {
   const query = q?.trim().toLowerCase() ?? "";
 
@@ -102,7 +104,8 @@ function describeAudit(entry: AdminAuditEntry) {
   return label;
 }
 
-export default async function AdminTeamPage({ searchParams = {} }: TeamPageProps) {
+export default async function AdminTeamPage(props: TeamPageProps) {
+  const searchParams: TeamFilters = (await props.searchParams) ?? {};
   const [result, session] = await Promise.all([
     listAdminTeam(),
     getAdminSession(),

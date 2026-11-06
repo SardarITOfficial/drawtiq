@@ -8,13 +8,14 @@ import { CMS_TABLE_DESCRIPTIONS, CMS_TABLE_LABELS, cmsItemLabel, SINGLETON_TABLE
 
 const PAGE_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export default async function CmsCollectionPage({
-  params,
-  searchParams,
-}: {
-  params: { table: string };
-  searchParams?: { page?: string };
-}) {
+export default async function CmsCollectionPage(
+  props: {
+    params: Promise<{ table: string }>;
+    searchParams?: Promise<{ page?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   if (!isCmsTable(params.table)) notFound();
   await requirePagePermission(cmsTablePermission(params.table));
 

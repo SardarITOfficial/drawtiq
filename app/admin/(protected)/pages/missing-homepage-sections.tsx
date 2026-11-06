@@ -19,7 +19,7 @@ const LABELS: Record<string, string> = {
  * exists. "Add" opens the record form pre-filled with that copy.
  */
 export async function MissingHomepageSections() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.from("homepage_sections").select("section_key");
   if (error) return null;
 

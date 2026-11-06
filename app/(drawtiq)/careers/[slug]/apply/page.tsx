@@ -6,14 +6,15 @@ import { getCareerRole, getCareerRoles } from "@/lib/content/careers";
 import { pageContent } from "@/lib/content/page-content";
 import { pageSeo } from "@/lib/seo";
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
   const roles = await getCareerRoles();
   return roles.filter((role) => role.isOpen).map((role) => ({ slug: role.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const role = await getCareerRole(params.slug);
   if (!role) return { title: "Role not found" };
   return {
@@ -27,7 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ApplyPage({ params }: Props) {
+export default async function ApplyPage(props: Props) {
+  const params = await props.params;
   const [role, copy] = await Promise.all([
     getCareerRole(params.slug),
     pageContent("careers-role", "apply", {

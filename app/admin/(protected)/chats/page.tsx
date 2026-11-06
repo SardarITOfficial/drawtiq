@@ -18,7 +18,7 @@ type ChatRow = {
 };
 
 export default async function AdminChatsPage() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("chat_messages")
     .select("id, session_id, question, answer, created_at")

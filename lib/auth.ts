@@ -44,7 +44,7 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
     return null;
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
     error,
@@ -72,7 +72,7 @@ export const getAdminRecord = cache(async (): Promise<AdminRecord | null> => {
     return null;
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("admin_users")
     .select("user_id, email, role, status, display_name")
@@ -183,7 +183,7 @@ export async function requireAdmin() {
   return {
     user: session.user,
     admin: session.admin,
-    supabase: createSupabaseServerClient(),
+    supabase: await createSupabaseServerClient(),
   };
 }
 
@@ -202,7 +202,7 @@ export type PermissionCheck =
       ok: true;
       user: User;
       admin: AdminRecord;
-      supabase: ReturnType<typeof createSupabaseServerClient>;
+      supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>;
     }
   | { ok: false; error: string };
 
@@ -241,7 +241,7 @@ export async function checkPermission(
     ok: true,
     user: session.user,
     admin: session.admin,
-    supabase: createSupabaseServerClient(),
+    supabase: await createSupabaseServerClient(),
   };
 }
 

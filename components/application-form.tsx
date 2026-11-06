@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 
 type FieldErrors = Partial<Record<string, string[]>>;
@@ -71,9 +72,9 @@ export function ApplicationForm({ roleSlug, roleTitle }: { roleSlug: string; rol
             ? "We have sent a confirmation to your email. A real person reads every application, and we will be in touch about next steps."
             : "A real person reads every application, and we will be in touch about next steps."}
         </p>
-        <a href="/careers#open-roles" className="text-link">
+        <Link href="/careers#open-roles" className="text-link">
           See other open roles <span>↗</span>
-        </a>
+        </Link>
       </div>
     );
   }

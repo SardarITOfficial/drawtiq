@@ -17,10 +17,11 @@ export const metadata: Metadata = {
 };
 
 type PageProps = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
-export default async function AdminInquiryPage({ params }: PageProps) {
+export default async function AdminInquiryPage(props: PageProps) {
+  const params = await props.params;
   const [result, session] = await Promise.all([
     getInquiry(params.id),
     getAdminSession(),

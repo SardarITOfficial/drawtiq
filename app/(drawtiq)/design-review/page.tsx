@@ -17,7 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function DesignReviewPage({ searchParams }: { searchParams: { url?: string | string[] } }) {
+export default async function DesignReviewPage(props: { searchParams: Promise<{ url?: string | string[] }> }) {
+  const searchParams = await props.searchParams;
   const [hero, tool, cta] = await Promise.all([
     pageContent("design-review", "hero", {
       eyebrow: "Free design review",

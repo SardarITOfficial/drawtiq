@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 type PageProps = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
 function ExternalLink({ href }: { href: string | null }) {
@@ -29,7 +29,8 @@ function ExternalLink({ href }: { href: string | null }) {
   );
 }
 
-export default async function AdminApplicationPage({ params }: PageProps) {
+export default async function AdminApplicationPage(props: PageProps) {
+  const params = await props.params;
   const [result, session] = await Promise.all([getApplication(params.id), getAdminSession()]);
 
   if (!result.ok) {

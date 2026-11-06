@@ -7,13 +7,15 @@ import { CollectionSummary } from "../collection-summary";
 import { getWebsitePage } from "../config";
 import { MissingHomepageSections } from "../missing-homepage-sections";
 
-type PageEditorProps = { params: { page: string } };
+type PageEditorProps = { params: Promise<{ page: string }> };
 
-export function generateMetadata({ params }: PageEditorProps): Metadata {
+export async function generateMetadata(props: PageEditorProps): Promise<Metadata> {
+  const params = await props.params;
   return { title: getWebsitePage(params.page)?.label ?? "Page" };
 }
 
-export default function WebsitePageEditor({ params }: PageEditorProps) {
+export default async function WebsitePageEditor(props: PageEditorProps) {
+  const params = await props.params;
   const page = getWebsitePage(params.page);
   if (!page) notFound();
 
