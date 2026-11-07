@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Faq } from "@/components/faq";
+import { hasText, showLink } from "@/lib/content/show";
 import { getPublishedServiceDetail, getServiceDetailBySlug } from "@/lib/content/data";
 import { pageContent } from "@/lib/content/page-content";
 import { breadcrumbJsonLd, faqJsonLd, JsonLd, serviceJsonLd } from "@/components/json-ld";
@@ -32,7 +33,7 @@ export async function ServiceDetailPage({ routeSlug: builtInRoute, serviceSlug }
       <JsonLd
         data={[
           serviceJsonLd({ name: detail.heroTitle, description: detail.lead, path: `/${routeSlug}` }),
-          faqJsonLd(detail.faqs.map((item) => ({ question: item.q, answer: item.a }))),
+          ...(detail.faqs.length ? [faqJsonLd(detail.faqs.map((item) => ({ question: item.q, answer: item.a })))] : []),
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
             { name: "Services", path: "/services" },
@@ -43,17 +44,21 @@ export async function ServiceDetailPage({ routeSlug: builtInRoute, serviceSlug }
       <section className="page-hero section-wrap">
         <p className="eyebrow">
           <span className="status-dot"></span>
-          {detail.number} / {copy.eyebrowSuffix}
+          {[detail.number, copy.eyebrowSuffix].filter(Boolean).join(" / ")}
         </p>
         <h1>{detail.heroTitle}</h1>
         <p className="lead">{detail.lead}</p>
         <div className="hero-actions" style={{ marginTop: "30px" }}>
-          <Link href={copy.heroPrimaryHref} className="button button-dark">
-            {copy.heroPrimaryLabel} <span>↗</span>
-          </Link>
-          <Link href="#deliverables" className="text-link">
-            {copy.heroSecondaryLabel} <span>↓</span>
-          </Link>
+          {showLink(copy.heroPrimaryLabel, copy.heroPrimaryHref) ? (
+            <Link href={copy.heroPrimaryHref} className="button button-dark">
+              {copy.heroPrimaryLabel} <span>↗</span>
+            </Link>
+          ) : null}
+          {showLink(copy.heroSecondaryLabel) ? (
+            <Link href="#deliverables" className="text-link">
+              {copy.heroSecondaryLabel} <span>↓</span>
+            </Link>
+          ) : null}
         </div>
       </section>
 
@@ -80,11 +85,13 @@ export async function ServiceDetailPage({ routeSlug: builtInRoute, serviceSlug }
             {detail.introParagraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
-            <Link href={detail.exploreHref} className="text-link">
-              {detail.exploreLabel} <span>↗</span>
-            </Link>
+            {showLink(detail.exploreLabel, detail.exploreHref) ? (
+              <Link href={detail.exploreHref} className="text-link">
+                {detail.exploreLabel} <span>↗</span>
+              </Link>
+            ) : null}
           </div>
-          <div id="deliverables">
+          <div id="deliverables" hidden={!detail.deliverables.length && !hasText(detail.sectionLabel)}>
             <p className="eyebrow">{detail.sectionLabel}</p>
             <div className="deliverables">
               {detail.deliverables.map((item, index) => (
@@ -102,34 +109,44 @@ export async function ServiceDetailPage({ routeSlug: builtInRoute, serviceSlug }
           </div>
         </div>
 
+        {detail.pair.length ? (
         <div className="service-pair">
-          {detail.pair.map((item) => (
-            <article className="service-panel" key={item.number}>
+          {detail.pair.map((item, index) => (
+            <article className="service-panel" key={`${item.number}-${index}`}>
               <span className="mono">{item.number}</span>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
             </article>
           ))}
         </div>
+        ) : null}
 
-        <div className="section-heading" style={{ marginTop: "100px" }}>
-          <div>
-            <p className="eyebrow">{copy.faqEyebrow}</p>
-            <h2 dangerouslySetInnerHTML={{ __html: copy.faqHeading }} />
-          </div>
-        </div>
+        {detail.faqs.length ? (
+          <>
+            <div className="section-heading" style={{ marginTop: "100px" }}>
+              <div>
+                <p className="eyebrow">{copy.faqEyebrow}</p>
+                <h2 dangerouslySetInnerHTML={{ __html: copy.faqHeading }} />
+              </div>
+            </div>
 
-        <Faq items={detail.faqs} />
+            <Faq items={detail.faqs} />
+          </>
+        ) : null}
 
+        {hasText(detail.cta.heading) || hasText(detail.cta.body) || showLink(detail.cta.label, detail.cta.href) ? (
         <div className="page-cta">
           <div>
             <h2>{detail.cta.heading}</h2>
             <p>{detail.cta.body}</p>
           </div>
-          <Link href={detail.cta.href} className="button button-dark">
-            {detail.cta.label} <span>↗</span>
-          </Link>
+          {showLink(detail.cta.label, detail.cta.href) ? (
+            <Link href={detail.cta.href} className="button button-dark">
+              {detail.cta.label} <span>↗</span>
+            </Link>
+          ) : null}
         </div>
+        ) : null}
       </section>
     </main>
   );

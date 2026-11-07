@@ -5,6 +5,7 @@ import { breadcrumbJsonLd, JsonLd } from "@/components/json-ld";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import { aiConfigured } from "@/lib/ai/claude";
 import { pageSeo } from "@/lib/seo";
+import { showLink } from "@/lib/content/show";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo("design-review");
@@ -59,9 +60,11 @@ export default async function DesignReviewPage(props: { searchParams: Promise<{ 
             <h2>{cta.heading}</h2>
             <p>{cta.paragraph}</p>
           </div>
-          <Link href={cta.button.href} className="button button-dark">
-            {cta.button.label} <span>↗</span>
-          </Link>
+          {showLink(cta.button.label, cta.button.href) ? (
+            <Link href={cta.button.href} className="button button-dark">
+              {cta.button.label} <span>↗</span>
+            </Link>
+          ) : null}
         </div>
       </section>
     </main>

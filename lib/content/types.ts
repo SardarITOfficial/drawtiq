@@ -39,6 +39,12 @@ export type PublicProject = {
   coverImage?: string | null;
   /** Admin-chosen colour behind the project image; null keeps the built-in one. */
   backgroundColor?: string | null;
+  /** CMS v2: shown as "Project type" on the case study; hidden when empty. */
+  projectType?: string | null;
+  /** CMS v2: this project's own results; the stats block is hidden when empty. */
+  stats?: Array<{ number: string; label: string }>;
+  /** CMS v2: shows the shared concept disclaimer on this case study. */
+  isConcept?: boolean;
   seoTitle: string | null;
   seoDescription: string | null;
   visual?: ProjectVisualMeta;
@@ -55,6 +61,8 @@ export type PublicFaq = {
 };
 
 export type PublicService = {
+  /** Database id (absent for built-in fallback services). */
+  id?: string;
   slug: string;
   title: string;
   blurb: string | null;
@@ -69,8 +77,10 @@ export type PublicService = {
   seoTitle: string | null;
   seoDescription: string | null;
   /** Detail page overrides edited in the admin (services.detail). */
-  detail?: Partial<Pick<ServiceDetailFallback, "number" | "introHeadingPrefix" | "introHeadingEmphasis" | "introParagraphs" | "sectionLabel" | "pair">> & {
+  detail?: Partial<Pick<ServiceDetailFallback, "number" | "heroTitle" | "introHeadingPrefix" | "introHeadingEmphasis" | "introParagraphs" | "sectionLabel" | "pair">> & {
     cta?: Partial<ServiceCta>;
+    /** Link under the intro paragraphs on the detail page. */
+    explore?: { label?: string; href?: string };
     /** Hex colour behind the uploaded service image. */
     imageBackground?: string;
   };

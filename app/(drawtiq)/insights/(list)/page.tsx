@@ -3,6 +3,7 @@ import { getPublishedPosts } from "@/lib/content/data";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
+import { showLink } from "@/lib/content/show";
 
 // Render per request: cached refreshes never complete on the host.
 export const dynamic = "force-dynamic";
@@ -93,9 +94,11 @@ export default async function InsightsPage() {
             <h2>{cta.heading}</h2>
             <p>{cta.body}</p>
           </div>
-          <Link href={cta.href} className="button button-dark">
-            {cta.label} <span>↗</span>
-          </Link>
+          {showLink(cta.label, cta.href) ? (
+            <Link href={cta.href} className="button button-dark">
+              {cta.label} <span>↗</span>
+            </Link>
+          ) : null}
         </div>
       </section>
     </main>

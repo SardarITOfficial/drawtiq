@@ -18,6 +18,8 @@ import { getPublishedServices } from "@/lib/content/data";
 import { getPublishedPosts } from "@/lib/content/data";
 import { getServiceIcon, projectListLabel, serviceHref } from "@/lib/content/presentation";
 import type { PublicService } from "@/lib/content/types";
+import { isCmsV2 } from "@/lib/content/cms-version";
+import { blankLike, hasText, showLink } from "@/lib/content/show";
 
 /**
  * Homepage sections rendered from CMS data with hardcoded fallback.
@@ -66,9 +68,13 @@ const WORK_FALLBACK = {
   eyebrow: "01 / Selected work",
   heading: "Thoughtful work.<br /><em>Made to be used.</em>",
   cta: { label: "Have a project in mind?", href: "/contact" },
-  bottomCta: { label: "Let's make yours next", href: "/contact" },
   featuredProjects: ["northstar", "bloomwell", "form-object", "orbit"],
 };
+
+/** A mock-up card label: the project's first discipline, never invented text. */
+function mockupLabel(project: { discipline?: string | null }): string {
+  return (project.discipline ?? "").split("·")[0].trim().toUpperCase();
+}
 
 const SERVICES_FALLBACK = {
   eyebrow: "02 / What we do",
@@ -240,27 +246,39 @@ function restoreHeadingMarkup(sectionKey: string, value: string): string {
   return normalized;
 }
 
-function contentForSection(section: HomepageSection) {
+/**
+ * Before CMS v2, the legacy `title`/`subtitle` columns fill the matching
+ * content field when that field is empty. Content fields always win, so
+ * edits made in the section editor show on the site. In v2 the migration has
+ * copied the columns into content and they are no longer read.
+ */
+function contentForSection(section: HomepageSection, v2: boolean) {
   const content = { ...(section.content ?? {}) };
   const mapping = SECTION_TEXT_FIELDS[section.section_key];
 
-  if (!mapping) return content;
+  if (v2 || !mapping) return content;
 
-  if (mapping.title && section.title?.trim()) {
+  const empty = (value: unknown) => typeof value !== "string" || !value.trim();
+  if (mapping.title && section.title?.trim() && empty(content[mapping.title])) {
     content[mapping.title] = restoreHeadingMarkup(
       section.section_key,
       section.title
     );
   }
-  if (mapping.subtitle && section.subtitle?.trim()) {
+  if (mapping.subtitle && section.subtitle?.trim() && empty(content[mapping.subtitle])) {
     content[mapping.subtitle] = section.subtitle;
   }
 
   return content;
 }
 
-function getSection(sections: HomepageSection[], key: string, fallback: any) {
+/**
+ * A homepage section's content in the shape of `fallback`. Before v2 the
+ * built-in copy fills gaps; in v2 gaps stay empty (see lib/content/cms-version).
+ */
+function getSection(sections: HomepageSection[], key: string, fallback: any, v2 = false) {
   const found = sections.find((s) => s.section_key === key);
+  const base = v2 ? blankLike(fallback) : fallback;
   const merge = (base: any, override: any): any => {
     if (Array.isArray(base)) return Array.isArray(override) ? override : base;
     if (!base || typeof base !== "object") return override ?? base;
@@ -269,10 +287,10 @@ function getSection(sections: HomepageSection[], key: string, fallback: any) {
       Object.entries(base).map(([name, value]) => [name, merge(value, source[name])])
     );
   };
-  const merged = found ? merge(fallback, contentForSection(found)) : fallback;
+  const merged = found ? merge(base, contentForSection(found, v2)) : base;
   const mapping = SECTION_TEXT_FIELDS[key];
 
-  if (mapping?.title && typeof merged[mapping.title] === "string") {
+  if (!v2 && mapping?.title && typeof merged[mapping.title] === "string") {
     merged[mapping.title] = restoreHeadingMarkup(key, merged[mapping.title]);
   }
 
@@ -396,8 +414,8 @@ function RichText({ value }: { value: string | null | undefined }) {
 }
 
 export async function HomepageHero() {
-  const { data: sections } = await getHomepageSections();
-  const content = getSection(sections || [], "hero", HERO_FALLBACK);
+  const [{ data: sections }, v2] = await Promise.all([getHomepageSections(), isCmsV2()]);
+  const content = getSection(sections || [], "hero", HERO_FALLBACK, v2);
 
   return (
     <section className="hero section-wrap">
@@ -409,12 +427,16 @@ export async function HomepageHero() {
         <h1><RichText value={content.heading} /></h1>
         <p className="hero-intro">{content.intro}</p>
         <div className="hero-actions">
-          <Link href={content.ctaPrimary.href} className="button button-dark">
-            {content.ctaPrimary.label} <span>↗</span>
-          </Link>
-          <Link href={content.ctaSecondary.href} className="text-link">
-            {content.ctaSecondary.label} <span>↗</span>
-          </Link>
+          {showLink(content.ctaPrimary.label, content.ctaPrimary.href) ? (
+            <Link href={content.ctaPrimary.href} className="button button-dark">
+              {content.ctaPrimary.label} <span>↗</span>
+            </Link>
+          ) : null}
+          {showLink(content.ctaSecondary.label, content.ctaSecondary.href) ? (
+            <Link href={content.ctaSecondary.href} className="text-link">
+              {content.ctaSecondary.label} <span>↗</span>
+            </Link>
+          ) : null}
         </div>
         <p className="hero-footnote">
           <svg className="hand-arrow" viewBox="0 0 44 18" aria-hidden="true">
@@ -512,13 +534,19 @@ function ShowcaseCardShell({
  * and stops moving for visitors who prefer reduced motion.
  */
 export async function HomepageShowcaseSection({ variant = "dark" }: { variant?: "dark" | "light" } = {}) {
-  const { data: sections } = await getHomepageSections();
+  const [{ data: sections }, v2] = await Promise.all([getHomepageSections(), isCmsV2()]);
   // Each variant has its own CMS key, so their copy can differ.
   const key = variant === "light" ? "showcase-light" : "showcase";
-  const content = getSection(sections || [], key, SHOWCASE_FALLBACK);
-  // The original hero title ("Make it meaningful. Make it move."), with its
-  // outline and italic styling, from the same CMS record.
-  const heading = getSection(sections || [], "hero", HERO_FALLBACK).heading as string;
+  const content = getSection(sections || [], key, SHOWCASE_FALLBACK, v2);
+  // The headline ("Make it meaningful. Make it move.", with its outline and
+  // italic styling) belongs to this section. Before v2 it may still live on
+  // the hidden "hero" record, which is used while this one has none.
+  const ownHeading = sections?.find((s) => s.section_key === key)?.content?.heading;
+  const heading = (
+    v2 || hasText(ownHeading)
+      ? ownHeading ?? ""
+      : getSection(sections || [], "hero", HERO_FALLBACK, v2).heading
+  ) as string;
   // The light showcase is the homepage's main hero, so it carries the h1.
   const Title = variant === "light" ? "h1" : "h2";
   const id = `${key}-title`;
@@ -540,12 +568,16 @@ export async function HomepageShowcaseSection({ variant = "dark" }: { variant?: 
             </Title>
             <p className="sc-lead">{content.lead}</p>
             <div className="sc-actions">
-              <Link href={content.ctaPrimary.href} className="button button-accent">
-                {content.ctaPrimary.label} <span>↗</span>
-              </Link>
-              <Link href={content.ctaSecondary.href} className="sc-link">
-                {content.ctaSecondary.label} <span aria-hidden="true">→</span>
-              </Link>
+              {showLink(content.ctaPrimary.label, content.ctaPrimary.href) ? (
+                <Link href={content.ctaPrimary.href} className="button button-accent">
+                  {content.ctaPrimary.label} <span>↗</span>
+                </Link>
+              ) : null}
+              {showLink(content.ctaSecondary.label, content.ctaSecondary.href) ? (
+                <Link href={content.ctaSecondary.href} className="sc-link">
+                  {content.ctaSecondary.label} <span aria-hidden="true">→</span>
+                </Link>
+              ) : null}
             </div>
           </div>
 
@@ -589,8 +621,8 @@ export async function HomepageShowcaseLightSection() {
 }
 
 export async function HomepageTrustStrip() {
-  const { data: sections } = await getHomepageSections();
-  const content = getSection(sections || [], "trust-strip", TRUST_STRIP_FALLBACK);
+  const [{ data: sections }, v2] = await Promise.all([getHomepageSections(), isCmsV2()]);
+  const content = getSection(sections || [], "trust-strip", TRUST_STRIP_FALLBACK, v2);
 
   return (
     <section className="trust-strip section-wrap" aria-label="Studio principles">
@@ -610,9 +642,9 @@ export async function HomepageTrustStrip() {
 }
 
 export async function HomepageWorkSection() {
-  const { data: sections } = await getHomepageSections();
+  const [{ data: sections }, v2] = await Promise.all([getHomepageSections(), isCmsV2()]);
   const { data: projects } = await getPublishedProjects();
-  const content = getSection(sections || [], "work-section", WORK_FALLBACK);
+  const content = getSection(sections || [], "work-section", WORK_FALLBACK, v2);
   const storedFeaturedSlugs = Array.isArray(content.featuredProjects)
     ? content.featuredProjects.filter((slug: unknown): slug is string => typeof slug === "string")
     : [];
@@ -622,13 +654,14 @@ export async function HomepageWorkSection() {
     storedFeaturedSlugs.length === 2 &&
     storedFeaturedSlugs.includes("northstar") &&
     storedFeaturedSlugs.includes("orbit");
-  const featuredSlugs = legacyIncompleteSelection
+  const featuredSlugs = legacyIncompleteSelection && !v2
     ? WORK_FALLBACK.featuredProjects
     : storedFeaturedSlugs;
-  // The admin's Featured checkbox always counts, so a project whose slug
-  // changed (or a new one) is not dropped by the stored slug list.
-  const featured = (projects ?? []).filter(
-    (project) => project.featured || featuredSlugs.includes(project.slug)
+  // In v2 the section's project picker is the only source of which projects
+  // appear here (the project "Featured" flag only makes a card large). Before
+  // v2 the flag also adds the project, as it always has.
+  const featured = (projects ?? []).filter((project) =>
+    v2 ? featuredSlugs.includes(project.slug) : project.featured || featuredSlugs.includes(project.slug)
   );
 
   return (
@@ -638,9 +671,11 @@ export async function HomepageWorkSection() {
           <p className="eyebrow">{content.eyebrow}</p>
           <h2><RichText value={content.heading} /></h2>
         </div>
-        <Link href={toContactPage(content.cta.href)} className="text-link">
-          {content.cta.label} <span>↗</span>
-        </Link>
+        {showLink(content.cta.label, toContactPage(content.cta.href)) ? (
+          <Link href={toContactPage(content.cta.href)} className="text-link">
+            {content.cta.label} <span>↗</span>
+          </Link>
+        ) : null}
       </div>
       <div className="work-grid">
         {featured.map((project) => {
@@ -691,7 +726,7 @@ export async function HomepageWorkSection() {
                     </div>
                   </div>
                   <div className="fintech-orb"></div>
-                  <span className="visual-label mono">PRODUCT DESIGN / CONCEPT</span>
+                  {mockupLabel(project) ? <span className="visual-label mono">{mockupLabel(project)}</span> : null}
                 </div>
               )}
               {!project.coverImage && kind === "bloom" && (
@@ -703,7 +738,7 @@ export async function HomepageWorkSection() {
                     <div className="bloom-petal petal-a"></div>
                     <div className="bloom-petal petal-b"></div>
                   </div>
-                  <span className="visual-label mono">IDENTITY / CONCEPT</span>
+                  {mockupLabel(project) ? <span className="visual-label mono">{mockupLabel(project)}</span> : null}
                 </div>
               )}
               {!project.coverImage && kind === "form" && (
@@ -717,9 +752,9 @@ export async function HomepageWorkSection() {
                       </strong>
                     </strong>
                     <div className="form-circle"></div>
-                    <small>{project.visual?.note ?? "Everyday objects, considered."}</small>
+                    {hasText(project.visual?.note) ? <small>{project.visual?.note}</small> : null}
                   </div>
-                  <span className="visual-label mono">ART DIRECTION / CONCEPT</span>
+                  {mockupLabel(project) ? <span className="visual-label mono">{mockupLabel(project)}</span> : null}
                 </div>
               )}
               {!project.coverImage && kind === "orbit" && (
@@ -764,7 +799,7 @@ export async function HomepageWorkSection() {
                     </div>
                   </div>
                   <div className="orbit-shape"></div>
-                  <span className="visual-label mono">SAAS / CONCEPT</span>
+                  {mockupLabel(project) ? <span className="visual-label mono">{mockupLabel(project)}</span> : null}
                 </div>
               )}
               {!project.coverImage && (!kind || (kind !== "fintech" && kind !== "bloom" && kind !== "form" && kind !== "orbit")) && (
@@ -776,9 +811,9 @@ export async function HomepageWorkSection() {
                       <strong>{project.subtitle?.split(" ").pop() ?? ""}</strong>
                     </strong>
                     <div className="form-circle"></div>
-                    <small>{project.visual?.note ?? "Everyday objects, considered."}</small>
+                    {hasText(project.visual?.note) ? <small>{project.visual?.note}</small> : null}
                   </div>
-                  <span className="visual-label mono">ART DIRECTION / CONCEPT</span>
+                  {mockupLabel(project) ? <span className="visual-label mono">{mockupLabel(project)}</span> : null}
                 </div>
               )}
               <div className="project-meta">
@@ -795,19 +830,14 @@ export async function HomepageWorkSection() {
           );
         })}
       </div>
-      <div className="work-bottom">
-        <a href={toContactPage(content.bottomCta.href)} className="text-link">
-          {content.bottomCta.label} <span>↗</span>
-        </a>
-      </div>
     </section>
   );
 }
 
 export async function HomepageServicesSection() {
-  const { data: sections } = await getHomepageSections();
+  const [{ data: sections }, v2] = await Promise.all([getHomepageSections(), isCmsV2()]);
   const { data: services } = await getPublishedServices();
-  const content = getSection(sections || [], "services-section", SERVICES_FALLBACK);
+  const content = getSection(sections || [], "services-section", SERVICES_FALLBACK, v2);
 
   const serviceList = (services?.length ? services : []) as PublicService[];
 
@@ -856,8 +886,8 @@ export async function HomepageServicesSection() {
 }
 
 export async function HomepageProcessSection() {
-  const { data: sections } = await getHomepageSections();
-  const content = getSection(sections || [], "process-section", PROCESS_FALLBACK);
+  const [{ data: sections }, v2] = await Promise.all([getHomepageSections(), isCmsV2()]);
+  const content = getSection(sections || [], "process-section", PROCESS_FALLBACK, v2);
 
   return (
     <section className="process-section section-wrap section-pad">
@@ -925,16 +955,16 @@ function StudioDial({ content }: { content: any }) {
 
 /** The homepage studio artwork, with the same CMS content, for other pages. */
 export async function HomepageStudioArt() {
-  const { data: sections } = await getHomepageSections();
-  return <StudioDial content={getSection(sections || [], "studio-section", STUDIO_FALLBACK)} />;
+  const [{ data: sections }, v2] = await Promise.all([getHomepageSections(), isCmsV2()]);
+  return <StudioDial content={getSection(sections || [], "studio-section", STUDIO_FALLBACK, v2)} />;
 }
 
 export async function HomepageStudioSection() {
-  const { data: sections } = await getHomepageSections();
-  const content = getSection(sections || [], "studio-section", STUDIO_FALLBACK);
+  const [{ data: sections }, v2] = await Promise.all([getHomepageSections(), isCmsV2()]);
+  const content = getSection(sections || [], "studio-section", STUDIO_FALLBACK, v2);
   // The old default sent "A little about our approach" to the contact form;
   // that link belongs on the About page. Custom CMS links are kept.
-  const legacyLink = content.linkLabel === "A little about our approach" && /^(#contact|\/contact)$/.test(content.linkHref);
+  const legacyLink = !v2 && content.linkLabel === "A little about our approach" && /^(#contact|\/contact)$/.test(content.linkHref);
   const studioLink = legacyLink
     ? { label: STUDIO_FALLBACK.linkLabel, href: STUDIO_FALLBACK.linkHref }
     : { label: content.linkLabel, href: toContactPage(content.linkHref) };
@@ -951,10 +981,10 @@ export async function HomepageStudioSection() {
             <p key={i}>{p}</p>
           ))}
           <div className="studio-how">
-            <p className="studio-how-title mono">{content.valuesTitle || STUDIO_VALUES_TITLE}</p>
+            <p className="studio-how-title mono">{v2 ? content.valuesTitle : content.valuesTitle || STUDIO_VALUES_TITLE}</p>
             <ol>
               {content.values.map((v: any) => {
-                const note = v.text || STUDIO_VALUE_NOTES[v.label];
+                const note = v2 ? v.text : v.text || STUDIO_VALUE_NOTES[v.label];
                 return (
                   <li key={v.index}>
                     <b className="mono">{v.index.split(" ")[0]}</b>
@@ -967,22 +997,23 @@ export async function HomepageStudioSection() {
               })}
             </ol>
           </div>
-          <Link href={studioLink.href} className="text-link studio-link">
-            {studioLink.label} <span>↗</span>
-          </Link>
+          {showLink(studioLink.label, studioLink.href) ? (
+            <Link href={studioLink.href} className="text-link studio-link">
+              {studioLink.label} <span>↗</span>
+            </Link>
+          ) : null}
         </div>
       </div>
     </section>
   );
 }
 
-/** Shown until the admin enters each client's real name and role. */
-const PLACEHOLDER_CLIENT = { name: "Client name", role: "Role · Company" };
 
 export async function HomepageTestimonials() {
-  const [{ data: sections }, { data: testimonials }] = await Promise.all([
+  const [{ data: sections }, { data: testimonials }, v2] = await Promise.all([
     getHomepageSections(),
     getTestimonials(),
+    isCmsV2(),
   ]);
   const content = getSection(sections || [], "testimonials", {
     eyebrow: "05 / What we aim for",
@@ -995,21 +1026,21 @@ export async function HomepageTestimonials() {
       { number: "04", label: "Handover", quote: "Leave the team with something they can use without us.", emphasis: "without us." },
       { number: "05", label: "Details", quote: "Care about the details, but don't confuse them with the point.", emphasis: "the point." },
     ],
-  });
+  }, v2);
 
   return (
     <TestimonialCarousel
       eyebrow={content.eyebrow}
       attribution={content.attribution}
       items={
-        testimonials.length
+        testimonials.length || v2
           ? testimonials.map((item, index) => ({
               quote: item.quote,
               emphasis: item.emphasis || item.quote,
               number: item.number || String(index + 1).padStart(2, "0"),
-              label: item.label || "Studio note",
-              name: item.client_name || PLACEHOLDER_CLIENT.name,
-              role: item.client_role || PLACEHOLDER_CLIENT.role,
+              label: v2 ? item.label || "" : item.label || "Studio note",
+              name: item.client_name || "",
+              role: item.client_role || "",
               avatar: item.avatar_path || null,
             }))
           : (content.items as Array<Record<string, string>>).map((item) => ({
@@ -1017,8 +1048,8 @@ export async function HomepageTestimonials() {
               emphasis: item.emphasis,
               number: item.number,
               label: item.label,
-              name: item.name || PLACEHOLDER_CLIENT.name,
-              role: item.role || PLACEHOLDER_CLIENT.role,
+              name: item.name || "",
+              role: item.role || "",
               avatar: item.avatar || null,
             }))
       }
@@ -1027,9 +1058,9 @@ export async function HomepageTestimonials() {
 }
 
 export async function HomepageInsightsSection() {
-  const { data: sections } = await getHomepageSections();
+  const [{ data: sections }, v2] = await Promise.all([getHomepageSections(), isCmsV2()]);
   const { data: posts } = await getPublishedPosts();
-  const content = getSection(sections || [], "insights-section", INSIGHTS_FALLBACK);
+  const content = getSection(sections || [], "insights-section", INSIGHTS_FALLBACK, v2);
 
   const featuredSlugs = Array.isArray(content.featuredPosts)
     ? content.featuredPosts.filter((slug: unknown): slug is string => typeof slug === "string")
@@ -1045,9 +1076,11 @@ export async function HomepageInsightsSection() {
           <p className="eyebrow">{content.eyebrow}</p>
           <h2><RichText value={content.heading} /></h2>
         </div>
-        <Link href={toContactPage(content.cta.href)} className="text-link">
-          {content.cta.label} <span>↗</span>
-        </Link>
+        {showLink(content.cta.label, toContactPage(content.cta.href)) ? (
+          <Link href={toContactPage(content.cta.href)} className="text-link">
+            {content.cta.label} <span>↗</span>
+          </Link>
+        ) : null}
       </div>
       <div className="insight-grid">
         {insightPosts.map((post) => (
@@ -1071,9 +1104,11 @@ export async function HomepageInsightsSection() {
           <h2>{content.ctaHeading}</h2>
           <p>{content.ctaBody}</p>
         </div>
-        <Link href={content.ctaHref} className="button button-dark">
-          {content.ctaLabel} <span>↗</span>
-        </Link>
+        {showLink(content.ctaLabel, content.ctaHref) ? (
+          <Link href={content.ctaHref} className="button button-dark">
+            {content.ctaLabel} <span>↗</span>
+          </Link>
+        ) : null}
       </div>
     </section>
   );
@@ -1085,6 +1120,7 @@ export async function HomepageContactSection() {
     getContactSettings(),
     getContactFormFields(),
   ]);
+  // Not shown on the homepage (see HIDDEN_ON_HOMEPAGE); kept unchanged.
   const content = getSection(sections || [], "contact-section", CONTACT_FALLBACK);
   const fields = configuredFields.length ? configuredFields : CONTACT_FIELD_FALLBACKS;
   const fieldNames = Array.isArray(content.fieldNames)

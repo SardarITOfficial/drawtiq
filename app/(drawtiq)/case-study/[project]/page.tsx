@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { CaseStudyVisual } from "@/components/case-study-visual";
 import { getPublishedProject } from "@/lib/content/data";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
+import { isCmsV2 } from "@/lib/content/cms-version";
+import { hasText, showLink } from "@/lib/content/show";
 import { pageSeo } from "@/lib/seo";
 import { breadcrumbJsonLd, caseStudyJsonLd, JsonLd } from "@/components/json-ld";
 
@@ -84,15 +86,22 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function CaseStudyPage(props: Props) {
   const params = await props.params;
-  const [{ data: project }, copy] = await Promise.all([
+  const [{ data: project }, copy, v2] = await Promise.all([
     getPublishedProject(params.project),
     pageContent("case-studies", "shared", CASE_STUDY_FALLBACK),
+    isCmsV2(),
   ]);
 
   if (!project) {
     notFound();
   }
 
+  // CMS v2: type and stats belong to each project (empty = hidden), and the
+  // shared disclaimer shows only on projects marked as concepts. Before v2
+  // the shared values apply to every case study, as before.
+  const projectType = v2 ? project.projectType ?? "" : copy.projectType;
+  const stats = (v2 ? project.stats ?? [] : copy.stats) as Array<{ number: string; label: string }>;
+  const disclaimer = v2 ? (project.isConcept ? copy.disclaimer : "") : copy.disclaimer;
   const lead = project.lead ?? project.summary ?? "";
   const challenge = project.challenge || copy.challengeFallback;
   const approach = project.approach || copy.approachFallback;
@@ -146,10 +155,12 @@ export default async function CaseStudyPage(props: Props) {
             <span className="mono">{copy.metaScopeLabel}</span>
             <strong id="case-scope">{project.scope ?? "—"}</strong>
           </div>
-          <div>
-            <span className="mono">{copy.projectTypeLabel}</span>
-            <strong>{copy.projectType}</strong>
-          </div>
+          {hasText(projectType) ? (
+            <div>
+              <span className="mono">{copy.projectTypeLabel}</span>
+              <strong>{projectType}</strong>
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -195,14 +206,16 @@ export default async function CaseStudyPage(props: Props) {
           </div>
           <div>
             <p>{solution}</p>
+            {stats.length ? (
             <div className="case-stats">
-              {(copy.stats as Array<{ number: string; label: string }>).map((stat) => (
-                <div className="case-stat" key={stat.number}>
+              {stats.map((stat, index) => (
+                <div className="case-stat" key={`${stat.number}-${index}`}>
                   <strong>{stat.number}</strong>
                   <span>{stat.label}</span>
                 </div>
               ))}
             </div>
+            ) : null}
           </div>
         </div>
         <div className="case-story">
@@ -212,9 +225,11 @@ export default async function CaseStudyPage(props: Props) {
           </div>
           <div>
             <p>{outcome}</p>
-            <p className="team-note">
-              {copy.disclaimer}
-            </p>
+            {hasText(disclaimer) ? (
+              <p className="team-note">
+                {disclaimer}
+              </p>
+            ) : null}
           </div>
         </div>
       </section>
@@ -225,9 +240,11 @@ export default async function CaseStudyPage(props: Props) {
             <h2 data-reveal data-reveal-delay="0.45">{copy.ctaHeading}</h2>
             <p>{copy.ctaBody}</p>
           </div>
-          <Link href={copy.ctaHref} className="button button-dark">
-            {copy.ctaLabel} <span>↗</span>
-          </Link>
+          {showLink(copy.ctaLabel, copy.ctaHref) ? (
+            <Link href={copy.ctaHref} className="button button-dark">
+              {copy.ctaLabel} <span>↗</span>
+            </Link>
+          ) : null}
         </div>
         <p className="page-back">
           <Link href="/work" className="text-link">

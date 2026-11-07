@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Faq } from "@/components/faq";
-import { getCareersFaqs, getCareersPerks, getCareersProcess, getGlobalSettings } from "@/lib/content/cms";
+import { getCareersFaqs, getCareersPerks, getCareersProcess, getFaqs, getGlobalSettings } from "@/lib/content/cms";
+import { isCmsV2 } from "@/lib/content/cms-version";
 import { getCareerRoles } from "@/lib/content/careers";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import { breadcrumbJsonLd, faqJsonLd, JsonLd } from "@/components/json-ld";
+import { showLink } from "@/lib/content/show";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [seo, { data: settings }] = await Promise.all([
@@ -54,8 +56,9 @@ const faqs = [
 ];
 
 export default async function CareersPage() {
+  const v2 = await isCmsV2();
   const [perksResult, rolesResult, processResult, faqsResult, { data: settings }, hero, why, rolesHeading, roleOpen, hiring, faqHeading, cta] = await Promise.all([
-    getCareersPerks(), getCareerRoles(), getCareersProcess(), getCareersFaqs(), getGlobalSettings(),
+    getCareersPerks(), getCareerRoles(), getCareersProcess(), v2 ? getFaqs("careers") : getCareersFaqs(), getGlobalSettings(),
     pageContent("careers", "hero", {
       eyebrow: "08 / Careers",
       heading: "Do the best work<br />of your <em>career.</em>",
@@ -96,13 +99,15 @@ export default async function CareersPage() {
       email: "contact@drawtiq.com",
     }),
   ]);
-  const careersEmail = settings?.careers_email || "contact@drawtiq.com";
-  const perkItems = perksResult.data.length
+  // In v2 every careers email comes from General settings (careers email).
+  const careersEmail = v2 ? settings?.careers_email ?? "" : settings?.careers_email || "contact@drawtiq.com";
+  const emailFor = (stored: string) => (v2 ? careersEmail : stored || careersEmail);
+  const perkItems = perksResult.data.length || v2
     ? perksResult.data.map((item) => ({ n: item.number, title: item.title, body: item.body })) : perks;
   const roleItems = rolesResult;
-  const processItems = processResult.data.length
+  const processItems = processResult.data.length || v2
     ? processResult.data.map((item) => ({ n: item.number, title: item.title, body: item.body })) : process;
-  const faqItems = faqsResult.data.length
+  const faqItems = faqsResult.data.length || v2
     ? faqsResult.data.map((item) => ({ q: item.question, a: item.answer })) : faqs;
   return (
     <main id="main">
@@ -114,12 +119,14 @@ export default async function CareersPage() {
         <h1 dangerouslySetInnerHTML={{ __html: hero.heading }} />
         <p className="lead">{hero.lead}</p>
         <div className="hero-actions" style={{ marginTop: "30px" }}>
-          <a href={`mailto:${hero.primaryEmail || careersEmail}`} className="button button-dark">
+          <a href={`mailto:${emailFor(hero.primaryEmail)}`} className="button button-dark">
             {hero.primaryLabel} <span>↗</span>
           </a>
-          <Link href="#open-roles" className="text-link">
-            {hero.secondaryLabel} <span>↓</span>
-          </Link>
+          {showLink(hero.secondaryLabel) ? (
+            <Link href="#open-roles" className="text-link">
+              {hero.secondaryLabel} <span>↓</span>
+            </Link>
+          ) : null}
         </div>
       </section>
 
@@ -168,7 +175,7 @@ export default async function CareersPage() {
         <div className="role-open">
           <h3>{roleOpen.heading}</h3>
           <p>{roleOpen.body}</p>
-          <a href={`mailto:${roleOpen.email || careersEmail}`} className="button button-accent">
+          <a href={`mailto:${emailFor(roleOpen.email)}`} className="button button-accent">
             {roleOpen.label} <span>↗</span>
           </a>
         </div>
@@ -211,7 +218,7 @@ export default async function CareersPage() {
             <h2>{cta.heading}</h2>
             <p>{cta.body}</p>
           </div>
-          <a href={`mailto:${cta.email || careersEmail}`} className="button button-dark">
+          <a href={`mailto:${emailFor(cta.email)}`} className="button button-dark">
             {cta.label} <span>↗</span>
           </a>
         </div>

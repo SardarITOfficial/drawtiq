@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./theme-toggle";
 import type { NavItem } from "@/lib/content/cms";
+import { showLink } from "@/lib/content/show";
 
 const links = [
   { href: "/work", label: "Work" },
@@ -126,9 +127,11 @@ export function Nav({
         </nav>
         <div className="header-actions">
           <ThemeToggle />
-          <Link href={site?.navCtaHref || "/contact"} className="button button-dark header-cta">
-            {site?.navCtaLabel || "Start a project"} <span>↗</span>
-          </Link>
+          {showLink(site?.navCtaLabel || "Start a project", site?.navCtaHref || "/contact") ? (
+            <Link href={site?.navCtaHref || "/contact"} className="button button-dark header-cta">
+              {site?.navCtaLabel || "Start a project"} <span>↗</span>
+            </Link>
+          ) : null}
           <button
             ref={toggleRef}
             type="button"

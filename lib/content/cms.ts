@@ -821,6 +821,52 @@ export const getPricingFaqs = cache(
   }
 );
 
+export type FaqPageKey = "pricing" | "careers" | "service";
+
+export type Faq = {
+  id: string;
+  page_key: FaqPageKey;
+  service_id: string | null;
+  question: string;
+  answer: string;
+  order_index: number;
+  is_visible: boolean;
+};
+
+/**
+ * Visible FAQs from the unified `faqs` table (CMS v2). Before Migration A the
+ * table does not exist; callers only use this when isCmsV2() is true.
+ */
+export const getFaqs = cache(
+  async (pageKey: FaqPageKey, serviceId?: string | null): Promise<ContentResult<Faq[]>> => {
+    const mode = contentMode();
+
+    if (mode === "fallback" || !hasSupabaseEnv()) {
+      return emptyResult([], "fallback");
+    }
+
+    try {
+      const client = getSupabasePublicClient();
+      let query = client
+        .from("faqs")
+        .select("*")
+        .eq("page_key", pageKey)
+        .eq("is_visible", true)
+        .order("order_index", { ascending: true });
+      if (serviceId) query = query.eq("service_id", serviceId);
+
+      const { data, error } = await query;
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      return emptyResult((data ?? []) as Faq[], "database");
+    } catch (error) {
+      return emptyResult([], "fallback", errorMessage(error));
+    }
+  }
+);
+
 export const getPricingIncludedFeatures = cache(
   async (): Promise<ContentResult<PricingIncludedFeature[]>> => {
     const mode = contentMode();

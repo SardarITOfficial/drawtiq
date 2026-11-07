@@ -3,6 +3,8 @@ import "server-only";
 import { cache } from "react";
 import { hasSupabaseEnv } from "@/lib/env";
 import { getSupabasePublicClient } from "@/lib/supabase/public";
+import { getFaqs } from "./cms";
+import { isCmsV2 } from "./cms-version";
 import { fallbackProjects, projectAliases } from "./fallback-projects";
 import { fallbackPosts } from "./fallback-posts";
 import {
@@ -44,6 +46,9 @@ type ProjectRow = {
   seo_description: string | null;
   cover_image_path?: string | null;
   background_color?: string | null;
+  project_type?: string | null;
+  stats?: unknown;
+  is_concept?: boolean | null;
 };
 
 type ServiceRow = {
@@ -101,6 +106,30 @@ const SERVICE_DETAIL_PATHS: Record<string, string> = {
   "motion-design": "/service-motion-design",
   "service-video-editing": "/service-video-editing",
   "video-editing": "/service-video-editing",
+};
+
+/**
+ * CMS v2: every service has its own page. The four built-in pages keep their
+ * addresses for their own service; every other service, including Digital
+ * Product Design and Branding, renders at /services/<slug>.
+ */
+const V2_DETAIL_PATHS: Record<string, string> = {
+  "service-ui-ux": "/service-ui-ux",
+  "ui-ux-design": "/service-ui-ux",
+  "service-graphic-design": "/service-graphic-design",
+  "graphic-design": "/service-graphic-design",
+  "service-motion-design": "/service-motion-design",
+  "motion-design": "/service-motion-design",
+  "service-video-editing": "/service-video-editing",
+  "video-editing": "/service-video-editing",
+};
+
+/** CMS v2: the one service each built-in page shows. */
+const V2_ROUTE_SERVICE: Record<string, string> = {
+  "service-ui-ux": "ui-ux-design",
+  "service-graphic-design": "graphic-design",
+  "service-motion-design": "motion-design",
+  "service-video-editing": "video-editing",
 };
 
 const POST_VISUALS = ["one", "two", "three", "four", "five"] as const;
@@ -246,17 +275,21 @@ function normalizeDisplay(value: unknown): string {
   );
 }
 
-function mapProject(row: ProjectRow): PublicProject {
-  const fallback = fallbackProjects.find((item) => item.slug === row.slug);
+function mapProject(row: ProjectRow, v2 = false): PublicProject {
+  // In v2 the database is the only source for every text field.
+  const fallback = v2 ? undefined : fallbackProjects.find((item) => item.slug === row.slug);
+  // The mock-up illustration (shown only without a cover image) keeps its
+  // built-in artwork data in both modes; it is not page copy.
+  const art = fallbackProjects.find((item) => item.slug === row.slug);
   const configuredVisualKey = asString(row.visual_key);
   const visualKey =
     configuredVisualKey && configuredVisualKey !== "custom"
       ? configuredVisualKey
-      : fallback?.visualKey ?? "custom";
+      : art?.visualKey ?? "custom";
 
   return {
     slug: row.slug,
-    title: row.title || fallback?.title || "Untitled project",
+    title: row.title || fallback?.title || (v2 ? "" : "Untitled project"),
     subtitle: asString(row.subtitle) ?? fallback?.subtitle ?? null,
     // The built-in project keeps its longer hero line until the summary is edited.
     lead:
@@ -281,19 +314,24 @@ function mapProject(row: ProjectRow): PublicProject {
     seoTitle: asString(row.seo_title) ?? fallback?.seoTitle ?? null,
     seoDescription:
       asString(row.seo_description) ?? fallback?.seoDescription ?? null,
-    visual: visualKey === fallback?.visualKey ? fallback?.visual : undefined,
+    visual: visualKey === art?.visualKey ? art?.visual : undefined,
+    projectType: asString(row.project_type) ?? null,
+    stats: normalizeStats(row.stats),
+    isConcept: row.is_concept === true,
   };
 }
 
-function mapService(row: ServiceRow): PublicService {
-  const fallback = fallbackServices.find((item) => item.slug === row.slug);
+function mapService(row: ServiceRow, v2 = false): PublicService {
+  // In v2 the database is the only source: no built-in copy fills gaps.
+  const fallback = v2 ? undefined : fallbackServices.find((item) => item.slug === row.slug);
   const tags = asStringArray(row.tags);
   const deliverables = normalizeDeliverables(row.deliverables);
   const faqs = normalizeFaqs(row.faqs);
 
   return {
+    id: asString((row as unknown as { id?: unknown }).id) ?? undefined,
     slug: row.slug,
-    title: row.title || fallback?.title || "Untitled service",
+    title: row.title || fallback?.title || (v2 ? "" : "Untitled service"),
     blurb: asString(row.blurb) ?? fallback?.blurb ?? null,
     intro: asString(row.intro) ?? fallback?.intro ?? null,
     icon: asString(row.icon) ?? fallback?.icon ?? null,
@@ -305,7 +343,7 @@ function mapService(row: ServiceRow): PublicService {
     faqs: faqs.length ? faqs : fallback?.faqs ?? [],
     sortOrder: asNumber(row.sort_order),
     // Built-in services keep their dedicated pages; any other service gets /services/<slug>.
-    detailPath: SERVICE_DETAIL_PATHS[row.slug] ?? `/services/${row.slug}`,
+    detailPath: (v2 ? V2_DETAIL_PATHS : SERVICE_DETAIL_PATHS)[row.slug] ?? `/services/${row.slug}`,
     seoTitle: asString(row.seo_title) ?? fallback?.seoTitle ?? null,
     seoDescription:
       asString(row.seo_description) ?? fallback?.seoDescription ?? null,
@@ -321,6 +359,11 @@ function normalizeServiceDetail(value: unknown): PublicService["detail"] {
   const detail: NonNullable<PublicService["detail"]> = {};
 
   if (text(raw.number)) detail.number = text(raw.number);
+  if (text(raw.heroTitle)) detail.heroTitle = text(raw.heroTitle);
+  if (raw.explore && typeof raw.explore === "object") {
+    const explore = raw.explore as Record<string, unknown>;
+    detail.explore = { label: text(explore.label), href: text(explore.href) };
+  }
   if (text(raw.introHeadingPrefix)) detail.introHeadingPrefix = text(raw.introHeadingPrefix);
   if (text(raw.introHeadingEmphasis)) detail.introHeadingEmphasis = text(raw.introHeadingEmphasis);
   if (text(raw.sectionLabel)) detail.sectionLabel = text(raw.sectionLabel);
@@ -345,8 +388,18 @@ function normalizeServiceDetail(value: unknown): PublicService["detail"] {
   return detail;
 }
 
-function mapPost(row: PostRow): PublicPost {
-  const fallback = fallbackPosts.find((item) => item.slug === row.slug);
+/** A project's own stats: up to four { number, label } pairs with text. */
+function normalizeStats(value: unknown): Array<{ number: string; label: string }> {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => (item && typeof item === "object" ? (item as Record<string, unknown>) : {}))
+    .map((item) => ({ number: asString(item.number) ?? "", label: asString(item.label) ?? "" }))
+    .filter((item) => item.number || item.label)
+    .slice(0, 4);
+}
+
+function mapPost(row: PostRow, v2 = false): PublicPost {
+  const fallback = v2 ? undefined : fallbackPosts.find((item) => item.slug === row.slug);
   const visual = POST_VISUALS.includes(
     row.visual as (typeof POST_VISUALS)[number]
   )
@@ -359,9 +412,9 @@ function mapPost(row: PostRow): PublicPost {
 
   return {
     slug: row.slug,
-    title: row.title || fallback?.title || "Untitled note",
+    title: row.title || fallback?.title || (v2 ? "" : "Untitled note"),
     excerpt: asString(row.excerpt) ?? fallback?.excerpt ?? "",
-    category: asString(row.category) ?? fallback?.category ?? "Insights",
+    category: asString(row.category) ?? fallback?.category ?? (v2 ? "" : "Insights"),
     readTime: asString(row.read_time) ?? fallback?.readTime ?? "",
     date,
     visual,
@@ -427,11 +480,12 @@ export const getPublishedProjects = cache(
         throw new Error(error.message);
       }
 
+      const v2 = await isCmsV2();
       const projects = ((data ?? []) as ProjectRow[])
-        .map(mapProject)
+        .map((row) => mapProject(row, v2))
         .sort((a, b) => a.sortOrder - b.sortOrder);
 
-      if (projects.length === 0 && mode === "auto") {
+      if (projects.length === 0 && mode === "auto" && !v2) {
         return emptyResult(fallbackProjects, "fallback");
       }
 
@@ -478,11 +532,12 @@ export const getPublishedServices = cache(
         throw new Error(error.message);
       }
 
+      const v2 = await isCmsV2();
       const services = ((data ?? []) as ServiceRow[])
-        .map(mapService)
+        .map((row) => mapService(row, v2))
         .sort((a, b) => a.sortOrder - b.sortOrder);
 
-      if (services.length === 0 && mode === "auto") {
+      if (services.length === 0 && mode === "auto" && !v2) {
         return emptyResult(fallbackServices, "fallback");
       }
 
@@ -505,7 +560,17 @@ export const getPublishedServiceDetail = cache(
       return emptyResult(null, "fallback");
     }
 
-    const collection = await getPublishedServices();
+    const [collection, v2] = await Promise.all([getPublishedServices(), isCmsV2()]);
+
+    if (v2 && collection.source === "database") {
+      const slug = V2_ROUTE_SERVICE[routeSlug] ?? routeSlug;
+      const service = collection.data.find((item) => item.slug === slug);
+      return {
+        data: service ? await serviceDetailV2(service, routeSlug) : null,
+        source: "database",
+        error: collection.error,
+      };
+    }
 
     if (collection.source === "fallback") {
       return {
@@ -578,10 +643,11 @@ export const getPublishedServiceDetail = cache(
  */
 export const getServiceDetailBySlug = cache(
   async (slug: string): Promise<ServiceDetailFallback | null> => {
-    const { data: services } = await getPublishedServices();
+    const [{ data: services }, v2] = await Promise.all([getPublishedServices(), isCmsV2()]);
     const index = services.findIndex((item) => item.slug === slug);
     const service = services[index];
     if (!service) return null;
+    if (v2) return serviceDetailV2(service, `services/${service.slug}`);
 
     const detail = service.detail ?? {};
     const pair = (detail.pair ?? [])
@@ -618,6 +684,42 @@ export const getServiceDetailBySlug = cache(
   }
 );
 
+/**
+ * CMS v2 detail page: only this service's own stored content and its own
+ * FAQs. Empty fields stay empty and the page hides those elements.
+ */
+async function serviceDetailV2(service: PublicService, routeSlug: string): Promise<ServiceDetailFallback> {
+  const detail = service.detail ?? {};
+  const { data: faqs } = service.id ? await getFaqs("service", service.id) : { data: [] };
+  return {
+    routeSlug,
+    serviceSlugs: [service.slug],
+    number: detail.number ?? "",
+    heroTitle: detail.heroTitle ?? "",
+    lead: service.intro ?? "",
+    introHeadingPrefix: detail.introHeadingPrefix ?? "",
+    introHeadingEmphasis: detail.introHeadingEmphasis ?? "",
+    introParagraphs: detail.introParagraphs ?? [],
+    sectionLabel: detail.sectionLabel ?? "",
+    deliverables: service.deliverables,
+    faqs: faqs.map((item) => ({ q: item.question, a: item.answer })),
+    pair: (detail.pair ?? []).filter((card) => card.title || card.body),
+    cta: {
+      heading: detail.cta?.heading ?? "",
+      body: detail.cta?.body ?? "",
+      label: detail.cta?.label ?? "",
+      href: detail.cta?.href ?? "",
+    },
+    exploreHref: detail.explore?.href ?? "",
+    exploreLabel: detail.explore?.label ?? "",
+    visual: null,
+    image: service.previewPath && !service.previewPath.startsWith("/assets/services/") ? service.previewPath : null,
+    imageBackground: detail.imageBackground ?? null,
+    seoTitle: service.seoTitle ?? "",
+    seoDescription: service.seoDescription ?? "",
+  };
+}
+
 export const getPublishedPosts = cache(
   async (): Promise<ContentResult<PublicPost[]>> => {
     const mode = contentMode();
@@ -639,11 +741,12 @@ export const getPublishedPosts = cache(
         throw new Error(error.message);
       }
 
+      const v2 = await isCmsV2();
       const posts = ((data ?? []) as PostRow[])
-        .map(mapPost)
+        .map((row) => mapPost(row, v2))
         .sort((a, b) => a.sortOrder - b.sortOrder);
 
-      if (posts.length === 0 && mode === "auto") {
+      if (posts.length === 0 && mode === "auto" && !v2) {
         return emptyResult(fallbackPostList(), "fallback");
       }
 

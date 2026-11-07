@@ -1,6 +1,8 @@
 import "server-only";
 
 import { getPageSections } from "./cms";
+import { isCmsV2 } from "./cms-version";
+import { blankLike } from "./show";
 
 /**
  * Deep-merges CMS content onto local fallback content. Arrays are replaced
@@ -29,17 +31,25 @@ function mergeContent(base: any, override: any): any {
   return merged;
 }
 
-/** Returns CMS content merged onto a local fallback so incomplete records are safe. */
+/**
+ * Returns a section's CMS content in the shape of `fallback`.
+ *
+ * Before CMS v2 the built-in fallback fills anything missing (unchanged
+ * behaviour). In v2 the stored content is merged onto an empty copy of the
+ * same shape, so a missing or cleared field stays empty instead of showing
+ * invented copy, while renderers can still rely on the structure.
+ */
 export async function pageContent<T extends Record<string, any>>(
   pageKey: string,
   sectionKey: string,
   fallback: T
 ): Promise<T> {
-  const { data } = await getPageSections(pageKey);
+  const [{ data }, v2] = await Promise.all([getPageSections(pageKey), isCmsV2()]);
   const stored = data.find((section) => section.section_key === sectionKey)?.content;
+  const base = v2 ? blankLike(fallback) : fallback;
   return stored && typeof stored === "object"
-    ? (mergeContent(fallback, stored) as T)
-    : fallback;
+    ? (mergeContent(base, stored) as T)
+    : base;
 }
 
 export type PageSeo = {

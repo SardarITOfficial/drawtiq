@@ -6,6 +6,7 @@ import { formatPostDate } from "@/lib/content/presentation";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import { pageSeo } from "@/lib/seo";
 import { articleJsonLd, breadcrumbJsonLd, JsonLd } from "@/components/json-ld";
+import { showLink } from "@/lib/content/show";
 
 // Render per request: cached refreshes never complete on the host.
 export const dynamic = "force-dynamic";
@@ -122,9 +123,11 @@ export default async function PostPage(props: Props) {
               <p className="eyebrow">{postPage.moreEyebrow}</p>
               <h2 dangerouslySetInnerHTML={{ __html: postPage.moreHeading }} />
             </div>
-            <Link href="/insights" className="text-link">
-              {postPage.moreLinkLabel} <span>↗</span>
-            </Link>
+            {showLink(postPage.moreLinkLabel) ? (
+              <Link href="/insights" className="text-link">
+                {postPage.moreLinkLabel} <span>↗</span>
+              </Link>
+            ) : null}
           </div>
           <div className="insight-grid">
             {more.map((item) => (
@@ -157,15 +160,19 @@ export default async function PostPage(props: Props) {
           <h2>{postPage.ctaHeading}</h2>
           <p>{postPage.ctaBody}</p>
         </div>
-        <Link href={postPage.ctaHref} className="button button-dark">
-          {postPage.ctaLabel} <span>↗</span>
-        </Link>
+        {showLink(postPage.ctaLabel, postPage.ctaHref) ? (
+          <Link href={postPage.ctaHref} className="button button-dark">
+            {postPage.ctaLabel} <span>↗</span>
+          </Link>
+        ) : null}
       </div>
 
       <p className="section-wrap" style={{ padding: "0 0 90px" }}>
-        <Link href="/insights" className="text-link">
-          {postPage.backLabel} <span>↗</span>
-        </Link>
+        {showLink(postPage.backLabel) ? (
+          <Link href="/insights" className="text-link">
+            {postPage.backLabel} <span>↗</span>
+          </Link>
+        ) : null}
       </p>
     </main>
   );

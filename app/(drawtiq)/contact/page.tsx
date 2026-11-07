@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getContactFormFields, getContactSettings, type ContactFormField } from "@/lib/content/cms";
+import { getContactFormFields, getContactSettings, getGlobalSettings, type ContactFormField } from "@/lib/content/cms";
+import { isCmsV2, storedOr } from "@/lib/content/cms-version";
 import { CONTACT_FIELD_FALLBACKS } from "@/lib/content/contact-fallbacks";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import type { Metadata } from "next";
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const [{ data: cms }, { data: configuredFields }, nextSteps] = await Promise.all([
+  const [{ data: cms }, { data: configuredFields }, nextSteps, v2, { data: settings }] = await Promise.all([
     getContactSettings(),
     getContactFormFields(),
     pageContent("contact", "next-steps", {
@@ -29,21 +30,25 @@ export default async function ContactPage() {
         "If it fits, we set up a short call.",
       ],
     }),
+    isCmsV2(),
+    getGlobalSettings(),
   ]);
-  const fields = configuredFields.length ? configuredFields : CONTACT_FIELD_FALLBACKS;
+  const fields = configuredFields.length || v2 ? configuredFields : CONTACT_FIELD_FALLBACKS;
+  // Before v2 a built-in value stands in for an empty field; in v2 nothing is invented.
+  const text = (stored: string | null | undefined, fallback: string) => storedOr(v2, stored, fallback) ?? "";
   const content = {
-    heroEyebrow: cms?.hero_eyebrow || "06 / Start a conversation",
-    heroHeading: cms?.hero_heading || "Have a good idea?<br /><em>Let’s make it work.</em>",
-    heroLead: cms?.hero_lead || "Tell us what you’re working on. We’ll reply within two business days with a few honest questions and a clear next step.",
-    copyEyebrow: cms?.copy_eyebrow || "Your turn",
-    copyHeading: cms?.copy_heading || "Good things start with <em>a note.</em>",
-    copyParagraph: cms?.copy_paragraph || "You don’t need a perfect brief. A little context about the idea, the challenge, and what success could look like is a great place to start.",
-    emailLabel: cms?.email_label || "EMAIL US",
-    email: cms?.email_address || "contact@drawtiq.com",
-    formHeading: cms?.form_heading || "PROJECT INQUIRY / 001",
-    formSubheading: cms?.form_subheading || "Share as much or as little as you know. A sentence is enough.",
-    submitLabel: cms?.submit_label || "Send inquiry",
-    hint: cms?.hint_text || "We use these details only to reply to your inquiry. Files are not uploaded; we’ll request a brief by email if needed.",
+    heroEyebrow: text(cms?.hero_eyebrow, "06 / Start a conversation"),
+    heroHeading: text(cms?.hero_heading, "Have a good idea?<br /><em>Let’s make it work.</em>"),
+    heroLead: text(cms?.hero_lead, "Tell us what you’re working on. We’ll reply within two business days with a few honest questions and a clear next step."),
+    copyEyebrow: text(cms?.copy_eyebrow, "Your turn"),
+    copyHeading: text(cms?.copy_heading, "Good things start with <em>a note.</em>"),
+    copyParagraph: text(cms?.copy_paragraph, "You don’t need a perfect brief. A little context about the idea, the challenge, and what success could look like is a great place to start."),
+    emailLabel: text(cms?.email_label, "EMAIL US"),
+    email: v2 ? settings?.contact_email ?? "" : cms?.email_address || "contact@drawtiq.com",
+    formHeading: text(cms?.form_heading, "PROJECT INQUIRY / 001"),
+    formSubheading: text(cms?.form_subheading, "Share as much or as little as you know. A sentence is enough."),
+    submitLabel: text(cms?.submit_label, "Send inquiry"),
+    hint: text(cms?.hint_text, "We use these details only to reply to your inquiry. Files are not uploaded; we’ll request a brief by email if needed."),
   };
   return (
     <main id="main">

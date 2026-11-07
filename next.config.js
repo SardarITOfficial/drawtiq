@@ -48,6 +48,20 @@ const nextConfig = {
           ]),
     ];
   },
+  // The four built-in services keep their own addresses; their /services/<slug>
+  // aliases are real permanent (308) redirects.
+  async redirects() {
+    return [
+      ['ui-ux-design', '/service-ui-ux'],
+      ['graphic-design', '/service-graphic-design'],
+      ['motion-design', '/service-motion-design'],
+      ['video-editing', '/service-video-editing'],
+    ].map(([slug, destination]) => ({
+      source: `/services/${slug}`,
+      destination,
+      permanent: true,
+    }));
+  },
   async rewrites() {
     return [
       {

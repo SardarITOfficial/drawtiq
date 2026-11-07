@@ -7891,3 +7891,10 @@ body:has(.cb-launcher) .back-to-top {
     grid-template-columns: 1fr;
   }
 }
+
+/* CMS: an empty text field hides its element instead of leaving a gap.
+   Only ever matches when an editor has cleared the field. */
+main :is(p, h1, h2, h3, h4, blockquote):empty,
+.site-footer :is(p, h2):empty {
+  display: none;
+}

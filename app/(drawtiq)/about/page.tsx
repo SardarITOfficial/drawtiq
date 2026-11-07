@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getAboutSections, getAboutValues, getTeamMembers } from "@/lib/content/cms";
 import { getPageSeo } from "@/lib/content/page-content";
+import { isCmsV2 } from "@/lib/content/cms-version";
+import { blankLike, showLink } from "@/lib/content/show";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import { HomepageStudioArt } from "@/components/homepage-sections";
@@ -37,17 +39,19 @@ function mergeSection(base: any, override: any): any {
   return merged;
 }
 
-function section(sections: any[], key: string, fallback: any) {
+/** Before CMS v2 built-in copy fills gaps; in v2 missing fields stay empty. */
+function section(sections: any[], key: string, fallback: any, v2 = false) {
+  const base = v2 ? blankLike(fallback) : fallback;
   const value = sections.find((item) => item.section_key === key)?.content;
-  return value && typeof value === "object" ? mergeSection(fallback, value) : fallback;
+  return value && typeof value === "object" ? mergeSection(base, value) : base;
 }
 
 export default async function AboutPage() {
-  const [{ data: sections }, { data: values }, { data: team }] = await Promise.all([getAboutSections(), getAboutValues(), getTeamMembers()]);
-  const hero = section(sections, "hero", { eyebrow: "05 / The studio", heading: "Not just how it looks.<br /><em>How it works.</em>", lead: "We make digital products and identities for teams who want the work to do a job—not just look the part." });
-  const point = section(sections, "point-of-view", { eyebrow: "Our point of view", heading: "Curiosity, plain talk, and <em>care.</em>", paragraphs: ["We're a small studio. We work directly with founders and product teams, ask a lot of questions, and stay close to the work from first sketch to launch. No handoffs to a mystery team.", "No design theatre. No decks that die in a folder. Just clear decisions and work that ships.", "We do our best work when design is part of the thinking from the beginning—not a layer added at the end."] });
-  const valueHeading = section(sections, "values", { eyebrow: "What guides us", heading: "A few things we <em>believe.</em>" });
-  const teamHeading = section(sections, "team", { eyebrow: "The people behind the pixels", heading: "Small team. <em>Long attention spans.</em>", note: "A flexible studio model brings the right creative skills together around each project.", disclaimer: "The team grid illustrates the studio disciplines, not named individual staff profiles." });
+  const [{ data: sections }, { data: values }, { data: team }, v2] = await Promise.all([getAboutSections(), getAboutValues(), getTeamMembers(), isCmsV2()]);
+  const hero = section(sections, "hero", { eyebrow: "05 / The studio", heading: "Not just how it looks.<br /><em>How it works.</em>", lead: "We make digital products and identities for teams who want the work to do a job—not just look the part." }, v2);
+  const point = section(sections, "point-of-view", { eyebrow: "Our point of view", heading: "Curiosity, plain talk, and <em>care.</em>", paragraphs: ["We're a small studio. We work directly with founders and product teams, ask a lot of questions, and stay close to the work from first sketch to launch. No handoffs to a mystery team.", "No design theatre. No decks that die in a folder. Just clear decisions and work that ships.", "We do our best work when design is part of the thinking from the beginning—not a layer added at the end."] }, v2);
+  const valueHeading = section(sections, "values", { eyebrow: "What guides us", heading: "A few things we <em>believe.</em>" }, v2);
+  const teamHeading = section(sections, "team", { eyebrow: "The people behind the pixels", heading: "Small team. <em>Long attention spans.</em>", note: "A flexible studio model brings the right creative skills together around each project.", disclaimer: "The team grid illustrates the studio disciplines, not named individual staff profiles." }, v2);
   const studioBand = section(sections, "studio-band", {
     image: "/assets/about/drawtiq-studio-1600.webp",
     width: 2752,
@@ -55,10 +59,10 @@ export default async function AboutPage() {
     alt: "Inside the Drawtiq studio: a bright workspace with desks, plants, and the Drawtiq logo and slogan on the wall.",
     captionIndex: "The studio, in real life",
     captionText: "Better design. Bigger tomorrow.",
-  });
-  const cta = section(sections, "cta", { heading: "Good work starts with a good question.", paragraph: "Tell us what you're hoping to make better.", button: { label: "Start a conversation", href: "/contact" } });
-  const valueItems = values.length ? values.map((item) => [item.index_label, item.title, item.body]) : fallbackValues;
-  const teamItems: Array<[string, string]> = team.length ? team.map((item) => [item.role, item.discipline || ""]) : FALLBACK_TEAM;
+  }, v2);
+  const cta = section(sections, "cta", { heading: "Good work starts with a good question.", paragraph: "Tell us what you're hoping to make better.", button: { label: "Start a conversation", href: "/contact" } }, v2);
+  const valueItems = values.length ? values.map((item) => [item.index_label, item.title, item.body]) : v2 ? [] : fallbackValues;
+  const teamItems: Array<[string, string]> = team.length ? team.map((item) => [item.role, item.discipline || ""]) : v2 ? [] : FALLBACK_TEAM;
   return (
     <main id="main">
       <section className="page-hero section-wrap">
@@ -132,9 +136,11 @@ export default async function AboutPage() {
             <h2>{cta.heading}</h2>
             <p>{cta.paragraph}</p>
           </div>
-          <Link href={cta.button.href} className="button button-dark">
-            {cta.button.label} <span>↗</span>
-          </Link>
+          {showLink(cta.button.label, cta.button.href) ? (
+            <Link href={cta.button.href} className="button button-dark">
+              {cta.button.label} <span>↗</span>
+            </Link>
+          ) : null}
         </div>
       </section>
     </main>

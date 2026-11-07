@@ -15,6 +15,7 @@ import { aiConfigured } from "@/lib/ai/claude";
 import { CHATBOT_DEFAULTS } from "@/lib/ai/chatbot-copy";
 import { getFooterLinks, getFooterSocial, getGlobalSettings, getNavItems } from "@/lib/content/cms";
 import { pageContent } from "@/lib/content/page-content";
+import { isCmsV2 } from "@/lib/content/cms-version";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/components/json-ld";
 
 // Every public page renders per request with live CMS content. Next's
@@ -39,16 +40,21 @@ export default async function DrawtiqLayout({ children }: { children: ReactNode 
       copyrightSuffix: "Made with care.",
     }),
   ]);
-  const [footerCopy, chatbotCopy] = await Promise.all([
+  const [footerCopy, chatbotCopy, v2] = await Promise.all([
     pageContent("global", "footer-modern", FOOTER_MODERN_DEFAULTS),
     pageContent("global", "chatbot", CHATBOT_DEFAULTS),
+    isCmsV2(),
   ]);
   // The white logo is used wherever the background is dark: the footer, and
   // the header in dark mode.
-  const whiteLogoPath = site.footerLogoPath || settings?.footer_logo_path || "/assets/Drawtiq-logo-white.png";
+  // In v2 the logos live only in the global/site record (editable by
+  // Editors and Admins, as before); the migration copied them there.
+  const whiteLogoPath = v2
+    ? site.footerLogoPath
+    : site.footerLogoPath || settings?.footer_logo_path || "/assets/Drawtiq-logo-white.png";
   const navSite = {
     ...site,
-    logoPath: site.logoPath || settings?.logo_path || "/assets/Drawtiq-logo.png",
+    logoPath: v2 ? site.logoPath : site.logoPath || settings?.logo_path || "/assets/Drawtiq-logo.png",
     darkLogoPath: whiteLogoPath,
   };
   const footerSite = {
@@ -58,14 +64,14 @@ export default async function DrawtiqLayout({ children }: { children: ReactNode 
   return (
     <ThemeProvider>
       <>
-        <JsonLd data={[organizationJsonLd(settings, footerSocial), websiteJsonLd(settings)]} />
+        <JsonLd data={[organizationJsonLd(settings, footerSocial, navSite.logoPath), websiteJsonLd(settings)]} />
         <SkipLink />
          <Nav items={navItems} site={navSite} />
 
         <div id="smooth-wrapper">
           <div id="smooth-content">
             {children}
-            <FooterModern links={footerLinks} social={footerSocial} settings={settings} site={footerSite} copy={footerCopy} />
+            <FooterModern links={footerLinks} social={footerSocial} settings={settings} site={footerSite} copy={footerCopy} v2={v2} />
           </div>
         </div>
 

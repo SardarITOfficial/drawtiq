@@ -5,6 +5,7 @@ import { TeamRoster, type RosterMember } from "@/components/team-roster";
 import { getTeamMembers } from "@/lib/content/cms";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import { pageSeo } from "@/lib/seo";
+import { showLink } from "@/lib/content/show";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo("team");
@@ -127,9 +128,11 @@ export default async function TeamPage() {
             <h2>{cta.heading}</h2>
             <p>{cta.paragraph}</p>
           </div>
-          <Link href={cta.button.href} className="button button-dark">
-            {cta.button.label} <span>↗</span>
-          </Link>
+          {showLink(cta.button.label, cta.button.href) ? (
+            <Link href={cta.button.href} className="button button-dark">
+              {cta.button.label} <span>↗</span>
+            </Link>
+          ) : null}
         </div>
       </section>
     </main>

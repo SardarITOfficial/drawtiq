@@ -5,6 +5,7 @@ import {
   getPricingAddons,
   getPricingEngagementModels,
   getPricingFaqs,
+  getFaqs,
   getPricingIncludedFeatures,
   getPricingPlanFeatures,
   getPricingPlans,
@@ -12,7 +13,9 @@ import {
 import { pageContent, getPageSeo } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
+import { isCmsV2 } from "@/lib/content/cms-version";
 import { breadcrumbJsonLd, faqJsonLd, JsonLd } from "@/components/json-ld";
+import { showLink } from "@/lib/content/show";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo("pricing");
@@ -81,14 +84,15 @@ const faqs = [
 export default async function PricingPage() {
   const [plansResult, featuresResult, includedResult, modelsResult, addonsResult, faqsResult, copy] = await Promise.all([
     getPricingPlans(), getPricingPlanFeatures(), getPricingIncludedFeatures(),
-    getPricingEngagementModels(), getPricingAddons(), getPricingFaqs(),
+    getPricingEngagementModels(), getPricingAddons(), (await isCmsV2()) ? getFaqs("pricing") : getPricingFaqs(),
     pageContent("pricing", "copy", { eyebrow: "07 / Pricing", heading: "Simple pricing.<br /><em>No surprises.</em>", lead: "One monthly rate. No timesheets. A team that already knows the work. Choose the pace that fits what you're building.", includedEyebrow: "Every plan includes", modelsEyebrow: "Ways to work together", modelsHeading: "Choose your<br /><em>way in.</em>", modelsNote: "Plans and projects are built on the same process and the same care. Only the pace changes.", addonsEyebrow: "Add-ons", addonsHeading: "One-off <em>extras.</em>", addonsNote: "Standalone engagements you can add to any plan, or book on their own.", faqEyebrow: "A few common questions", faqHeading: "Good to <em>know.</em>", ctaHeading: "Not sure which plan fits?", ctaBody: "Tell us about the work. We'll recommend the simplest way to start.", ctaLabel: "Let's talk", ctaHref: "/contact", disclaimer: "Prices are shown in USD and are indicative starting points for planning, not a formal quote.", planLabels: { monthly: "Monthly", quarterly: "Quarterly", quarterlySave: "save 15%", featured: "Most popular", perMonth: "/ month", monthlyNote: "Rolling monthly · cancel anytime", quarterlyNote: "Billed quarterly · pause anytime", ctaHref: "/contact" } }),
   ]);
-  const includedItems = includedResult.data.length ? includedResult.data.map((item) => item.feature_text) : included;
-  const engagementModels = modelsResult.data.length
+  const v2 = await isCmsV2();
+  const includedItems = includedResult.data.length || v2 ? includedResult.data.map((item) => item.feature_text) : included;
+  const engagementModels = modelsResult.data.length || v2
     ? modelsResult.data.map((item) => ({ n: item.number, title: item.title, body: item.body })) : models;
-  const addonItems = addonsResult.data.length ? addonsResult.data : addons;
-  const faqItems = faqsResult.data.length
+  const addonItems = addonsResult.data.length || v2 ? addonsResult.data : addons;
+  const faqItems = faqsResult.data.length || v2
     ? faqsResult.data.map((item) => ({ q: item.question, a: item.answer })) : faqs;
   return (
     <main id="main">
@@ -104,7 +108,7 @@ export default async function PricingPage() {
       </section>
 
       <section className="page-content section-wrap">
-         <PricingPlans cmsPlans={plansResult.data} cmsFeatures={featuresResult.data} labels={copy.planLabels} />
+         <PricingPlans cmsPlans={plansResult.data} cmsFeatures={featuresResult.data} labels={copy.planLabels} v2={v2} />
 
         <div className="pricing-included">
           <p className="eyebrow">{copy.includedEyebrow}</p>
@@ -178,9 +182,11 @@ export default async function PricingPage() {
             <h2>{copy.ctaHeading}</h2>
             <p>{copy.ctaBody}</p>
           </div>
-          <Link href={copy.ctaHref} className="button button-dark">
-            {copy.ctaLabel} <span>↗</span>
-          </Link>
+          {showLink(copy.ctaLabel, copy.ctaHref) ? (
+            <Link href={copy.ctaHref} className="button button-dark">
+              {copy.ctaLabel} <span>↗</span>
+            </Link>
+          ) : null}
         </div>
 
         <p className="team-note">

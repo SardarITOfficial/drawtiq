@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { PricingPlan, PricingPlanFeature } from "@/lib/content/cms";
+import { showLink } from "@/lib/content/show";
 
 type Plan = {
   name: string;
@@ -72,9 +73,12 @@ export function PricingPlans({
   cmsPlans = [],
   cmsFeatures = [],
   labels,
+  v2 = false,
 }: {
   cmsPlans?: PricingPlan[];
   cmsFeatures?: PricingPlanFeature[];
+  /** CMS v2: stored labels and plans only, nothing invented. */
+  v2?: boolean;
   labels?: {
     monthly?: string;
     quarterly?: string;
@@ -86,22 +90,22 @@ export function PricingPlans({
     ctaHref?: string;
   };
 }) {
-  const monthlyLabel = labels?.monthly || "Monthly";
-  const quarterlyLabel = labels?.quarterly || "Quarterly";
-  const quarterlySave = labels?.quarterlySave || "save 15%";
-  const featuredLabel = labels?.featured || "Most popular";
-  const perMonthLabel = labels?.perMonth || "/ month";
-  const monthlyNote = labels?.monthlyNote || "Rolling monthly · cancel anytime";
-  const quarterlyNote = labels?.quarterlyNote || "Billed quarterly · pause anytime";
-  const ctaHref = labels?.ctaHref || "/contact";
+  const monthlyLabel = v2 ? labels?.monthly ?? "" : labels?.monthly || "Monthly";
+  const quarterlyLabel = v2 ? labels?.quarterly ?? "" : labels?.quarterly || "Quarterly";
+  const quarterlySave = v2 ? labels?.quarterlySave ?? "" : labels?.quarterlySave || "save 15%";
+  const featuredLabel = v2 ? labels?.featured ?? "" : labels?.featured || "Most popular";
+  const perMonthLabel = v2 ? labels?.perMonth ?? "" : labels?.perMonth || "/ month";
+  const monthlyNote = v2 ? labels?.monthlyNote ?? "" : labels?.monthlyNote || "Rolling monthly · cancel anytime";
+  const quarterlyNote = v2 ? labels?.quarterlyNote ?? "" : labels?.quarterlyNote || "Billed quarterly · pause anytime";
+  const ctaHref = v2 ? labels?.ctaHref ?? "" : labels?.ctaHref || "/contact";
   const [quarterly, setQuarterly] = useState(false);
-  const displayPlans: Plan[] = cmsPlans.length
+  const displayPlans: Plan[] = cmsPlans.length || v2
     ? cmsPlans.map((plan) => ({
         name: plan.name,
         tagline: plan.tagline || "",
         monthly: plan.monthly_price,
         quarterly: plan.quarterly_price,
-        cta: plan.cta_label || `Start with ${plan.name}`,
+        cta: v2 ? plan.cta_label || "" : plan.cta_label || `Start with ${plan.name}`,
         featured: plan.is_featured,
         features: cmsFeatures
           .filter((feature) => feature.plan_id === plan.id)
@@ -146,9 +150,11 @@ export function PricingPlans({
             <p className="pricing-note">
               {quarterly ? quarterlyNote : monthlyNote}
             </p>
-            <Link href={ctaHref} className="button button-dark pricing-cta">
-              {plan.cta} <span>↗</span>
-            </Link>
+            {showLink(plan.cta, ctaHref) ? (
+              <Link href={ctaHref} className="button button-dark pricing-cta">
+                {plan.cta} <span>↗</span>
+              </Link>
+            ) : null}
             <ul className="pricing-features">
               {plan.features.map((feature) => (
                 <li key={feature}>{feature}</li>

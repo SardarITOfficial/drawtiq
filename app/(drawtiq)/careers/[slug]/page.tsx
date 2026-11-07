@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { breadcrumbJsonLd, JsonLd } from "@/components/json-ld";
 import { getCareerRole, getCareerRoles, getHiringSteps } from "@/lib/content/careers";
+import { isCmsV2 } from "@/lib/content/cms-version";
 import { getGlobalSettings } from "@/lib/content/cms";
 import { pageContent } from "@/lib/content/page-content";
 import { absoluteUrl, pageSeo } from "@/lib/seo";
+import { showLink } from "@/lib/content/show";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -64,7 +66,7 @@ export default async function CareerRolePage(props: Props) {
 
   const about = role.description.length ? role.description : [role.summary].filter(Boolean);
   const applyHref = `/careers/${role.slug}/apply`;
-  const careersEmail = settings?.careers_email || "contact@drawtiq.com";
+  const careersEmail = (await isCmsV2()) ? settings?.careers_email ?? "" : settings?.careers_email || "contact@drawtiq.com";
   const sections = [
     { eyebrow: copy.responsibilitiesEyebrow, heading: copy.responsibilitiesHeading, items: role.responsibilities },
     { eyebrow: copy.requirementsEyebrow, heading: copy.requirementsHeading, items: role.requirements },
@@ -117,9 +119,11 @@ export default async function CareerRolePage(props: Props) {
           </div>
           <div className="job-hero-action">
             {role.isOpen ? (
-              <Link href={applyHref} className="button button-accent">
-                {copy.applyLabel} <span>↗</span>
-              </Link>
+              showLink(copy.applyLabel, applyHref) ? (
+                <Link href={applyHref} className="button button-accent">
+                  {copy.applyLabel} <span>↗</span>
+                </Link>
+              ) : null
             ) : (
               <a href={`mailto:${careersEmail}`} className="text-link">
                 {careersEmail} <span>↗</span>
@@ -183,9 +187,11 @@ export default async function CareerRolePage(props: Props) {
             <p>{role.isOpen ? copy.ctaBody : copy.closedNote}</p>
           </div>
           {role.isOpen ? (
-            <Link href={applyHref} className="button button-dark">
-              {copy.applyLabel} <span>↗</span>
-            </Link>
+            showLink(copy.applyLabel, applyHref) ? (
+              <Link href={applyHref} className="button button-dark">
+                {copy.applyLabel} <span>↗</span>
+              </Link>
+            ) : null
           ) : (
             <a href={`mailto:${careersEmail}`} className="button button-dark">
               {careersEmail} <span>↗</span>

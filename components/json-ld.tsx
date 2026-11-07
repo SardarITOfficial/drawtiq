@@ -37,7 +37,9 @@ const DEFAULT_DESCRIPTION =
 
 export function organizationJsonLd(
   settings: GlobalSettings | null | undefined,
-  social: FooterSocial[] | null | undefined
+  social: FooterSocial[] | null | undefined,
+  /** The header logo the site actually shows (CMS v2: from global/site). */
+  logoPath?: string | null
 ): JsonLdObject {
   const email = settings?.contact_email || "contact@drawtiq.com";
   const sameAs = (social ?? [])
@@ -51,7 +53,7 @@ export function organizationJsonLd(
     name: SITE_NAME,
     alternateName: settings?.copyright_holder || "Drawtiq Studio",
     url: SITE_URL,
-    logo: absoluteUrl(settings?.logo_path || "/assets/Drawtiq-logo.png"),
+    logo: absoluteUrl(logoPath || settings?.logo_path || "/assets/Drawtiq-logo.png"),
     description: settings?.seo_description || DEFAULT_DESCRIPTION,
     email,
     contactPoint: {

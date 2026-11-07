@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { getCareersProcess, getCareersRoles, type CareersRole } from "./cms";
+import { isCmsV2 } from "./cms-version";
 
 /** A job as the careers list, job page, and apply page use it. */
 export type CareerRole = {
@@ -193,10 +194,14 @@ function splitMeta(meta: string | null) {
   return { type: type || null, location: rest.join(" · ") || null };
 }
 
-function toCareerRole(row: Partial<CareersRole> & Record<string, unknown>): CareerRole {
+function toCareerRole(row: Partial<CareersRole> & Record<string, unknown>, v2 = false): CareerRole {
   const title = text(row.title) ?? "Open role";
-  const meta = text(row.meta);
-  const fromMeta = splitMeta(meta);
+  // In v2 the card line is built from the type and location fields; the
+  // separate `meta` text is no longer read.
+  const type = text(row.employment_type);
+  const place = text(row.location);
+  const meta = v2 ? [type, place].filter(Boolean).join(" · ") || null : text(row.meta);
+  const fromMeta = splitMeta(v2 ? null : meta);
   const slug = text(row.slug) ?? roleSlug(title);
   const description = paragraphs(row.description);
   const responsibilities = lines(row.responsibilities);
@@ -205,7 +210,7 @@ function toCareerRole(row: Partial<CareersRole> & Record<string, unknown>): Care
   // Built-in content only fills a role whose detail fields are all empty, so
   // admin-entered content is never mixed with defaults.
   const fallback =
-    description.length + responsibilities.length + requirements.length + niceToHave.length === 0
+    !v2 && description.length + responsibilities.length + requirements.length + niceToHave.length === 0
       ? FALLBACK_ROLE_DETAILS[slug]
       : undefined;
   return {
@@ -214,8 +219,8 @@ function toCareerRole(row: Partial<CareersRole> & Record<string, unknown>): Care
     title,
     meta,
     summary: text(row.body) ?? "",
-    location: text(row.location) ?? fromMeta.location,
-    employmentType: text(row.employment_type) ?? fromMeta.type,
+    location: place ?? fromMeta.location,
+    employmentType: type ?? fromMeta.type,
     description: fallback?.description ?? description,
     responsibilities: fallback?.responsibilities ?? responsibilities,
     requirements: fallback?.requirements ?? requirements,
@@ -226,9 +231,9 @@ function toCareerRole(row: Partial<CareersRole> & Record<string, unknown>): Care
 
 /** Visible roles from the CMS, or the built-in list when it has none. */
 export const getCareerRoles = cache(async (): Promise<CareerRole[]> => {
-  const { data } = await getCareersRoles();
-  const rows = data.length ? data : FALLBACK_ROLES;
-  return rows.map((row) => toCareerRole(row as Partial<CareersRole> & Record<string, unknown>));
+  const [{ data }, v2] = await Promise.all([getCareersRoles(), isCmsV2()]);
+  const rows = data.length || v2 ? data : FALLBACK_ROLES;
+  return rows.map((row) => toCareerRole(row as Partial<CareersRole> & Record<string, unknown>, v2));
 });
 
 export const getCareerRole = cache(async (slug: string): Promise<CareerRole | null> => {
@@ -237,8 +242,8 @@ export const getCareerRole = cache(async (slug: string): Promise<CareerRole | nu
 });
 
 export const getHiringSteps = cache(async (): Promise<HiringStep[]> => {
-  const { data } = await getCareersProcess();
-  return data.length
+  const [{ data }, v2] = await Promise.all([getCareersProcess(), isCmsV2()]);
+  return data.length || v2
     ? data.map((item) => ({ n: item.number, title: item.title, body: item.body }))
     : FALLBACK_HIRING_STEPS;
 });

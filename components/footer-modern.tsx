@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { FooterLink, FooterSocial, GlobalSettings } from "@/lib/content/cms";
 import { FooterSpotlight } from "./footer-spotlight";
 import { FooterWordmark } from "./footer-wordmark";
+import { hasText, showLink } from "@/lib/content/show";
 
 const fallbackLinks = [
   { label: "Work", href: "/work" }, { label: "Services", href: "/services" },
@@ -73,18 +74,21 @@ export function FooterModern({
   settings,
   site,
   copy = FOOTER_MODERN_DEFAULTS,
+  v2 = false,
 }: {
   links?: FooterLink[];
   social?: FooterSocial[];
   settings?: GlobalSettings | null;
   site?: { logoPath?: string; logoAlt?: string; logoAriaLabel?: string; copyrightSuffix?: string };
   copy?: FooterModernCopy;
+  /** CMS v2: show stored values only, never built-in stand-ins. */
+  v2?: boolean;
 }) {
   const year = new Date().getFullYear();
-  const suffix = (site?.copyrightSuffix || "Made with care.").trim().replace(/\.$/, "");
-  const holder = copyrightHolder(settings?.copyright_holder || "Drawtiq Studio", suffix);
-  const email = settings?.contact_email || "contact@drawtiq.com";
-  const footerLinks = withTeamLink<{ label: string; href: string }>(links?.length ? links : fallbackLinks);
+  const suffix = (v2 ? site?.copyrightSuffix ?? "" : site?.copyrightSuffix || "Made with care.").trim().replace(/\.$/, "");
+  const holder = v2 ? (settings?.copyright_holder ?? "").trim() : copyrightHolder(settings?.copyright_holder || "Drawtiq Studio", suffix);
+  const email = v2 ? settings?.contact_email ?? "" : settings?.contact_email || "contact@drawtiq.com";
+  const footerLinks = withTeamLink<{ label: string; href: string }>(links?.length || v2 ? links ?? [] : fallbackLinks);
   const half = Math.ceil(footerLinks.length / 2);
   const columns = [
     { label: copy.exploreLabel, items: footerLinks.slice(0, half) },
@@ -92,10 +96,10 @@ export function FooterModern({
   ].filter((column) => column.items.length > 0);
   // External profiles only; email and the contact page already have their own spots.
   const external = (social ?? []).filter((item) => /^https?:\/\//i.test(item.href));
-  const connect = external.length ? external : DEFAULT_SOCIAL_LINKS;
-  const words = copy.marquee.length ? copy.marquee : FOOTER_MODERN_DEFAULTS.marquee;
+  const connect = external.length || v2 ? external : DEFAULT_SOCIAL_LINKS;
+  const words = copy.marquee.length || v2 ? copy.marquee.filter(Boolean) : FOOTER_MODERN_DEFAULTS.marquee;
   // Each half of the loop must be wider than any screen, or a gap shows at the seam.
-  const marquee = Array.from({ length: Math.max(2, Math.ceil(12 / words.length)) }, () => words).flat();
+  const marquee = words.length ? Array.from({ length: Math.max(2, Math.ceil(12 / words.length)) }, () => words).flat() : [];
 
   return (
     <footer className="site-footer footer-modern">
@@ -127,13 +131,17 @@ export function FooterModern({
           </h2>
         </div>
         <div className="fm-cta-actions">
-          <Link className="fm-cta-button" href={copy.ctaHref}>
-            <span>{copy.ctaLabel}</span>
-            <span className="fm-cta-arrow" aria-hidden="true">↗</span>
-          </Link>
-          <a className="fm-email" href={`mailto:${email}`}>
-            {email}
-          </a>
+          {showLink(copy.ctaLabel, copy.ctaHref) ? (
+            <Link className="fm-cta-button" href={copy.ctaHref}>
+              <span>{copy.ctaLabel}</span>
+              <span className="fm-cta-arrow" aria-hidden="true">↗</span>
+            </Link>
+          ) : null}
+          {hasText(email) ? (
+            <a className="fm-email" href={`mailto:${email}`}>
+              {email}
+            </a>
+          ) : null}
         </div>
       </div>
 
@@ -141,8 +149,8 @@ export function FooterModern({
         <div className="fm-brand">
           <Link className="site-logo-link footer-logo-link" href="/" aria-label={site?.logoAriaLabel || "Drawtiq home"}>
             <img
-              src={site?.logoPath || "/assets/Drawtiq-logo-white.png"}
-              alt={site?.logoAlt || "Drawtiq"}
+              src={site?.logoPath || (v2 ? undefined : "/assets/Drawtiq-logo-white.png")}
+              alt={site?.logoAlt || (v2 ? "" : "Drawtiq")}
               className="site-logo footer-logo"
               width={180}
               height={30}
@@ -150,7 +158,7 @@ export function FooterModern({
               decoding="async"
             />
           </Link>
-          <p>{settings?.footer_tagline || <>Small studio.<br />Clear thinking.<br />Work made to be used.</>}</p>
+          {v2 ? (hasText(settings?.footer_tagline) ? <p>{settings?.footer_tagline}</p> : null) : <p>{settings?.footer_tagline || <>Small studio.<br />Clear thinking.<br />Work made to be used.</>}</p>}
         </div>
 
         {columns.map((column) => (
@@ -174,17 +182,17 @@ export function FooterModern({
         </div>
       </div>
 
-      <FooterWordmark text={copy.wordmark || "Drawtiq"} />
+      {v2 ? (hasText(copy.wordmark) ? <FooterWordmark text={copy.wordmark} /> : null) : <FooterWordmark text={copy.wordmark || "Drawtiq"} />}
 
       <div className="fm-bottom">
         <div className="section-wrap fm-bottom-inner">
         <span>
-          © {year} {holder}. {suffix}{" "}
+          © {year} {[holder, suffix].filter(Boolean).join(". ")}{" "}
           <svg className="footer-heart" viewBox="0 0 24 24" width="12" height="12" role="img" aria-label="love">
             <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 2.6 4.5 6.4 4.1c2.2-.2 4 .9 5.6 2.9 1.6-2 3.4-3.1 5.6-2.9 3.8.4 5.5 4.5 4 7.7C19.5 16.4 12 21 12 21z" />
           </svg>
         </span>
-        <span className="mono">{settings?.footer_bottom_text || "DESIGNED TO MOVE YOU."}</span>
+        {v2 ? (hasText(settings?.footer_bottom_text) ? <span className="mono">{settings?.footer_bottom_text}</span> : null) : <span className="mono">{settings?.footer_bottom_text || "DESIGNED TO MOVE YOU."}</span>}
         </div>
       </div>
     </footer>
