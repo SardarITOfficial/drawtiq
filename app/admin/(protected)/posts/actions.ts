@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { requirePermission } from "@/lib/auth";
+import { sanitizeHeadingMarkup } from "@/lib/admin/heading";
 import { PUBLIC_CONTENT_TAG } from "@/lib/content/cache";
 import { describeDbError } from "@/lib/admin/errors";
 import type { AdminActionResult } from "@/lib/admin/action-result";
@@ -30,7 +31,11 @@ export async function savePost(
 ): Promise<AdminActionResult> {
   const { supabase } = await requirePermission("content:write");
   const id = formString(formData, "id").trim();
-  const display = formJsonObject(formData, "display");
+  // The card headline arrives as heading markup; only <br />, <em> and the
+  // outline span survive, exactly what the site renders.
+  const display = formData.has("display_html")
+    ? { value: { html: sanitizeHeadingMarkup(formString(formData, "display_html")) } as Record<string, unknown>, error: null as string | null }
+    : formJsonObject(formData, "display");
   const body = formJsonArray(formData, "body");
   const jsonErrors: Record<string, string[]> = {};
 

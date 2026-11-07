@@ -29,7 +29,8 @@ export async function saveProject(
 ): Promise<AdminActionResult> {
   const { supabase } = await requirePermission("content:write");
   const id = formString(formData, "id").trim();
-  const gallery = formJsonArray(formData, "gallery");
+  // The gallery is not edited here any more; its stored value is kept.
+  const gallery = formData.has("gallery") ? formJsonArray(formData, "gallery") : { value: [] as unknown[], error: null as string | null };
   const jsonErrors: Record<string, string[]> = {};
 
   if (gallery.error) {
@@ -80,9 +81,25 @@ export async function saveProject(
     };
   }
 
+  // CMS v2 case-study fields, only when the form shows them.
+  const extras: Record<string, unknown> = {};
+  if (formData.has("project_type")) extras.project_type = formString(formData, "project_type").trim().slice(0, 120) || null;
+  if (formData.has("stats")) {
+    const stats = formJsonArray(formData, "stats");
+    extras.stats = (stats.value ?? [])
+      .map((item) => (item && typeof item === "object" ? (item as Record<string, unknown>) : {}))
+      .map((item) => ({ number: String(item.number ?? "").trim().slice(0, 40), label: String(item.label ?? "").trim().slice(0, 120) }))
+      .filter((item) => item.number || item.label)
+      .slice(0, 4);
+  }
+  if (formData.has("project_type")) extras.is_concept = formData.get("is_concept") === "on";
+  if (formData.has("lead")) extras.lead = formString(formData, "lead").trim().slice(0, 600) || null;
+  const { gallery: parsedGallery, ...baseData } = parsed.data as typeof parsed.data & { gallery?: unknown };
+  const record = { ...baseData, ...(formData.has("gallery") ? { gallery: parsedGallery } : {}), ...extras };
+
   // Before 20261103000100 the column is missing: save everything else, and
   // only stop when a colour was actually chosen.
-  const { background_color: backgroundColor, ...withoutColor } = parsed.data;
+  const { background_color: backgroundColor, ...withoutColor } = record as typeof record & { background_color?: string | null };
   const missingColumn = (error: { code?: string; message?: string }) =>
     (error.code === "42703" || error.code === "PGRST204") && /background_color/.test(error.message ?? "");
   const COLOR_MIGRATION =
@@ -91,7 +108,7 @@ export async function saveProject(
   if (id) {
     let { data, error } = await supabase
       .from("projects")
-      .update(parsed.data)
+      .update(record)
       .eq("id", id)
       .select("id")
       .maybeSingle();
@@ -123,7 +140,7 @@ export async function saveProject(
 
   let { data, error } = await supabase
     .from("projects")
-    .insert(parsed.data)
+    .insert(record)
     .select("id")
     .single();
 

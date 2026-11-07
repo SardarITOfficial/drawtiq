@@ -63,11 +63,14 @@ export function cmsHref(path: string, params: Record<string, string | undefined>
 export async function CmsCollectionTable({
   table,
   pageKey,
+  filter,
   returnTo,
 }: {
   table: CmsTable;
   /** Limit page_sections to one page. */
   pageKey?: string;
+  /** Show only rows where column = value; new rows start with that value. */
+  filter?: { column: string; value: string };
   /** Where the record editor's back link should go. */
   returnTo?: string;
 }) {
@@ -79,6 +82,9 @@ export async function CmsCollectionTable({
   let query = supabase.from(table).select("*");
   if (pageKey) {
     query = query.eq("page_key", pageKey);
+  }
+  if (filter) {
+    query = query.eq(filter.column, filter.value);
   }
 
   const { data, error } = canOrder
@@ -98,7 +104,8 @@ export async function CmsCollectionTable({
       : (records[0] as any)?.id
     : undefined;
   const newHref = cmsHref(`/admin/cms/${table}/new`, {
-    page_key: pageKey,
+    page_key: pageKey ?? (filter?.column === "page_key" ? filter.value : undefined),
+    service_id: filter?.column === "service_id" ? filter.value : undefined,
     return: returnTo,
   });
 

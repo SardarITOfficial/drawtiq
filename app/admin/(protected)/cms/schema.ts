@@ -15,6 +15,10 @@ export type CmsField = {
   mono?: boolean;
   placeholder?: string;
   folder?: string;
+  /** Stored as a text[]/jsonb array, edited one item per line. */
+  lines?: boolean;
+  /** Empty input is stored as null (uuid references). */
+  nullable?: boolean;
 };
 
 const visible: CmsField = { name: "is_visible", label: "Visible", type: "checkbox", bool: true };
@@ -24,16 +28,12 @@ export const SINGLETON_TABLES = ["global_settings", "contact_settings"] as const
 
 export const CMS_SCHEMAS: Record<string, CmsField[]> = {
   global_settings: [
-    { name: "site_name", label: "Site name", type: "text", required: true },
-    { name: "site_tagline", label: "Site tagline", type: "text" },
-    { name: "logo_path", label: "Logo (light backgrounds)", type: "image", folder: "brand", fullWidth: true, hint: "Header logo. Leave empty for the built-in logo." },
-    { name: "footer_logo_path", label: "White logo (dark backgrounds)", type: "image", folder: "brand", fullWidth: true, hint: "Footer and dark-mode header. Leave empty for the built-in white logo." },
-    { name: "contact_email", label: "Contact email", type: "email" },
-    { name: "careers_email", label: "Careers email", type: "email" },
+    { name: "site_name", label: "Site name", type: "text", required: true, hint: "The studio name, e.g. Drawtiq." },
+    { name: "contact_email", label: "Public contact email", type: "email", hint: "Shown in the footer, on the Contact page and used for inquiries." },
+    { name: "careers_email", label: "Careers email", type: "email", hint: "Used for every careers and job-page email link." },
     { name: "footer_tagline", label: "Footer tagline", type: "text" },
-    { name: "footer_bottom_text", label: "Footer bottom text", type: "text" },
+    { name: "footer_bottom_text", label: "Footer bottom line", type: "text" },
     { name: "copyright_holder", label: "Copyright holder", type: "text" },
-    { name: "social_links", label: "Social links JSON", type: "json", json: true, fullWidth: true },
     { name: "seo_title", label: "Default SEO title", type: "text", fullWidth: true },
     { name: "seo_description", label: "Default SEO description", type: "textarea", rows: 3, fullWidth: true },
   ],
@@ -58,8 +58,6 @@ export const CMS_SCHEMAS: Record<string, CmsField[]> = {
   ],
   homepage_sections: [
     { name: "section_key", label: "Section key", type: "text", required: true, mono: true, hint: "hero, trust-strip, work-section, services-section, process-section, studio-section, testimonials, insights-section, contact-section. contact-section content.fieldNames selects which contact_form_fields appear on the homepage." },
-    { name: "title", label: "Title", type: "text", hint: "When set, overrides this section's content.heading (or label/eyebrow for some sections). Leave blank to use Content JSON." },
-    { name: "subtitle", label: "Subtitle", type: "text", hint: "When set, overrides this section's content.eyebrow/intro where supported. Leave blank to use Content JSON." },
     { name: "content", label: "Content JSON", type: "json", json: true, required: true, fullWidth: true, rows: 18 },
     order,
     visible,
@@ -76,8 +74,7 @@ export const CMS_SCHEMAS: Record<string, CmsField[]> = {
     visible,
   ],
   about_sections: [
-    { name: "section_key", label: "Section key", type: "text", required: true, mono: true, hint: "hero, point-of-view, values, team, cta." },
-    { name: "title", label: "Title", type: "text" },
+    { name: "section_key", label: "Section key", type: "text", required: true, mono: true, hint: "hero, studio-band, point-of-view, values, team, cta." },
     { name: "content", label: "Content JSON", type: "json", json: true, required: true, fullWidth: true, rows: 16 },
     order,
     visible,
@@ -105,7 +102,6 @@ export const CMS_SCHEMAS: Record<string, CmsField[]> = {
     { name: "slug", label: "URL slug", type: "text", mono: true, hint: "Job page address: /careers/<slug>. Leave empty to create it from the title." },
     { name: "employment_type", label: "Employment type", type: "text", placeholder: "Full-time" },
     { name: "location", label: "Location", type: "text", placeholder: "Remote (EU/US overlap)" },
-    { name: "meta", label: "Card meta line", type: "text", hint: "Shown on the careers list, e.g. Full-time · Remote" },
     { name: "body", label: "Short summary", type: "textarea", required: true, rows: 3, fullWidth: true, hint: "Shown on the careers list and at the top of the job page." },
     { name: "job_details", label: "Job page content", type: "heading" },
     { name: "description", label: "About the role", type: "textarea", rows: 6, fullWidth: true, hint: "Separate paragraphs with a blank line." },
@@ -184,8 +180,7 @@ export const CMS_SCHEMAS: Record<string, CmsField[]> = {
     { name: "copy_eyebrow", label: "Copy eyebrow", type: "text" },
     { name: "copy_heading", label: "Copy heading", type: "text", fullWidth: true },
     { name: "copy_paragraph", label: "Copy paragraph", type: "textarea", rows: 3, fullWidth: true },
-    { name: "email_label", label: "Email label", type: "text" },
-    { name: "email_address", label: "Email address", type: "email" },
+    { name: "email_label", label: "Email label", type: "text", hint: "The address itself is the public contact email in General settings." },
     { name: "form_heading", label: "Form heading", type: "text" },
     { name: "form_subheading", label: "Form subheading", type: "text", fullWidth: true },
     { name: "submit_label", label: "Submit label", type: "text" },
@@ -196,8 +191,16 @@ export const CMS_SCHEMAS: Record<string, CmsField[]> = {
     { name: "field_label", label: "Label", type: "text", required: true },
     { name: "field_type", label: "Type", type: "select", required: true, options: ["text", "email", "select", "textarea", "file"] },
     { name: "placeholder", label: "Placeholder", type: "text" },
-    { name: "options", label: "Select options JSON", type: "json", json: true, fullWidth: true, hint: "JSON array of strings, used for select fields." },
+    { name: "options", label: "Choices (one per line)", type: "textarea", rows: 5, lines: true, fullWidth: true, hint: "Used when the type is \"select\"." },
     { name: "is_required", label: "Required", type: "checkbox", bool: true },
+    order,
+    visible,
+  ],
+  faqs: [
+    { name: "question", label: "Question", type: "text", required: true, fullWidth: true },
+    { name: "answer", label: "Answer", type: "textarea", required: true, rows: 5, fullWidth: true },
+    { name: "page_key", label: "Shown on", type: "select", required: true, options: ["pricing", "careers", "service"], hint: "Pricing page, Careers page, or a service page." },
+    { name: "service_id", label: "Service", type: "select", nullable: true, hint: "Only for service FAQs." },
     order,
     visible,
   ],
@@ -226,7 +229,9 @@ export function fieldsFor(table: string, record?: Record<string, unknown>): Admi
     folder: field.folder,
     options: field.options?.map((value) => ({ value, label: value })),
     defaultValue:
-      field.json
+      field.lines
+        ? (Array.isArray(record?.[field.name]) ? (record?.[field.name] as unknown[]).map(String).join("\n") : "")
+        : field.json
         ? JSON.stringify(record?.[field.name] ?? (field.name === "content" ? {} : []), null, 2)
         : field.type === "checkbox"
           ? Boolean(record?.[field.name] ?? (field.name === "is_visible" || field.name === "is_required" || field.name === "is_open"))
@@ -260,6 +265,7 @@ export const CMS_ITEM_LABELS: Record<string, string> = {
   contact_settings: "contact settings",
   contact_form_fields: "form field",
   page_sections: "page section",
+  faqs: "FAQ",
 };
 
 export function cmsItemLabel(table: string) {
@@ -289,6 +295,7 @@ export const CMS_TABLE_LABELS: Record<string, string> = {
   contact_settings: "Contact settings",
   contact_form_fields: "Contact form fields",
   page_sections: "Page sections",
+  faqs: "FAQs",
 };
 
 export const CMS_TABLE_DESCRIPTIONS: Record<string, string> = {
@@ -313,5 +320,6 @@ export const CMS_TABLE_DESCRIPTIONS: Record<string, string> = {
   pricing_engagement_models: "Ways to work panels on the pricing page.",
   contact_settings: "Singleton contact page hero, copy, email, and form labels. The lowest-ID row is canonical.",
   contact_form_fields: "Fields rendered in the contact form.",
+  faqs: "Every FAQ on the site: Pricing, Careers and each service page.",
   page_sections: "Editorial copy, section labels, and page-level SEO. Hiding a row restores the built-in fallback copy for that section. Case-study, service-detail, and insight-detail SEO comes from each published record.",
 };

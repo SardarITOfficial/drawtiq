@@ -23,6 +23,7 @@ function detailFromForm(formData: FormData) {
   };
 
   set("number", text("detail_number"));
+  set("heroTitle", text("detail_hero_title"));
   set("sectionLabel", text("detail_section_label"));
   set("introHeadingPrefix", text("detail_intro_heading"));
   set("introHeadingEmphasis", text("detail_intro_emphasis"));
@@ -51,6 +52,9 @@ function detailFromForm(formData: FormData) {
   };
   if (cta.heading || cta.body || cta.label || cta.href) detail.cta = cta;
 
+  const explore = { label: text("detail_explore_label"), href: text("detail_explore_href") };
+  if (explore.label || explore.href) detail.explore = explore;
+
   return detail;
 }
 
@@ -78,7 +82,8 @@ export async function saveService(
   const { supabase } = await requirePermission("content:write");
   const id = formString(formData, "id").trim();
   const deliverables = formJsonArray(formData, "deliverables");
-  const faqs = formJsonArray(formData, "faqs");
+  // Service FAQs live in the faqs table (CMS v2); the old column is kept as is.
+  const faqs = formData.has("faqs") ? formJsonArray(formData, "faqs") : { value: [] as unknown[], error: null as string | null };
   const jsonErrors: Record<string, string[]> = {};
 
   if (deliverables.error) {
@@ -125,7 +130,8 @@ export async function saveService(
   }
 
   const detail = detailFromForm(formData);
-  const values = { ...parsed.data, detail };
+  const { faqs: parsedFaqs, ...rest } = parsed.data as typeof parsed.data & { faqs?: unknown };
+  const values = formData.has("faqs") ? { ...rest, faqs: parsedFaqs, detail } : { ...rest, detail };
 
   if (id) {
     const { data, error } = await supabase

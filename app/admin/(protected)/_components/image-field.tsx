@@ -22,14 +22,21 @@ export function ImageField({
   defaultValue,
   folder,
   required,
+  onValueChange,
 }: {
   id: string;
   name: string;
   defaultValue: string;
   folder: string;
   required?: boolean;
+  /** Called with every new value (uploads, typing, removal). */
+  onValueChange?: (value: string) => void;
 }) {
-  const [value, setValue] = useState(defaultValue);
+  const [value, setValueState] = useState(defaultValue);
+  const setValue = (next: string) => {
+    setValueState(next);
+    onValueChange?.(next);
+  };
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);

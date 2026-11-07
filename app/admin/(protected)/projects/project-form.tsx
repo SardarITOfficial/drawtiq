@@ -9,10 +9,14 @@ import { deleteProject, saveProject } from "./actions";
 export function ProjectForm({
   initial,
   saved = false,
+  cmsVersion = 0,
 }: {
   initial?: AdminProject;
   saved?: boolean;
+  /** CMS migration level: 1 adds type/stats/concept, 2 adds the hero line. */
+  cmsVersion?: number;
 }) {
+  const extra = (initial ?? {}) as AdminProject & { project_type?: string | null; stats?: unknown; is_concept?: boolean; lead?: string | null };
   const fields: AdminFormField[] = [
     {
       name: "title",
@@ -134,19 +138,54 @@ export function ProjectForm({
       defaultValue: initial?.background_color ?? "",
       hint: "The colour behind the project image. Leave empty for the built-in colour.",
     },
-    {
-      name: "gallery",
-      label: "Gallery JSON",
-      type: "json",
-      defaultValue: JSON.stringify(initial?.gallery ?? [], null, 2),
-      hint: "A JSON array of image paths or objects.",
-      fullWidth: true,
-    },
+    ...(cmsVersion >= 2
+      ? [{
+          name: "lead",
+          label: "Case study hero line",
+          type: "textarea" as const,
+          rows: 3,
+          defaultValue: extra.lead ?? "",
+          hint: "The line under the title on the case study. Empty uses the summary.",
+          fullWidth: true,
+        }]
+      : []),
+    ...(cmsVersion >= 1
+      ? [
+          { name: "case_study_heading", label: "Case study details", type: "heading" as const },
+          {
+            name: "project_type",
+            label: "Project type",
+            type: "text" as const,
+            defaultValue: extra.project_type ?? "",
+            hint: "Shown as \"Project type\" on the case study. Empty hides it.",
+          },
+          {
+            name: "is_concept",
+            label: "Concept project (shows the concept disclaimer)",
+            type: "checkbox" as const,
+            defaultValue: extra.is_concept ?? false,
+          },
+          {
+            name: "stats",
+            label: "Results (up to 4)",
+            type: "repeater" as const,
+            itemLabel: "result",
+            maxItems: 4,
+            itemFields: [
+              { name: "number", label: "Number", kind: "text" as const },
+              { name: "label", label: "Label", kind: "text" as const },
+            ],
+            defaultValue: JSON.stringify(Array.isArray(extra.stats) ? extra.stats : []),
+            hint: "Only this project's own verified results. With none, the results block is hidden.",
+          },
+        ]
+      : []),
     {
       name: "featured",
-      label: "Featured project",
+      label: "Large card on the homepage",
       type: "checkbox",
       defaultValue: initial?.featured ?? false,
+      hint: "Which projects appear on the homepage is chosen in Homepage → 01 · Selected work.",
     },
     {
       name: "status",

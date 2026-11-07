@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ApplicationForm } from "@/components/application-form";
+import { APPLICATION_FORM_DEFAULTS, ApplicationForm } from "@/components/application-form";
+import { getCmsVersion } from "@/lib/content/cms-version";
 import { getCareerRole, getCareerRoles } from "@/lib/content/careers";
 import { pageContent } from "@/lib/content/page-content";
 import { pageSeo } from "@/lib/seo";
@@ -30,7 +31,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function ApplyPage(props: Props) {
   const params = await props.params;
-  const [role, copy] = await Promise.all([
+  const [role, copy, version] = await Promise.all([
     getCareerRole(params.slug),
     pageContent("careers-role", "apply", {
       eyebrow: "Apply",
@@ -41,8 +42,12 @@ export default async function ApplyPage(props: Props) {
         "If it is a fit, we set up a relaxed call.",
         "A small, paid challenge, then a quick decision.",
       ],
+      form: APPLICATION_FORM_DEFAULTS,
     }),
+    getCmsVersion(),
   ]);
+  // Level 2 stores the form text; before that the form keeps its built-in text.
+  const formCopy = version === 1 ? APPLICATION_FORM_DEFAULTS : copy.form;
 
   if (!role) notFound();
   if (!role.isOpen) redirect(`/careers/${role.slug}`);
@@ -86,7 +91,7 @@ export default async function ApplyPage(props: Props) {
           </div>
         </div>
 
-        <ApplicationForm roleSlug={role.slug} roleTitle={role.title} />
+        <ApplicationForm roleSlug={role.slug} roleTitle={role.title} copy={formCopy} />
       </section>
     </main>
   );

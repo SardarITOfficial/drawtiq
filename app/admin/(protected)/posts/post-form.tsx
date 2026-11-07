@@ -6,6 +6,16 @@ import { seoText } from "@/lib/admin/seo";
 import { AdminRecordForm } from "../_components/admin-record-form";
 import { deletePost, savePost } from "./actions";
 
+/** The card headline markup stored in blog_posts.display ({ html }). */
+function displayHtml(display: unknown): string {
+  if (typeof display === "string") return display;
+  if (display && typeof display === "object") {
+    const record = display as Record<string, unknown>;
+    return String(record.html ?? record.markup ?? "");
+  }
+  return "";
+}
+
 export function PostForm({
   initial,
   saved = false,
@@ -75,19 +85,19 @@ export function PostForm({
       placeholder: "FIELD NOTES / 001",
     },
     {
-      name: "display",
-      label: "Display JSON",
-      type: "json",
-      defaultValue: JSON.stringify(initial?.display ?? {}, null, 2),
-      hint: "A JSON object with an html string for the listing card, for example { \"html\": \"Less,<br /><em>but better.</em>\" }.",
+      name: "display_html",
+      label: "Card headline",
+      type: "richHeading",
+      defaultValue: displayHtml(initial?.display),
+      hint: "The large text on the article card. Each line can highlight a few words in italic.",
       fullWidth: true,
     },
     {
       name: "body",
-      label: "Body JSON",
-      type: "json",
-      defaultValue: JSON.stringify(initial?.body ?? [], null, 2),
-      hint: "A JSON array of blocks: { \"type\": \"p\", \"text\": \"...\" }, h2, quote, or list with an items array.",
+      label: "Article",
+      type: "blocks",
+      defaultValue: JSON.stringify(Array.isArray(initial?.body) ? initial.body : []),
+      hint: "Paragraphs, sub-headings, quotes and bulleted lists, in reading order.",
       fullWidth: true,
     },
     {

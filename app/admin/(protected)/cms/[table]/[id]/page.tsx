@@ -13,7 +13,7 @@ import { CMS_TABLE_LABELS, SINGLETON_TABLES, cmsItemLabel, fieldsFor } from "../
 export default async function CmsRecordPage(
   props: {
     params: Promise<{ table: string; id: string }>;
-    searchParams?: Promise<{ saved?: string; return?: string; page_key?: string; section_key?: string }>;
+    searchParams?: Promise<{ saved?: string; return?: string; page_key?: string; section_key?: string; service_id?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
@@ -40,10 +40,28 @@ export default async function CmsRecordPage(
     params.table === "homepage_sections" && sectionKey && HOMEPAGE_SECTION_DEFAULTS[sectionKey]
       ? { section_key: sectionKey, content: HOMEPAGE_SECTION_DEFAULTS[sectionKey], order_index: 0, is_visible: true }
       : undefined;
+  const serviceId =
+    isNew && searchParams?.service_id && /^[0-9a-f-]{36}$/i.test(searchParams.service_id) ? searchParams.service_id : undefined;
   let fields = fieldsFor(
     params.table,
-    data ?? homepageDefaults ?? (pageKey ? { page_key: pageKey } : undefined)
+    data ??
+      homepageDefaults ??
+      (params.table === "faqs" && (pageKey || serviceId)
+        ? { page_key: serviceId ? "service" : pageKey, service_id: serviceId, is_visible: true }
+        : pageKey
+          ? { page_key: pageKey }
+          : undefined)
   );
+  if (params.table === "faqs") {
+    const { data: services } = await supabase.from("services").select("id, title").order("sort_order", { ascending: true });
+    fields = fields.map((field) =>
+      field.name === "service_id"
+        ? { ...field, type: "select" as const, options: [{ value: "", label: "— Not a service FAQ —" }, ...(services ?? []).map((s: { id: string; title: string }) => ({ value: s.id, label: s.title }))] }
+        : field.name === "page_key"
+          ? { ...field, options: [{ value: "pricing", label: "Pricing page" }, { value: "careers", label: "Careers page" }, { value: "service", label: "A service page" }] }
+          : field
+    );
+  }
 
   if (params.table === "pricing_plan_features") {
     const { data: plans } = await supabase

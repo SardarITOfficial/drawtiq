@@ -21,7 +21,7 @@ const SETTINGS: {
     table: "global_settings",
     title: "General",
     description:
-      "Site name, logos, contact and careers email, footer copy, social links, and default SEO.",
+      "Site name, public and careers email, footer copy and default SEO. Logos are edited in Header & Footer → Header, logos and copyright.",
   },
 ];
 
@@ -31,7 +31,7 @@ export default function SiteSettingsPage() {
       <AdminPageHeader
         kicker="Site settings"
         title="Site settings"
-        description="Global configuration shared by every page. Header and footer are edited under Content / Header & Footer."
+        description="Settings shared by every page. Logos, header and footer text are in Header & Footer."
       />
 
       <Link className="admin-panel admin-record-link admin-settings-theme-link" href="/admin/settings/theme">

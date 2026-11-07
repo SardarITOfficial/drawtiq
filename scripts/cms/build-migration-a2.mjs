@@ -11,6 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
+import { evaluateIdentifier, sourceFile } from "./lib/defaults.mjs";
 
 const NAME = "20261108000200_cms_v2_media";
 const lit = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
@@ -50,6 +51,13 @@ for (const service of fallbackServices) {
   }
 }
 
+const formDefaults = evaluateIdentifier("APPLICATION_FORM_DEFAULTS", sourceFile(join(process.cwd(), "components/application-form.tsx")), 0);
+const formJson = JSON.stringify(formDefaults).replace(/'/g, "''");
+add("Job application form text (labels, placeholders, consent, messages) as shown today",
+  `update public.page_sections
+set content = jsonb_set(coalesce(content, '{}'::jsonb), '{form}', '${formJson}'::jsonb, true)
+where page_key = 'careers-role' and section_key = 'apply' and coalesce(content, '{}'::jsonb) -> 'form' is null;`);
+
 add("Raise the CMS v2 marker to level 2 (the site stops using built-in images and lines).",
   `update public.page_sections
 set content = jsonb_set(coalesce(content, '{}'::jsonb), '{version}', '2'::jsonb, true)
@@ -78,6 +86,7 @@ writeFileSync(`supabase/manual/${NAME}.verify.sql`, `-- Drawtiq CMS · Migration
 select 'marker level 2' as check, (select (content ->> 'version')::int >= 2 from public.page_sections where page_key = 'system' and section_key = 'cms-v2') as ok
 union all select 'projects.lead column', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'projects' and column_name = 'lead')
 union all select 'built-in projects have a cover image', not exists (select 1 from public.projects where slug in (${covers.map((p) => lit(p.slug)).join(", ")}) and coalesce(cover_image_path, '') = '')
+union all select 'application form text stored', (select coalesce(content -> 'form' ->> 'submitLabel', '') <> '' from public.page_sections where page_key = 'careers-role' and section_key = 'apply')
 union all select 'services have a hover preview', not exists (select 1 from public.services where slug in (${previews.map((s) => lit(s.slug)).join(", ")}) and coalesce(preview_path, '') = '');
 `);
 writeFileSync(`supabase/manual/${NAME}.rollback.sql`, `-- Drawtiq CMS · Migration A2 · rollback

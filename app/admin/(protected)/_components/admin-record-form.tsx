@@ -7,6 +7,7 @@ import type { AdminActionResult } from "@/lib/admin/action-result";
 import type { AdminFormField } from "@/lib/admin/form-types";
 import { ColorField } from "./color-field";
 import { ImageField } from "./image-field";
+import { FormWidget } from "./field-widgets";
 
 type AdminRecordFormProps = {
   action: (formData: FormData) => Promise<AdminActionResult>;
@@ -142,6 +143,28 @@ export function AdminRecordForm({
               <div className="admin-form-heading is-full" key={field.name}>
                 <h3>{field.label}</h3>
                 {field.hint ? <p className="admin-field-hint">{field.hint}</p> : null}
+              </div>
+            );
+          }
+
+          if (field.type === "repeater" || field.type === "list" || field.type === "richHeading" || field.type === "blocks") {
+            return (
+              <div className="admin-form-field is-full" key={field.name}>
+                <span className="admin-field-label">
+                  {field.label}
+                  {field.required ? <span aria-hidden="true"> *</span> : null}
+                </span>
+                <FormWidget
+                  name={field.name}
+                  id={`field-${field.name}`}
+                  kind={field.type === "richHeading" ? "heading" : field.type}
+                  defaultValue={String(field.defaultValue ?? "")}
+                  fields={field.itemFields}
+                  itemLabel={field.itemLabel}
+                  max={field.maxItems}
+                />
+                {field.hint ? <p className="admin-field-hint">{field.hint}</p> : null}
+                {errorMessage ? <p className="admin-field-error">{errorMessage}</p> : null}
               </div>
             );
           }

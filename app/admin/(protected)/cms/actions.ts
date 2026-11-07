@@ -32,6 +32,15 @@ function buildRecord(table: string, formData: FormData) {
   for (const field of fields) {
     if (field.type === "heading") continue;
 
+    if (field.lines) {
+      record[field.name] = formString(formData, field.name)
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .slice(0, 50);
+      continue;
+    }
+
     if (field.json) {
       const raw = formString(formData, field.name).trim();
       const isArray = field.name === "options" || field.name === "social_links";
@@ -97,6 +106,13 @@ function buildRecord(table: string, formData: FormData) {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "");
     record.slug = slug || "role";
+  }
+
+  // An FAQ belongs to exactly one place: a service FAQ needs its service,
+  // and Pricing/Careers FAQs never carry one (matches the faqs table check).
+  if (table === "faqs") {
+    if (record.page_key !== "service") record.service_id = null;
+    else if (!record.service_id) fieldErrors.service_id = ["Choose the service this FAQ belongs to."];
   }
 
   return { record, fieldErrors };

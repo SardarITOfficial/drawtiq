@@ -11,7 +11,15 @@ export type AdminFormFieldType =
   /** Hex colour with a picker; empty keeps the built-in colour. */
   | "color"
   /** Not an input: a sub-heading that groups the fields after it. */
-  | "heading";
+  | "heading"
+  /** Repeatable groups of sub-fields, submitted as a JSON array. */
+  | "repeater"
+  /** A list of short texts, submitted as a JSON array. */
+  | "list"
+  /** A heading with an optional highlighted phrase per line (markup). */
+  | "richHeading"
+  /** Article body blocks (paragraphs, sub-headings, quotes, lists). */
+  | "blocks";
 
 export type AdminFormField = {
   name: string;
@@ -27,4 +35,9 @@ export type AdminFormField = {
   mono?: boolean;
   /** Storage folder for "image" fields, e.g. "services". */
   folder?: string;
+  /** "repeater": the sub-fields of each item. */
+  itemFields?: { name: string; label: string; kind: "text" | "textarea" | "url" }[];
+  /** "repeater" / "list": singular item name and maximum count. */
+  itemLabel?: string;
+  maxItems?: number;
 };

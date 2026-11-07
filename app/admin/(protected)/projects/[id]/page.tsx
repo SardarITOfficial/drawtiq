@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getProject } from "@/lib/admin/data";
 import { AdminBackLink, AdminErrorState, AdminPageHeader } from "../../_components/admin-ui";
 import { ProjectForm } from "../project-form";
+import { getCmsVersion } from "@/lib/content/cms-version";
 
 export const metadata: Metadata = {
   title: "Edit project",
@@ -36,6 +37,7 @@ export default async function EditProjectPage(props: PageProps) {
       />
       <div className="admin-form-card">
         <ProjectForm
+          cmsVersion={await getCmsVersion()}
           initial={result.data}
           saved={searchParams?.saved === "1"}
         />

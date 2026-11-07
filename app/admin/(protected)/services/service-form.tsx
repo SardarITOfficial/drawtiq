@@ -9,6 +9,8 @@ import { deleteService, saveService } from "./actions";
 
 type ServiceDetail = {
   number?: string;
+  heroTitle?: string;
+  explore?: { label?: string; href?: string };
   introHeadingPrefix?: string;
   introHeadingEmphasis?: string;
   introParagraphs?: string[];
@@ -26,8 +28,7 @@ export function ServiceForm({
   saved?: boolean;
 }) {
   const detail = (initial?.detail ?? {}) as ServiceDetail;
-  // The built-in copy this service's page shows today, used as placeholders:
-  // a blank field keeps it.
+  // Built-in copy shown in grey as an example only; it is never saved.
   const builtIn = fallbackServiceDetails.find((item) =>
     initial?.slug ? item.serviceSlugs.includes(initial.slug) : false
   );
@@ -54,19 +55,19 @@ export function ServiceForm({
     },
     {
       name: "blurb",
-      label: "Blurb (detail page title)",
+      label: "Short description (service list)",
       type: "text",
       defaultValue: initial?.blurb ?? "",
-      placeholder: builtIn?.heroTitle,
+      hint: "One line under the service name on the homepage and the services page.",
       fullWidth: true,
     },
     {
       name: "intro",
-      label: "Intro (detail page lead)",
+      label: "Detail page intro",
       type: "textarea",
       rows: 4,
       defaultValue: initial?.intro ?? "",
-      placeholder: builtIn?.lead,
+      hint: "The paragraph under the title on the service page.",
       fullWidth: true,
     },
     {
@@ -105,7 +106,15 @@ export function ServiceForm({
       name: "detail_heading",
       label: "Detail page content",
       type: "heading",
-      hint: "Everything on the service's own page. Leave a field blank to keep the current built-in text shown in grey.",
+      hint: "Everything on this service's own page. An empty field hides that element on the page.",
+    },
+    {
+      name: "detail_hero_title",
+      label: "Page title",
+      type: "text",
+      defaultValue: detail.heroTitle ?? "",
+      fullWidth: true,
+      hint: "The large heading at the top of the service page.",
     },
     {
       name: "detail_number",
@@ -144,6 +153,19 @@ export function ServiceForm({
       placeholder: builtIn?.introParagraphs.join("\n\n"),
       hint: "Separate paragraphs with a blank line.",
       fullWidth: true,
+    },
+    {
+      name: "detail_explore_label",
+      label: "Link under the intro: label",
+      type: "text",
+      defaultValue: detail.explore?.label ?? "",
+    },
+    {
+      name: "detail_explore_href",
+      label: "Link under the intro: link",
+      type: "text",
+      defaultValue: detail.explore?.href ?? "",
+      mono: true,
     },
     ...[0, 1].flatMap((index): AdminFormField[] => [
       {
@@ -203,18 +225,19 @@ export function ServiceForm({
     },
     {
       name: "deliverables",
-      label: "Deliverables JSON",
-      type: "json",
-      defaultValue: JSON.stringify(initial?.deliverables ?? [], null, 2),
-      hint: "A JSON array of deliverables, for example { \"title\": \"Research\", \"description\": \"...\" }. Empty keeps the built-in list.",
-      fullWidth: true,
-    },
-    {
-      name: "faqs",
-      label: "FAQs JSON",
-      type: "json",
-      defaultValue: JSON.stringify(initial?.faqs ?? [], null, 2),
-      hint: "A JSON array of FAQ objects, for example { \"question\": \"...\", \"answer\": \"...\" }. Empty keeps the built-in FAQs.",
+      label: "What's included (deliverables)",
+      type: "repeater",
+      itemLabel: "deliverable",
+      itemFields: [
+        { name: "title", label: "Title", kind: "text" },
+        { name: "description", label: "Description", kind: "textarea" },
+      ],
+      defaultValue: JSON.stringify(
+        (Array.isArray(initial?.deliverables) ? initial.deliverables : []).map((item: unknown) => {
+          const d = (item && typeof item === "object" ? item : { title: String(item ?? "") }) as Record<string, unknown>;
+          return { title: String(d.title ?? d.name ?? d.label ?? ""), description: String(d.description ?? d.body ?? "") };
+        })
+      ),
       fullWidth: true,
     },
 
