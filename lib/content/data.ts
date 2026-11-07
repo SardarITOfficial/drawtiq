@@ -4,7 +4,7 @@ import { cache } from "react";
 import { hasSupabaseEnv } from "@/lib/env";
 import { getSupabasePublicClient } from "@/lib/supabase/public";
 import { getFaqs } from "./cms";
-import { isCmsV2 } from "./cms-version";
+import { getCmsVersion, isCmsV2 } from "./cms-version";
 import { fallbackProjects, projectAliases } from "./fallback-projects";
 import { fallbackPosts } from "./fallback-posts";
 import {
@@ -47,6 +47,7 @@ type ProjectRow = {
   cover_image_path?: string | null;
   background_color?: string | null;
   project_type?: string | null;
+  lead?: string | null;
   stats?: unknown;
   is_concept?: boolean | null;
 };
@@ -275,7 +276,7 @@ function normalizeDisplay(value: unknown): string {
   );
 }
 
-function mapProject(row: ProjectRow, v2 = false): PublicProject {
+function mapProject(row: ProjectRow, v2 = false, version = 0): PublicProject {
   // In v2 the database is the only source for every text field.
   const fallback = v2 ? undefined : fallbackProjects.find((item) => item.slug === row.slug);
   // The mock-up illustration (shown only without a cover image) keeps its
@@ -292,9 +293,12 @@ function mapProject(row: ProjectRow, v2 = false): PublicProject {
     title: row.title || fallback?.title || (v2 ? "" : "Untitled project"),
     subtitle: asString(row.subtitle) ?? fallback?.subtitle ?? null,
     // The built-in project keeps its longer hero line until the summary is edited.
-    lead:
-      fallback?.lead && asString(row.summary) === fallback.summary
-        ? fallback.lead
+    // Level 2 stores the case-study hero line in projects.lead. Before that
+    // an unedited built-in project keeps its longer built-in line.
+    lead: version >= 2
+      ? asString(row.lead) ?? asString(row.summary) ?? null
+      : art?.lead && asString(row.summary) === art.summary
+        ? art.lead
         : asString(row.summary) ?? fallback?.lead ?? null,
     summary: asString(row.summary) ?? fallback?.summary ?? null,
     category: asString(row.category) ?? fallback?.category ?? null,
@@ -309,7 +313,7 @@ function mapProject(row: ProjectRow, v2 = false): PublicProject {
     featured: row.featured === true,
     sortOrder: asNumber(row.sort_order),
     gallery: Array.isArray(row.gallery) ? row.gallery : [],
-    coverImage: asString(row.cover_image_path) ?? fallback?.coverImage ?? null,
+    coverImage: asString(row.cover_image_path) ?? (version >= 2 ? null : art?.coverImage) ?? null,
     backgroundColor: asString(row.background_color) ?? null,
     seoTitle: asString(row.seo_title) ?? fallback?.seoTitle ?? null,
     seoDescription:
@@ -321,7 +325,7 @@ function mapProject(row: ProjectRow, v2 = false): PublicProject {
   };
 }
 
-function mapService(row: ServiceRow, v2 = false): PublicService {
+function mapService(row: ServiceRow, v2 = false, version = 0): PublicService {
   // In v2 the database is the only source: no built-in copy fills gaps.
   const fallback = v2 ? undefined : fallbackServices.find((item) => item.slug === row.slug);
   const tags = asStringArray(row.tags);
@@ -335,7 +339,7 @@ function mapService(row: ServiceRow, v2 = false): PublicService {
     blurb: asString(row.blurb) ?? fallback?.blurb ?? null,
     intro: asString(row.intro) ?? fallback?.intro ?? null,
     icon: asString(row.icon) ?? fallback?.icon ?? null,
-    previewPath: asString(row.preview_path) ?? fallback?.previewPath ?? null,
+    previewPath: asString(row.preview_path) ?? (version >= 2 ? null : fallbackServices.find((item) => item.slug === row.slug)?.previewPath) ?? null,
     tags: tags.length ? tags : fallback?.tags ?? [],
     deliverables: deliverables.length
       ? deliverables
@@ -480,9 +484,10 @@ export const getPublishedProjects = cache(
         throw new Error(error.message);
       }
 
-      const v2 = await isCmsV2();
+      const version = await getCmsVersion();
+      const v2 = version >= 1;
       const projects = ((data ?? []) as ProjectRow[])
-        .map((row) => mapProject(row, v2))
+        .map((row) => mapProject(row, v2, version))
         .sort((a, b) => a.sortOrder - b.sortOrder);
 
       if (projects.length === 0 && mode === "auto" && !v2) {
@@ -532,9 +537,10 @@ export const getPublishedServices = cache(
         throw new Error(error.message);
       }
 
-      const v2 = await isCmsV2();
+      const version = await getCmsVersion();
+      const v2 = version >= 1;
       const services = ((data ?? []) as ServiceRow[])
-        .map((row) => mapService(row, v2))
+        .map((row) => mapService(row, v2, version))
         .sort((a, b) => a.sortOrder - b.sortOrder);
 
       if (services.length === 0 && mode === "auto" && !v2) {

@@ -20,22 +20,32 @@ import { getSupabasePublicClient } from "@/lib/supabase/public";
  */
 export const CMS_V2_MARKER = { pageKey: "system", sectionKey: "cms-v2" } as const;
 
-export const isCmsV2 = cache(async (): Promise<boolean> => {
-  if (process.env.PUBLIC_CONTENT_SOURCE?.trim().toLowerCase() === "fallback") return false;
-  if (!hasSupabaseEnv()) return false;
+/**
+ * Migration level recorded on the marker row: 0 = not migrated, 1 = Migration
+ * A, 2 = Migration A2 (cover images, service previews and case-study leads
+ * moved into the database). Values from built-in code are only used for
+ * fields a higher level has not moved yet.
+ */
+export const getCmsVersion = cache(async (): Promise<number> => {
+  if (process.env.PUBLIC_CONTENT_SOURCE?.trim().toLowerCase() === "fallback") return 0;
+  if (!hasSupabaseEnv()) return 0;
 
   try {
     const { data, error } = await getSupabasePublicClient()
       .from("page_sections")
-      .select("id")
+      .select("content")
       .eq("page_key", CMS_V2_MARKER.pageKey)
       .eq("section_key", CMS_V2_MARKER.sectionKey)
       .maybeSingle();
-    return !error && Boolean(data);
+    if (error || !data) return 0;
+    const version = Number((data.content as { version?: unknown } | null)?.version);
+    return Number.isFinite(version) && version >= 1 ? version : 1;
   } catch {
-    return false;
+    return 0;
   }
 });
+
+export const isCmsV2 = cache(async (): Promise<boolean> => (await getCmsVersion()) >= 1);
 
 /**
  * Before v2, a built-in value stands in for a missing or empty stored value
