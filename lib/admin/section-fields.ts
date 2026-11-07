@@ -57,9 +57,9 @@ const seo = (pageKey: string): SectionDef => ps(pageKey, "seo", "Search listing 
 
 export const PAGE_SECTIONS: Record<string, SectionDef[]> = {
   homepage: [
-    { table: "homepage_sections", key: "showcase-light", title: "Hero", description: "Headline, intro, buttons, the four service cards and the moving word strip.", labels: { cards: "Service cards", marquee: "Moving word strip" } },
-    { table: "homepage_sections", key: "work-section", title: "01 · Selected work", description: "Heading, link and which projects appear.", hide: ["bottomCta"], kinds: { featuredProjects: "projects" }, labels: { featuredProjects: "Projects shown here" } },
-    { table: "homepage_sections", key: "services-section", title: "02 · What we do", description: "Heading and notes. The service rows come from Services.", labels: { tagsFallback: "Tags line for services without tags", footerNote: "Closing note" } },
+    { table: "homepage_sections", key: "showcase-light", title: "Hero", description: "Headline, intro, buttons, the four service cards and the moving word strip.", labels: { cards: "Service cards", marquee: "Moving word strip", "cards.product": "Card 1 · UI/UX & Product", "cards.brand": "Card 2 · Brand identity", "cards.motion": "Card 3 · Motion design", "cards.video": "Card 4 · Video editing" } },
+    { table: "homepage_sections", key: "work-section", title: "01 · Selected work", description: "Heading, link and which projects appear.", hide: ["bottomCta"], kinds: { featuredProjects: "projects" }, labels: { featuredProjects: "Projects shown here", cta: "Header link" } },
+    { table: "homepage_sections", key: "services-section", title: "02 · What we do", description: "Heading and notes. The service rows come from Services.", labels: { tagsFallback: "Tags line for services without tags", footerNote: "Closing note", "footerNote.drawn": "Handwritten line", "footerNote.mono": "Small capitals line" } },
     { table: "homepage_sections", key: "process-section", title: "03 · How we work", labels: { steps: "Steps" } },
     { table: "homepage_sections", key: "studio-section", title: "04 · The studio", hide: ["visualAsset", "visualPoster", "visualFallback"], labels: { values: "Values", valuesTitle: "Values title", linkLabel: "Link label", linkHref: "Link", artIndex: "Artwork label", artCaption: "Artwork tags (separate with /)", stamp: "Artwork note" } },
     { table: "homepage_sections", key: "testimonials", title: "05 · Testimonials", description: "Heading and attribution. The quotes are listed below.", hide: ["items", "note"] },
@@ -139,7 +139,8 @@ const LABELS: Record<string, string> = {
   disclaimer: "Disclaimer", greeting: "Greeting", placeholder: "Placeholder", status: "Status", index: "Number", number: "Number",
   caption: "Caption", symbol: "Symbol", text: "Text", value: "Value", name: "Name",
 };
-const ORDER = ["eyebrow", "kicker", "index", "number", "label", "status", "title", "heading", "emphasis", "lead", "intro", "body", "paragraph", "paragraphs", "note", "text"];
+// Common keys first, in reading order; the four hero cards and note lines in page order.
+const ORDER = ["eyebrow", "kicker", "index", "number", "symbol", "label", "status", "title", "heading", "emphasis", "lead", "intro", "body", "paragraph", "paragraphs", "note", "text", "product", "brand", "motion", "video", "drawn", "mono"];
 
 export function humanize(key: string): string {
   if (LABELS[key]) return LABELS[key];
@@ -152,12 +153,15 @@ const isRich = (v: string) => /<(em|span)\b/i.test(v);
 const hasBreaks = (v: string) => /<br\s*\/?>/i.test(v);
 const isUrlKey = (k: string) => /(href|url|link)$/i.test(k);
 const isLong = (k: string, v: string) => v.length > 90 || /(lead|body|paragraph|note|description|intro|disclaimer|greeting|knowledge|answer|subheading|hint|text)$/i.test(k);
-const isImageKey = (k: string, v: string) => /(image|logo|photo|avatar|poster)/i.test(k) || /\.(png|jpe?g|webp|svg|gif|avif)$/i.test(v);
+// Image paths only: never alt texts or labels that merely mention a logo.
+const isImageKey = (k: string, v: string) =>
+  !/(alt|label|aria|caption|text|index)$/i.test(k) &&
+  (/^(image|logo|photo|avatar|poster)$/i.test(k) || /(image|logo|photo|avatar|poster)(path|url|src)?$/i.test(k) || /\.(png|jpe?g|webp|svg|gif|avif)$/i.test(v));
 
 function stringKind(key: string, value: string): SectionField["kind"] {
   if (isRich(value)) return "heading";
   if (hasBreaks(value)) return "lines";
-  if (/email/i.test(key)) return "email";
+  if (/email$/i.test(key)) return "email";
   if (isUrlKey(key)) return "url";
   if (isImageKey(key, value)) return "image";
   return isLong(key, value) ? "textarea" : "text";

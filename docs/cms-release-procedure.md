@@ -8,8 +8,8 @@ SQL is run, without the site owner's separate approval for that release.
 | Item | Location | Notes |
 |---|---|---|
 | SQL migration | `supabase/migrations/<timestamp>_<name>.sql` | One transaction, safe to re-run, **additive only** unless the release is an approved cleanup |
-| Verification queries | `supabase/migrations/<timestamp>_<name>.verify.sql` | Read-only. Expected results are written at the top of the file |
-| Rollback SQL | `supabase/migrations/<timestamp>_<name>.rollback.sql` | Reverses only what that migration added |
+| Verification queries | `supabase/manual/<timestamp>_<name>.verify.sql` | Read-only; every row should show `ok = true` |
+| Rollback SQL | `supabase/manual/<timestamp>_<name>.rollback.sql` | Step 1 is an instant switch; step 2 (commented out) needs approval |
 | Code | A reviewed branch, never pushed to `main` before approval | |
 | Release notes | `docs/releases/<phase>.md` | What changes for visitors and for editors, and the test results |
 
@@ -68,3 +68,23 @@ code ignores the new columns, rows and tables.
 
 Cleanup migrations (deleting rows or dropping columns) run only after separate
 approval. Their rollback is the backup taken immediately before.
+
+## CMS restructuring releases
+
+Verify and rollback scripts live in `supabase/manual/` so the Supabase CLI never
+applies them automatically.
+
+| Step | File | Status |
+|---|---|---|
+| Migration A (content into the database, CMS v2 switch) | `supabase/migrations/20261108000100_cms_v2_content.sql` | Run on 2026-11-08 |
+| Verify A | `supabase/manual/20261108000100_cms_v2_content.verify.sql` | Optional re-check |
+| Code release (Phases L, 1, 3, 4) | branch `cms/restructure` → `main` | Deploys automatically |
+| Migration A2 (cover images, service previews, case-study lead, application form text) | `supabase/migrations/20261108000200_cms_v2_media.sql` | Run after the code is live |
+| Verify A2 | `supabase/manual/20261108000200_cms_v2_media.verify.sql` | Every row ok = true |
+| Phase 5 cleanup | `supabase/manual/cms_phase5_cleanup.sql` | Only after separate approval (ends with ROLLBACK) |
+
+Rollback switches, from fastest to slowest:
+
+1. Back to level 1 (built-in images, previews, leads and form text): step 1 of the A2 rollback file.
+2. Back to the previous rendering entirely (marker hidden): step 1 of the A rollback file.
+3. Previous code: revert the merge commit on `main` and push, or upload `.cms-phase0/rollback/drawtiq-e78ed96.zip`.
