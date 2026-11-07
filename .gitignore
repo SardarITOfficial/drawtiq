@@ -13,6 +13,9 @@ build/
 # Deployment archives
 *.zip
 
+# CMS restructuring Phase 0 outputs (data exports, baselines). Never commit.
+.cms-phase0/
+
 # Supabase CLI local state
 supabase/.temp/
 supabase/.branches/
