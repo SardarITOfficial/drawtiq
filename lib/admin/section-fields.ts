@@ -158,6 +158,15 @@ const isImageKey = (k: string, v: string) =>
   !/(alt|label|aria|caption|text|index)$/i.test(k) &&
   (/^(image|logo|photo|avatar|poster)$/i.test(k) || /(image|logo|photo|avatar|poster)(path|url|src)?$/i.test(k) || /\.(png|jpe?g|webp|svg|gif|avif)$/i.test(v));
 
+/** Singular item name for "+ Add …" buttons, from the list's key. */
+const ITEM_NAMES: Record<string, string> = { marquee: "word", quickReplies: "reply", categories: "category", principles: "principle", items: "item", steps: "step", values: "value", stats: "result", cards: "card", paragraphs: "paragraph" };
+export function itemName(key: string): string {
+  if (ITEM_NAMES[key]) return ITEM_NAMES[key];
+  const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().split(" ");
+  const last = words.at(-1) ?? "item";
+  return last.endsWith("ies") ? last.slice(0, -3) + "y" : last.endsWith("s") ? last.slice(0, -1) : "item";
+}
+
 function stringKind(key: string, value: string): SectionField["kind"] {
   if (isRich(value)) return "heading";
   if (hasBreaks(value)) return "lines";
@@ -198,7 +207,7 @@ function inferField(key: string, value: unknown, def: SectionDef, prefix = ""): 
   const forced = def.kinds?.[path] ?? def.kinds?.[key];
 
   if (forced === "projects" || forced === "posts") return { kind: forced, key, label, hint, max: def.max?.[key] };
-  if (forced === "list") return { kind: "list", key, label, hint, itemLabel: "item", long: Array.isArray(value) && value.some((v) => String(v).length > 90) };
+  if (forced === "list") return { kind: "list", key, label, hint, itemLabel: itemName(key), long: Array.isArray(value) && value.some((v) => String(v).length > 90) };
   if (forced === "image") return { kind: "image", key, label, hint };
   if (forced === "textarea" || forced === "lines") return { kind: forced, key, label, hint };
 
@@ -212,11 +221,11 @@ function inferField(key: string, value: unknown, def: SectionDef, prefix = ""): 
   }
   if (Array.isArray(value)) {
     if (value.every((v) => typeof v === "string")) {
-      return { kind: "list", key, label, hint, itemLabel: "item", long: value.some((v) => String(v).length > 90) || /paragraph/i.test(key) };
+      return { kind: "list", key, label, hint, itemLabel: itemName(key), long: value.some((v) => String(v).length > 90) || /paragraph/i.test(key) };
     }
     const items = value.filter((v) => v && typeof v === "object") as Array<Record<string, unknown>>;
     if (!items.length) return null;
-    return { kind: "repeater", key, label, hint, itemLabel: "item", fields: itemFieldsFor(items) };
+    return { kind: "repeater", key, label, hint, itemLabel: itemName(key), fields: itemFieldsFor(items) };
   }
   if (typeof value === "object") {
     const obj = value as Record<string, unknown>;

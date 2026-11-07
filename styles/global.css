@@ -2057,7 +2057,7 @@ blockquote em {
 .page-hero h1 {
   font: 600 clamp(52px, 8vw, 100px)/.98 var(--display);
   margin: 0;
-  max-width: 1000px;
+  max-width: 1190px;
 }
 
 .page-hero h1 em {
@@ -3679,7 +3679,7 @@ blockquote em {
 }
 
 .post-hero h1 {
-  max-width: 980px;
+  max-width: 1170px;
 }
 
 .post-meta {
@@ -6411,7 +6411,7 @@ html:not([data-theme="dark"]) .is-light .svc-tile-tags span {
 }
 
 .page-cta h2 {
-  max-width: 14ch;
+  max-width: 15ch;
   font-size: clamp(34px, 5vw, 64px);
   line-height: .98;
   color: var(--on-dark-text);
@@ -7891,6 +7891,9 @@ body:has(.cb-launcher) .back-to-top {
     grid-template-columns: 1fr;
   }
 }
+
+/* Heading width limits (.page-hero h1, .post-hero h1 ~19%; .page-cta h2 14ch → 15ch) were widened, measured, when letter-spacing was removed, so
+   lines break where they did before. */
 
 /* CMS: an empty text field hides its element instead of leaving a gap.
    Only ever matches when an editor has cleared the field. */
