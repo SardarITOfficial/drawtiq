@@ -40,7 +40,9 @@ export function BrandArt({ ringId }: { ringId: string }) {
           <path id={ringId} d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
         </defs>
         <text>
-          <textPath href={`#${ringId}`}>IDENTITY · TYPE · COLOUR · VOICE · SYSTEM · </textPath>
+          {/* No letter-spacing: textLength places the glyphs along the ring
+              exactly where the former 3px tracking put them (426 units). */}
+          <textPath href={`#${ringId}`} textLength="426" lengthAdjust="spacing">IDENTITY · TYPE · COLOUR · VOICE · SYSTEM · </textPath>
         </text>
       </svg>
       <span className="sc-specimen">Aa</span>

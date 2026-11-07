@@ -27,12 +27,12 @@ export default function OpenGraphImage() {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <div style={{ width: 22, height: 22, borderRadius: 999, background: "#c8ff43", border: "2px solid #171916" }} />
-          <div style={{ fontSize: 30, letterSpacing: 6, textTransform: "uppercase", color: "#666960" }}>
+          <div style={{ fontSize: 30, textTransform: "uppercase", color: "#666960" }}>
             Independent design studio
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 112, fontWeight: 800, letterSpacing: -5, lineHeight: 1 }}>
+          <div style={{ fontSize: 112, fontWeight: 800, lineHeight: 1 }}>
             Drawtiq
           </div>
           <div style={{ marginTop: 26, fontSize: 46, lineHeight: 1.15, maxWidth: 900 }}>
