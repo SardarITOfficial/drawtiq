@@ -8,6 +8,7 @@
  * The same definitions drive the editor form and the server-side save, so a
  * form can never write anything the site does not read.
  */
+import { NOT_FOUND_DEFAULTS } from "@/lib/content/not-found-defaults";
 import { breaksToText, sanitizeHeadingMarkup, textToBreaks } from "./heading";
 
 export type SectionTable = "homepage_sections" | "page_sections" | "about_sections";
@@ -42,6 +43,8 @@ export type SectionDef = {
   hints?: Record<string, string>;
   kinds?: Record<string, "projects" | "posts" | "image" | "list" | "textarea" | "lines">;
   max?: Record<string, number>;
+  /** Starting content when the section is created with "Set up" (else empty). */
+  defaults?: Record<string, unknown>;
 };
 
 // ---------------------------------------------------------------------------
@@ -86,6 +89,13 @@ export const PAGE_SECTIONS: Record<string, SectionDef[]> = {
     { table: "about_sections", key: "team", title: "Team section", description: "Heading and link. The people shown are the named team members from Website pages → Team.", hide: ["disclaimer"], labels: { linkLabel: "Link label", linkHref: "Link" } },
     { table: "about_sections", key: "cta", title: "Closing call to action" },
     seo("about"),
+  ],
+  "not-found": [
+    ps("not-found", "content", "404 page", {
+      description: "Shown for any address the site does not have. Until this is set up, the built-in text is used.",
+      defaults: NOT_FOUND_DEFAULTS,
+      labels: { primary: "Main button", secondary: "Second link", linksTitle: "Suggested pages title", links: "Suggested pages" },
+    }),
   ],
   team: [ps("team", "hero", "Hero"), ps("team", "teams", "Teams row"), ps("team", "people", "People heading"), ps("team", "cta", "Closing call to action"), seo("team")],
   pricing: [ps("pricing", "copy", "Page copy", { labels: { planLabels: "Plan card labels" } }), seo("pricing")],

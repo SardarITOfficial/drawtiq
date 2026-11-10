@@ -145,6 +145,12 @@ export const WEBSITE_PAGES: WebsitePage[] = [
     ],
   },
   {
+    key: "not-found",
+    label: "404 page",
+    publicHref: "/this-page-does-not-exist",
+    description: "The page visitors see when an address does not exist: heading, text, buttons and suggested pages.",
+  },
+  {
     key: "ai-tools",
     label: "AI Chat & Review",
     publicHref: "/design-review",

@@ -113,7 +113,15 @@ export async function saveProject(
   }
   if (formData.has("lead")) extras.lead = formString(formData, "lead").trim().slice(0, 600) || null;
   const { gallery: parsedGallery, ...baseData } = parsed.data as typeof parsed.data & { gallery?: unknown };
-  const record = { ...baseData, ...(formData.has("gallery") ? { gallery: parsedGallery } : {}), ...extras };
+  // The subtitle is no longer edited in the form (the site does not show it);
+  // a stored value is kept as it is rather than erased on save.
+  const { subtitle, ...withoutSubtitle } = baseData as typeof baseData & { subtitle?: string | null };
+  const record = {
+    ...withoutSubtitle,
+    ...(formData.has("subtitle") ? { subtitle } : {}),
+    ...(formData.has("gallery") ? { gallery: parsedGallery } : {}),
+    ...extras,
+  };
 
   // Before 20261103000100 the column is missing: save everything else, and
   // only stop when a colour was actually chosen.

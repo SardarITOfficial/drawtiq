@@ -80,7 +80,7 @@ export async function createSectionAction(pageKey: string, sectionKey: string): 
 
   const { data, error } = await auth.supabase
     .from("page_sections")
-    .insert({ page_key: pageKey, section_key: sectionKey, content: {}, order_index: 0, is_visible: true })
+    .insert({ page_key: pageKey, section_key: sectionKey, content: def.defaults ?? {}, order_index: 0, is_visible: true })
     .select("id")
     .single();
   if (error || !data) return { ok: false, error: "Could not create the section." };

@@ -37,14 +37,6 @@ export function ProjectForm({
       mono: true,
     },
     {
-      name: "subtitle",
-      label: "Illustration subtitle",
-      type: "text",
-      defaultValue: initial?.subtitle ?? "",
-      hint: "Not shown on the case study. Only the built-in project illustrations use it.",
-      fullWidth: true,
-    },
-    {
       name: "category",
       label: "Category",
       type: "text",

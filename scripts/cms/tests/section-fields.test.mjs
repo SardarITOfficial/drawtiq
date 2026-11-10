@@ -9,8 +9,9 @@ import assert from "node:assert/strict";
 import ts from "typescript";
 
 const dir = mkdtempSync(join(tmpdir(), "sections-"));
-const compile = (src, out) => writeFileSync(join(dir, out), ts.transpileModule(readFileSync(src, "utf8"), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText.replace('from "./heading"', 'from "./heading.mjs"'));
+const compile = (src, out) => writeFileSync(join(dir, out), ts.transpileModule(readFileSync(src, "utf8"), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText.replace('from "./heading"', 'from "./heading.mjs"').replace('from "@/lib/content/not-found-defaults"', 'from "./not-found-defaults.mjs"'));
 compile("lib/admin/heading.ts", "heading.mjs");
+compile("lib/content/not-found-defaults.ts", "not-found-defaults.mjs");
 compile("lib/admin/section-fields.ts", "section-fields.mjs");
 const { PAGE_SECTIONS, fieldsForSection, applySectionFields } = await import(pathToFileURL(join(dir, "section-fields.mjs")).href);
 
@@ -24,13 +25,22 @@ let checked = 0, missing = [];
 const describe = (fields, indent = "    ") => fields.map((f) => `${indent}${f.label} [${f.kind}]` + (f.fields ? "\n" + describe(f.fields.map((x) => ({ ...x, kind: x.kind })), indent + "  ") : "")).join("\n");
 for (const [page, defs] of Object.entries(PAGE_SECTIONS)) {
   for (const def of defs) {
-    const row = tables[def.table].find((r) => r.section_key === def.key && (def.table !== "page_sections" || r.page_key === def.pageKey));
+    // A section not created yet is checked with the content "Set up" would create.
+    const row = tables[def.table].find((r) => r.section_key === def.key && (def.table !== "page_sections" || r.page_key === def.pageKey))
+      ?? (def.defaults ? { content: structuredClone(def.defaults) } : null);
     if (!row) { missing.push(`${page}: ${def.title}`); continue; }
     const stored = row.content ?? {};
     const fields = fieldsForSection(def, stored);
     const { value, errors } = applySectionFields(fields, stored, structuredClone(stored), slugs);
     assert.deepEqual(errors, {}, `${page}/${def.key} errors ${JSON.stringify(errors)}`);
-    assert.deepEqual(norm(value), norm(stored), `${page}/${def.key}: unchanged save altered content`);
+    // Saving drops references to projects/posts that are no longer published; nothing else may change.
+    const expected = structuredClone(stored);
+    for (const field of fields) {
+      if ((field.kind === "projects" || field.kind === "posts") && Array.isArray(expected[field.key])) {
+        expected[field.key] = expected[field.key].filter((slug) => slugs[field.kind].includes(slug));
+      }
+    }
+    assert.deepEqual(norm(value), norm(expected), `${page}/${def.key}: unchanged save altered content`);
     const shown = new Set(fields.map((f) => f.key));
     const unaccounted = Object.keys(stored).filter((k) => !shown.has(k) && !(def.hide ?? []).includes(k));
     assert.deepEqual(unaccounted, [], `${page}/${def.key}: stored keys with no field: ${unaccounted}`);

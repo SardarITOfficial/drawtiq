@@ -74,11 +74,16 @@ export function pageSeo(
   const canonical = metadata.alternates?.canonical;
   const path = typeof canonical === "string" ? canonical : "/";
   const title = plainTitle(metadata.title);
-  const socialTitle = title && !title.includes(SITE_NAME) ? `${title} | ${SITE_NAME}` : title;
+  // A title that already names the brand (e.g. an SEO title ending in
+  // "| Drawtiq") is used as written, so the layout template does not add
+  // " | Drawtiq" a second time.
+  const hasBrand = Boolean(title && title.toLowerCase().includes(SITE_NAME.toLowerCase()));
+  const socialTitle = title && !hasBrand ? `${title} | ${SITE_NAME}` : title;
   const description = metadata.description ?? undefined;
 
   return {
     ...metadata,
+    ...(hasBrand && title ? { title: { absolute: title } } : {}),
     openGraph: {
       type: options.type ?? "website",
       siteName: SITE_NAME,
