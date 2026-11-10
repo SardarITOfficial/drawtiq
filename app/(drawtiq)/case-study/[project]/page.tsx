@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CaseStudyVisual } from "@/components/case-study-visual";
+import { CaseGallery } from "@/components/case-gallery";
 import { getPublishedProject } from "@/lib/content/data";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import { isCmsV2 } from "@/lib/content/cms-version";
@@ -102,7 +103,8 @@ export default async function CaseStudyPage(props: Props) {
   const projectType = v2 ? project.projectType ?? "" : copy.projectType;
   const stats = (v2 ? project.stats ?? [] : copy.stats) as Array<{ number: string; label: string }>;
   const disclaimer = v2 ? (project.isConcept ? copy.disclaimer : "") : copy.disclaimer;
-  const lead = project.lead ?? project.summary ?? "";
+  // The short description under the title: the hero line, else the summary.
+  const lead = hasText(project.lead) ? project.lead! : project.summary ?? "";
   const challenge = project.challenge || copy.challengeFallback;
   const approach = project.approach || copy.approachFallback;
   const solution = project.solution || copy.solutionFallback;
@@ -130,18 +132,21 @@ export default async function CaseStudyPage(props: Props) {
           <span className="status-dot"></span>
           {project.category ?? copy.categoryFallback}
         </p>
+        {/* The subtitle is not repeated here: it is used by the homepage card art. */}
         <h1 id="case-title" data-reveal data-reveal-delay="0.05">
           {project.title}
-          {project.subtitle ? (
-            <>
-              <br />
-              <em>{project.subtitle}</em>
-            </>
-          ) : null}
         </h1>
         <p className="lead" id="case-lead" data-reveal data-reveal-delay="0.15">
           {lead}
         </p>
+        {project.externalUrl && hasText(project.externalLabel) ? (
+          <p className="case-external" data-reveal data-reveal-delay="0.2">
+            <a href={project.externalUrl} className="button button-dark" target="_blank" rel="noopener noreferrer">
+              {project.externalLabel} <span aria-hidden="true">{"\u2197\uFE0E"}</span>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
+        ) : null}
         <div className="case-meta">
           <div>
             <span className="mono">{copy.metaDisciplineLabel}</span>
@@ -234,6 +239,12 @@ export default async function CaseStudyPage(props: Props) {
         </div>
       </section>
 
+      {project.galleryImages.length ? (
+        <section className="section-wrap case-gallery-section" aria-label={`${project.title} gallery`}>
+          <CaseGallery images={project.galleryImages} title={project.title} />
+        </section>
+      ) : null}
+
       <section className="section-wrap">
         <div className="page-cta">
           <div>
@@ -242,7 +253,7 @@ export default async function CaseStudyPage(props: Props) {
           </div>
           {showLink(copy.ctaLabel, copy.ctaHref) ? (
             <Link href={copy.ctaHref} className="button button-dark">
-              {copy.ctaLabel} <span>↗</span>
+              {copy.ctaLabel} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
         </div>

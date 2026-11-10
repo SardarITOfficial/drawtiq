@@ -36,7 +36,7 @@ export default async function WorkPage() {
       emptyText: "New work is being prepared. Check back soon.",
       cardNoteForm: "Everyday objects, considered.",
       cardNoteDefault: "Notes on better work.",
-      cardGrowth: "↗ 12.8% this month",
+      cardGrowth: "\u2197\uFE0E 12.8% this month",
     }),
   ]);
 
@@ -99,7 +99,7 @@ export default async function WorkPage() {
           </div>
           {showLink(cta.label, cta.href) ? (
             <Link href={cta.href} className="button button-dark">
-              {cta.label} <span>↗</span>
+              {cta.label} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
         </div>

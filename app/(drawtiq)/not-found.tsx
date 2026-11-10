@@ -16,10 +16,10 @@ export default function NotFound() {
         </p>
         <div className="hero-actions" style={{ marginTop: "30px" }}>
           <Link href="/work" className="button button-dark">
-            View selected work <span>↗</span>
+            View selected work <span>{"\u2197\uFE0E"}</span>
           </Link>
           <Link href="/insights" className="text-link">
-            Read the insights <span>↗</span>
+            Read the insights <span>{"\u2197\uFE0E"}</span>
           </Link>
         </div>
       </section>

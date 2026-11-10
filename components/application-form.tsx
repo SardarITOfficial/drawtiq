@@ -133,7 +133,7 @@ export function ApplicationForm({ roleSlug, roleTitle, copy = APPLICATION_FORM_D
             : copy.sentBody}
         </p>
         <Link href="/careers#open-roles" className="text-link">
-          {copy.otherRolesLabel} <span>↗</span>
+          {copy.otherRolesLabel} <span>{"\u2197\uFE0E"}</span>
         </Link>
       </div>
     );
@@ -197,7 +197,7 @@ export function ApplicationForm({ roleSlug, roleTitle, copy = APPLICATION_FORM_D
       {fieldError("consent")}
 
       <button className="button button-accent form-submit" type="submit" disabled={pending} aria-busy={pending || undefined}>
-        {pending ? copy.sendingLabel : <>{copy.submitLabel} <span>↗</span></>}
+        {pending ? copy.sendingLabel : <>{copy.submitLabel} <span>{"\u2197\uFE0E"}</span></>}
       </button>
       <p className="form-hint" role="status" aria-live="polite">
         {error ?? copy.hint}

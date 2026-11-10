@@ -134,7 +134,7 @@ export function FooterModern({
           {showLink(copy.ctaLabel, copy.ctaHref) ? (
             <Link className="fm-cta-button" href={copy.ctaHref}>
               <span>{copy.ctaLabel}</span>
-              <span className="fm-cta-arrow" aria-hidden="true">↗</span>
+              <span className="fm-cta-arrow" aria-hidden="true">{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
           {hasText(email) ? (
@@ -176,7 +176,7 @@ export function FooterModern({
           <p className="fm-col-label">{copy.connectLabel}</p>
           {connect.map((link) => (
             <a key={link.href} href={link.href} className="fm-link" target="_blank" rel="noopener noreferrer">
-              <span>{link.label}</span> <i aria-hidden="true">↗</i>
+              <span>{link.label}</span> <i aria-hidden="true">{"\u2197\uFE0E"}</i>
             </a>
           ))}
         </div>

@@ -75,7 +75,7 @@ export default async function ProtectedAdminLayout({
 
         <div className="admin-sidebar-footer">
           <Link className="admin-link" href="/" target="_blank" rel="noopener noreferrer">
-            View public site ↗
+            View public site {"\u2197\uFE0E"}
           </Link>
           <SignOutButton />
         </div>
@@ -96,7 +96,7 @@ export default async function ProtectedAdminLayout({
           </div>
           <div className="admin-header-actions">
             <Link className="admin-link" href="/" target="_blank" rel="noopener noreferrer">
-              Public site ↗
+              Public site {"\u2197\uFE0E"}
             </Link>
             <SignOutButton />
           </div>

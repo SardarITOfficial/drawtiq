@@ -1,19 +1,19 @@
 import type { PublicProject, PublicService } from "./types";
 
 const SERVICE_ICONS: Record<string, { className: string; glyph: string }> = {
-  ux: { className: "icon-ux", glyph: "↗" },
-  ui: { className: "icon-ux", glyph: "↗" },
-  "ui-ux": { className: "icon-ux", glyph: "↗" },
-  "ui/ux": { className: "icon-ux", glyph: "↗" },
+  ux: { className: "icon-ux", glyph: "\u2197\uFE0E" },
+  ui: { className: "icon-ux", glyph: "\u2197\uFE0E" },
+  "ui-ux": { className: "icon-ux", glyph: "\u2197\uFE0E" },
+  "ui/ux": { className: "icon-ux", glyph: "\u2197\uFE0E" },
   product: { className: "icon-product", glyph: "◫" },
-  brand: { className: "icon-brand", glyph: "✳" },
-  identity: { className: "icon-brand", glyph: "✳" },
+  brand: { className: "icon-brand", glyph: "\u2733\uFE0E" },
+  identity: { className: "icon-brand", glyph: "\u2733\uFE0E" },
   graphic: { className: "icon-graphic", glyph: "Aa" },
   design: { className: "icon-graphic", glyph: "Aa" },
   motion: { className: "icon-motion", glyph: "◉" },
   animation: { className: "icon-motion", glyph: "◉" },
-  video: { className: "icon-video", glyph: "✂" },
-  editing: { className: "icon-video", glyph: "✂" },
+  video: { className: "icon-video", glyph: "\u2702\uFE0E" },
+  editing: { className: "icon-video", glyph: "\u2702\uFE0E" },
 };
 
 export function getServiceIcon(icon: string | null): {

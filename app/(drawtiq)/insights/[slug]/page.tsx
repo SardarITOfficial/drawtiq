@@ -125,7 +125,7 @@ export default async function PostPage(props: Props) {
             </div>
             {showLink(postPage.moreLinkLabel) ? (
               <Link href="/insights" className="text-link">
-                {postPage.moreLinkLabel} <span>↗</span>
+                {postPage.moreLinkLabel} <span>{"\u2197\uFE0E"}</span>
               </Link>
             ) : null}
           </div>
@@ -148,7 +148,7 @@ export default async function PostPage(props: Props) {
                   <span>{item.readTime}</span>
                 </div>
                 <h3>{item.title}</h3>
-                <span className="insight-link">{postPage.cardLinkLabel} ↗</span>
+                <span className="insight-link">{postPage.cardLinkLabel} {"\u2197\uFE0E"}</span>
               </Link>
             ))}
           </div>
@@ -162,7 +162,7 @@ export default async function PostPage(props: Props) {
         </div>
         {showLink(postPage.ctaLabel, postPage.ctaHref) ? (
           <Link href={postPage.ctaHref} className="button button-dark">
-            {postPage.ctaLabel} <span>↗</span>
+            {postPage.ctaLabel} <span>{"\u2197\uFE0E"}</span>
           </Link>
         ) : null}
       </div>
@@ -170,7 +170,7 @@ export default async function PostPage(props: Props) {
       <p className="section-wrap" style={{ padding: "0 0 90px" }}>
         {showLink(postPage.backLabel) ? (
           <Link href="/insights" className="text-link">
-            {postPage.backLabel} <span>↗</span>
+            {postPage.backLabel} <span>{"\u2197\uFE0E"}</span>
           </Link>
         ) : null}
       </p>

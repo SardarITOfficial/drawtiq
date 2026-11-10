@@ -13,10 +13,10 @@ export function ProjectForm({
 }: {
   initial?: AdminProject;
   saved?: boolean;
-  /** CMS migration level: 1 adds type/stats/concept, 2 adds the hero line. */
+  /** CMS migration level: 1 adds type/stats/concept, 2 adds the hero line, 3 the external link. */
   cmsVersion?: number;
 }) {
-  const extra = (initial ?? {}) as AdminProject & { project_type?: string | null; stats?: unknown; is_concept?: boolean; lead?: string | null };
+  const extra = (initial ?? {}) as AdminProject & { project_type?: string | null; stats?: unknown; is_concept?: boolean; lead?: string | null; external_url?: string | null; external_label?: string | null };
   const fields: AdminFormField[] = [
     {
       name: "title",
@@ -38,9 +38,10 @@ export function ProjectForm({
     },
     {
       name: "subtitle",
-      label: "Subtitle",
+      label: "Illustration subtitle",
       type: "text",
       defaultValue: initial?.subtitle ?? "",
+      hint: "Not shown on the case study. Only the built-in project illustrations use it.",
       fullWidth: true,
     },
     {
@@ -149,6 +150,34 @@ export function ProjectForm({
           fullWidth: true,
         }]
       : []),
+    ...(cmsVersion >= 3
+      ? [
+          {
+            name: "external_label",
+            label: "Button text",
+            type: "text" as const,
+            defaultValue: extra.external_label ?? "",
+            placeholder: "View on Behance",
+            hint: "Button under the title and description on the case study. Empty hides the button.",
+          },
+          {
+            name: "external_url",
+            label: "Button link",
+            type: "text" as const,
+            defaultValue: extra.external_url ?? "",
+            placeholder: "https://www.behance.net/gallery/…",
+            hint: "The full project on Behance, Dribbble or another platform. Opens in a new tab.",
+          },
+        ]
+      : []),
+    {
+      name: "gallery",
+      label: "Gallery",
+      type: "gallery",
+      folder: "projects",
+      defaultValue: JSON.stringify(Array.isArray(initial?.gallery) ? initial.gallery : []),
+      hint: "Optional. Shown after the case study content; the layout adapts to the number of images. Click an image on the site to enlarge it.",
+    },
     ...(cmsVersion >= 1
       ? [
           { name: "case_study_heading", label: "Case study details", type: "heading" as const },

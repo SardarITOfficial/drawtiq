@@ -59,12 +59,12 @@ export function TeamRoster({ members }: { members: RosterMember[] }) {
             <div className="roster-links">
               {current.linkedin ? (
                 <a href={current.linkedin} target="_blank" rel="noopener noreferrer" className="text-link">
-                  LinkedIn <span>↗</span>
+                  LinkedIn <span>{"\u2197\uFE0E"}</span>
                 </a>
               ) : null}
               {current.website ? (
                 <a href={current.website} target="_blank" rel="noopener noreferrer" className="text-link">
-                  Portfolio <span>↗</span>
+                  Portfolio <span>{"\u2197\uFE0E"}</span>
                 </a>
               ) : null}
             </div>

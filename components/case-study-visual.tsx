@@ -35,7 +35,7 @@ export function CaseStudyVisual({ project }: { project: PublicProject }) {
             <strong id="case-number">
               {project.visual?.number ?? project.visual?.listNumber ?? "—"}
             </strong>
-            <span className="growth">↗ Clearer insights, less friction</span>
+            <span className="growth">{"\u2197\uFE0E"} Clearer insights, less friction</span>
           </div>
           <svg viewBox="0 0 500 140" preserveAspectRatio="none">
             <path

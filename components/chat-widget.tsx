@@ -111,7 +111,7 @@ function ReviewCard({ review }: { review: ReviewState }) {
         </ul>
       ) : null}
       <Link className="cb-review-link" href={`/design-review?url=${encodeURIComponent(report.url)}`}>
-        Open full report with images ↗
+        Open full report with images {"\u2197\uFE0E"}
       </Link>
     </div>
   );

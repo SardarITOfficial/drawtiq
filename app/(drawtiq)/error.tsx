@@ -18,10 +18,10 @@ export default function ContentError({ reset }: { error: Error; reset: () => voi
         </p>
         <div className="hero-actions" style={{ marginTop: "30px" }}>
           <button className="button button-dark" type="button" onClick={() => reset()}>
-            Try again <span>↗</span>
+            Try again <span>{"\u2197\uFE0E"}</span>
           </button>
           <Link href="/" className="text-link">
-            Back to home <span>↗</span>
+            Back to home <span>{"\u2197\uFE0E"}</span>
           </Link>
         </div>
       </section>

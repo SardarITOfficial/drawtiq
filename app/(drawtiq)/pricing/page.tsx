@@ -115,7 +115,7 @@ export default async function PricingPage() {
           <div className="included-grid">
             {includedItems.map((item) => (
               <div className="included-item" key={item}>
-                <span aria-hidden="true">✳</span>
+                <span aria-hidden="true">{"\u2733\uFE0E"}</span>
                 {item}
               </div>
             ))}
@@ -184,7 +184,7 @@ export default async function PricingPage() {
           </div>
           {showLink(copy.ctaLabel, copy.ctaHref) ? (
             <Link href={copy.ctaHref} className="button button-dark">
-              {copy.ctaLabel} <span>↗</span>
+              {copy.ctaLabel} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
         </div>

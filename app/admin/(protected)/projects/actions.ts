@@ -24,13 +24,23 @@ function revalidateProject(id?: string) {
   }
 }
 
+/** Keeps only { src, alt } items with an https URL or a site path. */
+function cleanGallery(items: unknown[]) {
+  return items
+    .map((item) => (item && typeof item === "object" ? (item as Record<string, unknown>) : typeof item === "string" ? { src: item } : {}))
+    .map((item) => ({ src: String(item.src ?? "").trim().slice(0, 500), alt: String(item.alt ?? "").trim().slice(0, 200) }))
+    .filter((item) => /^https:\/\//.test(item.src) || (item.src.startsWith("/") && !item.src.startsWith("//")))
+    .slice(0, 100);
+}
+
 export async function saveProject(
   formData: FormData
 ): Promise<AdminActionResult> {
   const { supabase } = await requirePermission("content:write");
   const id = formString(formData, "id").trim();
-  // The gallery is not edited here any more; its stored value is kept.
-  const gallery = formData.has("gallery") ? formJsonArray(formData, "gallery") : { value: [] as unknown[], error: null as string | null };
+  // Gallery images ({ src, alt }); when the form has no gallery field the stored value is kept.
+  const rawGallery = formData.has("gallery") ? formJsonArray(formData, "gallery") : { value: [] as unknown[], error: null as string | null };
+  const gallery = { error: rawGallery.error, value: cleanGallery(rawGallery.value ?? []) };
   const jsonErrors: Record<string, string[]> = {};
 
   if (gallery.error) {
@@ -93,6 +103,14 @@ export async function saveProject(
       .slice(0, 4);
   }
   if (formData.has("project_type")) extras.is_concept = formData.get("is_concept") === "on";
+  if (formData.has("external_url")) {
+    const url = formString(formData, "external_url").trim();
+    if (url && !/^https?:\/\/\S+$/i.test(url)) {
+      return { ok: false, error: "Please fix the highlighted fields.", fieldErrors: { external_url: ["Use a full link starting with https://"] } };
+    }
+    extras.external_url = url.slice(0, 500) || null;
+    extras.external_label = formString(formData, "external_label").trim().slice(0, 80) || null;
+  }
   if (formData.has("lead")) extras.lead = formString(formData, "lead").trim().slice(0, 600) || null;
   const { gallery: parsedGallery, ...baseData } = parsed.data as typeof parsed.data & { gallery?: unknown };
   const record = { ...baseData, ...(formData.has("gallery") ? { gallery: parsedGallery } : {}), ...extras };

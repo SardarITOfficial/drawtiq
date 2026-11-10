@@ -63,6 +63,38 @@ export default async function CmsRecordPage(
     );
   }
 
+  if (params.table === "team_members") {
+    // The team (category) is one of the teams listed on the Team page, so its
+    // per-team counts add up. Any number of people may share a team or a role.
+    const { data: teamsRow } = await supabase
+      .from("page_sections")
+      .select("content")
+      .eq("page_key", "team")
+      .eq("section_key", "teams")
+      .maybeSingle();
+    const items = (teamsRow?.content as { items?: Array<{ name?: string }> } | null)?.items ?? [];
+    const names = items.map((item) => String(item?.name ?? "").trim()).filter(Boolean);
+    const current = String((data as { discipline?: string | null } | null)?.discipline ?? "").trim();
+    if (names.length) {
+      fields = fields.map((field) =>
+        field.name === "discipline"
+          ? {
+              ...field,
+              label: "Team",
+              type: "select" as const,
+              options: [
+                { value: "", label: "— No team —" },
+                ...names.map((name) => ({ value: name, label: name })),
+                // Keep a value that is not (or no longer) in the list.
+                ...(current && !names.includes(current) ? [{ value: current, label: `${current} (not in the Teams row)` }] : []),
+              ],
+              hint: "Teams come from Website pages → Team → Teams row. Several people can share a team and a role.",
+            }
+          : field
+      );
+    }
+  }
+
   if (params.table === "pricing_plan_features") {
     const { data: plans } = await supabase
       .from("pricing_plans")

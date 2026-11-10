@@ -26,13 +26,14 @@ export const fallbackProjects: PublicProject[] = [
     featured: true,
     sortOrder: 1,
     gallery: [],
+    galleryImages: [],
     seoTitle: null,
     seoDescription: null,
     visual: {
       brand: "northstar",
       number: "$248,590",
       listNumber: "$248,590.00",
-      growth: "↗ 12.8% this month",
+      growth: "\u2197\uFE0E 12.8% this month",
       listLabel: "PRODUCT DESIGN / CONCEPT",
       detailLabel: "DESIGN EXPLORATION / DRAWTIQ",
     },
@@ -57,6 +58,7 @@ export const fallbackProjects: PublicProject[] = [
     featured: false,
     sortOrder: 2,
     gallery: [],
+    galleryImages: [],
     seoTitle: null,
     seoDescription: null,
     visual: {
@@ -86,6 +88,7 @@ export const fallbackProjects: PublicProject[] = [
     featured: false,
     sortOrder: 3,
     gallery: [],
+    galleryImages: [],
     seoTitle: null,
     seoDescription: null,
     visual: {
@@ -116,6 +119,7 @@ export const fallbackProjects: PublicProject[] = [
     featured: true,
     sortOrder: 4,
     gallery: [],
+    galleryImages: [],
     seoTitle: null,
     seoDescription: null,
     visual: {
@@ -145,6 +149,7 @@ export const fallbackProjects: PublicProject[] = [
     featured: false,
     sortOrder: 5,
     gallery: [],
+    galleryImages: [],
     seoTitle: null,
     seoDescription: null,
     visual: {
@@ -174,6 +179,7 @@ export const fallbackProjects: PublicProject[] = [
     featured: false,
     sortOrder: 6,
     gallery: [],
+    galleryImages: [],
     seoTitle: null,
     seoDescription: null,
     visual: {

@@ -81,10 +81,9 @@ export const PAGE_SECTIONS: Record<string, SectionDef[]> = {
   ],
   about: [
     { table: "about_sections", key: "hero", title: "Hero" },
-    { table: "about_sections", key: "studio-band", title: "Studio photo", hide: ["caption", "captionEyebrow", "imageSet"], kinds: { image: "image" }, labels: { image: "Photo", alt: "Photo description (alt text)", captionIndex: "Caption label", captionText: "Caption", width: "Photo width (px)", height: "Photo height (px)" } },
     { table: "about_sections", key: "point-of-view", title: "Our point of view" },
     { table: "about_sections", key: "values", title: "Values heading", description: "The value cards are listed below." },
-    { table: "about_sections", key: "team", title: "Team heading", description: "The team cards come from Team." },
+    { table: "about_sections", key: "team", title: "Team section", description: "Heading and link. The people shown are the named team members from Website pages → Team.", hide: ["disclaimer"], labels: { linkLabel: "Link label", linkHref: "Link" } },
     { table: "about_sections", key: "cta", title: "Closing call to action" },
     seo("about"),
   ],

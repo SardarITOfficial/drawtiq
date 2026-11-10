@@ -55,7 +55,7 @@ export default async function WebsitePageEditor(props: PageEditorProps) {
         description={page.description}
         actions={
           <a className="admin-button admin-button-secondary" href={page.publicHref} target="_blank" rel="noreferrer">
-            View page ↗
+            View page {"\u2197\uFE0E"}
           </a>
         }
       />

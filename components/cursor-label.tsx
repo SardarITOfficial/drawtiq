@@ -90,7 +90,7 @@ export function CursorLabel() {
       className={`cursor-label ${visible ? "visible" : ""}`}
       aria-hidden="true"
     >
-      View ↗
+      View {"\u2197\uFE0E"}
     </div>
   );
 }

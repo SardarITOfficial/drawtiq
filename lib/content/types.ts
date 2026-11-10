@@ -17,6 +17,8 @@ export type ProjectVisualMeta = {
   listEyebrow?: string;
 };
 
+export type GalleryImage = { src: string; alt: string };
+
 export type PublicProject = {
   slug: string;
   title: string;
@@ -35,6 +37,11 @@ export type PublicProject = {
   featured: boolean;
   sortOrder: number;
   gallery: unknown[];
+  /** Case-study gallery images, in order (empty = no gallery section). */
+  galleryImages: GalleryImage[];
+  /** Button under the case-study description, e.g. "View on Behance". */
+  externalUrl?: string | null;
+  externalLabel?: string | null;
   /** Cover image uploaded in the admin; replaces the illustration when set. */
   coverImage?: string | null;
   /** Admin-chosen colour behind the project image; null keeps the built-in one. */

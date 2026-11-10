@@ -70,7 +70,7 @@ export default async function ContactPage() {
            <p>{content.copyParagraph}</p>
           <div className="contact-detail">
              <span className="mono">{content.emailLabel}</span>
-             <a href={`mailto:${content.email}`}>{content.email} ↗</a>
+             <a href={`mailto:${content.email}`}>{content.email} {"\u2197\uFE0E"}</a>
           </div>
           <div className="contact-detail">
             <span className="mono">{nextSteps.label}</span>
@@ -100,7 +100,7 @@ export default async function ContactPage() {
           {fields.filter((field) => !["text", "email", "select"].includes(field.field_type)).map((field) => <ContactField key={field.id} field={field} />)}
 
           <button className="button button-accent form-submit" type="submit">
-             {content.submitLabel} <span>↗</span>
+             {content.submitLabel} <span>{"\u2197\uFE0E"}</span>
           </button>
           <p className="form-hint" id="form-hint" role="status" aria-live="polite">
              {content.hint}

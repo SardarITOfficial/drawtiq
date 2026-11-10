@@ -35,7 +35,7 @@ export function ServiceHeroVisual({
           <span className="sc-card-head">
             <span className="mono">{number}</span>
             <span className="sc-card-label">{title}</span>
-            <span className="sc-card-arrow" aria-hidden="true">↗</span>
+            <span className="sc-card-arrow" aria-hidden="true">{"\u2197\uFE0E"}</span>
           </span>
           <span className="sc-card-art" aria-hidden="true">
             <ServiceArt kind={kind} id={id} />

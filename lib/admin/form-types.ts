@@ -19,7 +19,9 @@ export type AdminFormFieldType =
   /** A heading with an optional highlighted phrase per line (markup). */
   | "richHeading"
   /** Article body blocks (paragraphs, sub-headings, quotes, lists). */
-  | "blocks";
+  | "blocks"
+  /** Any number of images ({ src, alt }) from the media library or uploads. */
+  | "gallery";
 
 export type AdminFormField = {
   name: string;

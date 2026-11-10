@@ -48,7 +48,7 @@ export default async function EditServicePage(props: PageProps) {
         description={`Service page: ${pagePath}`}
         actions={
           <a className="admin-button admin-button-secondary" href={pagePath} target="_blank" rel="noreferrer">
-            View page ↗
+            View page {"\u2197\uFE0E"}
           </a>
         }
       />

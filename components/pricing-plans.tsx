@@ -152,7 +152,7 @@ export function PricingPlans({
             </p>
             {showLink(plan.cta, ctaHref) ? (
               <Link href={ctaHref} className="button button-dark pricing-cta">
-                {plan.cta} <span>↗</span>
+                {plan.cta} <span>{"\u2197\uFE0E"}</span>
               </Link>
             ) : null}
             <ul className="pricing-features">

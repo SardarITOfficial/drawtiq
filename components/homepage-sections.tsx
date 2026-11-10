@@ -1,3 +1,4 @@
+import { textGlyphs } from "@/lib/content/glyphs";
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ProjectShot } from "@/components/project-shot";
@@ -95,8 +96,8 @@ const PROCESS_FALLBACK = {
   steps: [
     { index: "01", symbol: "⌕", title: "Discover", body: "We ask a lot of questions, listen properly, and resist the urge to jump to a solution.", label: "LISTEN FIRST" },
     { index: "02", symbol: "⌗", title: "Define", body: "We agree on the problem, the constraints, and what success actually looks like.", label: "FIND THE FOCUS" },
-    { index: "03", symbol: "✳", title: "Design", body: "We make, test, throw away, and make again until it feels inevitable.", label: "MAKE IT REAL" },
-    { index: "04", symbol: "↗", title: "Deliver", body: "We hand over work your team can use, with the files and context to keep it moving.", label: "BUILT TO MOVE" },
+    { index: "03", symbol: "\u2733\uFE0E", title: "Design", body: "We make, test, throw away, and make again until it feels inevitable.", label: "MAKE IT REAL" },
+    { index: "04", symbol: "\u2197\uFE0E", title: "Deliver", body: "We hand over work your team can use, with the files and context to keep it moving.", label: "BUILT TO MOVE" },
   ],
 };
 
@@ -294,7 +295,8 @@ function getSection(sections: HomepageSection[], key: string, fallback: any, v2 
     merged[mapping.title] = restoreHeadingMarkup(key, merged[mapping.title]);
   }
 
-  return merged;
+  // Symbols typed in the CMS (↗ ✳ …) render as text, not emoji, on iOS.
+  return textGlyphs(merged);
 }
 
 const HOMEPAGE_ORDER = [
@@ -429,12 +431,12 @@ export async function HomepageHero() {
         <div className="hero-actions">
           {showLink(content.ctaPrimary.label, content.ctaPrimary.href) ? (
             <Link href={content.ctaPrimary.href} className="button button-dark">
-              {content.ctaPrimary.label} <span>↗</span>
+              {content.ctaPrimary.label} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
           {showLink(content.ctaSecondary.label, content.ctaSecondary.href) ? (
             <Link href={content.ctaSecondary.href} className="text-link">
-              {content.ctaSecondary.label} <span>↗</span>
+              {content.ctaSecondary.label} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
         </div>
@@ -482,7 +484,7 @@ export async function HomepageHero() {
         <div className="floating-ui ui-bottom">
           <span className="ui-line"></span>
           <span className="mono">{content.floatingUiBottom.value}</span>
-          <span className="ui-arrow">↗</span>
+          <span className="ui-arrow">{"\u2197\uFE0E"}</span>
         </div>
         <div className="art-caption mono">{content.artCaption}</div>
       </div>
@@ -520,7 +522,7 @@ function ShowcaseCardShell({
       <span className="sc-card-head">
         <span className="mono">{card.index}</span>
         <span className="sc-card-label">{card.label}</span>
-        <span className="sc-card-arrow" aria-hidden="true">↗</span>
+        <span className="sc-card-arrow" aria-hidden="true">{"\u2197\uFE0E"}</span>
       </span>
       <span className="sc-card-art" aria-hidden="true">{children}</span>
       <span className="sc-card-caption">{card.caption}</span>
@@ -570,7 +572,7 @@ export async function HomepageShowcaseSection({ variant = "dark" }: { variant?: 
             <div className="sc-actions">
               {showLink(content.ctaPrimary.label, content.ctaPrimary.href) ? (
                 <Link href={content.ctaPrimary.href} className="button button-accent">
-                  {content.ctaPrimary.label} <span>↗</span>
+                  {content.ctaPrimary.label} <span>{"\u2197\uFE0E"}</span>
                 </Link>
               ) : null}
               {showLink(content.ctaSecondary.label, content.ctaSecondary.href) ? (
@@ -605,7 +607,7 @@ export async function HomepageShowcaseSection({ variant = "dark" }: { variant?: 
             {[...marquee, ...marquee].map((item, i) => (
               <span key={`${item}-${i}`} className={i % 2 ? "is-outline" : undefined}>
                 {item}
-                <em>✳</em>
+                <em>{"\u2733\uFE0E"}</em>
               </span>
             ))}
           </span>
@@ -631,7 +633,7 @@ export async function HomepageTrustStrip() {
         <ul className="trust-track">
           {[...content.principles, ...content.principles].map((principle, i) => (
             <li key={`${principle}-${i}`} aria-hidden={i >= content.principles.length ? "true" : undefined}>
-              <span aria-hidden="true">✳</span>
+              <span aria-hidden="true">{"\u2733\uFE0E"}</span>
               {principle}
             </li>
           ))}
@@ -673,7 +675,7 @@ export async function HomepageWorkSection() {
         </div>
         {showLink(content.cta.label, toContactPage(content.cta.href)) ? (
           <Link href={toContactPage(content.cta.href)} className="text-link">
-            {content.cta.label} <span>↗</span>
+            {content.cta.label} <span>{"\u2197\uFE0E"}</span>
           </Link>
         ) : null}
       </div>
@@ -708,7 +710,7 @@ export async function HomepageWorkSection() {
                       <small>Total balance</small>
                       <strong>{listNumber}</strong>
                       <span className="growth">
-                        {project.visual?.growth ?? "↗ 12.8% this month"}
+                        {project.visual?.growth ?? "\u2197\uFE0E 12.8% this month"}
                       </span>
                     </div>
                     <svg viewBox="0 0 500 140" preserveAspectRatio="none">
@@ -824,7 +826,7 @@ export async function HomepageWorkSection() {
                   <h3>{project.title}</h3>
                   <p>{project.summary ?? project.subtitle ?? ""}</p>
                 </div>
-                <span className="round-arrow">↗</span>
+                <span className="round-arrow">{"\u2197\uFE0E"}</span>
               </div>
             </Link>
           );
@@ -872,7 +874,7 @@ export async function HomepageServicesSection() {
               <div className="service-detail">
                 {service.tags.length ? service.tags.join(" · ") : content.tagsFallback}
               </div>
-              <span className="service-arrow">↗</span>
+              <span className="service-arrow">{"\u2197\uFE0E"}</span>
             </Link>
           );
         })}
@@ -999,7 +1001,7 @@ export async function HomepageStudioSection() {
           </div>
           {showLink(studioLink.label, studioLink.href) ? (
             <Link href={studioLink.href} className="text-link studio-link">
-              {studioLink.label} <span>↗</span>
+              {studioLink.label} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
         </div>
@@ -1078,7 +1080,7 @@ export async function HomepageInsightsSection() {
         </div>
         {showLink(content.cta.label, toContactPage(content.cta.href)) ? (
           <Link href={toContactPage(content.cta.href)} className="text-link">
-            {content.cta.label} <span>↗</span>
+            {content.cta.label} <span>{"\u2197\uFE0E"}</span>
           </Link>
         ) : null}
       </div>
@@ -1095,7 +1097,7 @@ export async function HomepageInsightsSection() {
               <span>{post.readTime}</span>
             </div>
             <h3>{post.title}</h3>
-            <span className="insight-link">{content.cardLinkLabel} ↗</span>
+            <span className="insight-link">{content.cardLinkLabel} {"\u2197\uFE0E"}</span>
           </Link>
         ))}
       </div>
@@ -1106,7 +1108,7 @@ export async function HomepageInsightsSection() {
         </div>
         {showLink(content.ctaLabel, content.ctaHref) ? (
           <Link href={content.ctaHref} className="button button-dark">
-            {content.ctaLabel} <span>↗</span>
+            {content.ctaLabel} <span>{"\u2197\uFE0E"}</span>
           </Link>
         ) : null}
       </div>
@@ -1145,7 +1147,7 @@ export async function HomepageContactSection() {
           <h2><RichText value={content.heading} /></h2>
           <p>{content.paragraph}</p>
           <a className="contact-email" href={`mailto:${content.email || settings?.email_address || "contact@drawtiq.com"}`}>
-            {content.email || settings?.email_address || "contact@drawtiq.com"} <span>↗</span>
+            {content.email || settings?.email_address || "contact@drawtiq.com"} <span>{"\u2197\uFE0E"}</span>
           </a>
         </div>
         <form className="contact-form" id="project-form" method="post" action="/api/inquiries">
@@ -1162,7 +1164,7 @@ export async function HomepageContactSection() {
             <HomepageContactField key={field.id} field={field} />
           ))}
           <button className="button button-accent form-submit" type="submit">
-            {submitLabel} <span>↗</span>
+            {submitLabel} <span>{"\u2197\uFE0E"}</span>
           </button>
           <p className="form-hint" id="form-hint" role="status" aria-live="polite">
             {hint}

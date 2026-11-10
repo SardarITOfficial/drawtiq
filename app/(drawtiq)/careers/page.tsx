@@ -120,7 +120,7 @@ export default async function CareersPage() {
         <p className="lead">{hero.lead}</p>
         <div className="hero-actions" style={{ marginTop: "30px" }}>
           <a href={`mailto:${emailFor(hero.primaryEmail)}`} className="button button-dark">
-            {hero.primaryLabel} <span>↗</span>
+            {hero.primaryLabel} <span>{"\u2197\uFE0E"}</span>
           </a>
           {showLink(hero.secondaryLabel) ? (
             <Link href="#open-roles" className="text-link">
@@ -166,7 +166,7 @@ export default async function CareersPage() {
               </div>
               <p>{role.summary}</p>
               <Link href={`/careers/${role.slug}`} className="text-link">
-                {rolesHeading.applyLabel} <span>↗</span>
+                {rolesHeading.applyLabel} <span>{"\u2197\uFE0E"}</span>
               </Link>
             </article>
           ))}
@@ -176,7 +176,7 @@ export default async function CareersPage() {
           <h3>{roleOpen.heading}</h3>
           <p>{roleOpen.body}</p>
           <a href={`mailto:${emailFor(roleOpen.email)}`} className="button button-accent">
-            {roleOpen.label} <span>↗</span>
+            {roleOpen.label} <span>{"\u2197\uFE0E"}</span>
           </a>
         </div>
 
@@ -219,7 +219,7 @@ export default async function CareersPage() {
             <p>{cta.body}</p>
           </div>
           <a href={`mailto:${emailFor(cta.email)}`} className="button button-dark">
-            {cta.label} <span>↗</span>
+            {cta.label} <span>{"\u2197\uFE0E"}</span>
           </a>
         </div>
       </section>

@@ -21,7 +21,7 @@ export function ServiceIndexGrid({ services, tagsFallback }: { services: PublicS
               <span className="sc-card-head">
                 <span className="mono">{number}</span>
                 <span className="sc-card-label">{service.title}</span>
-                <span className="sc-card-arrow" aria-hidden="true">↗</span>
+                <span className="sc-card-arrow" aria-hidden="true">{"\u2197\uFE0E"}</span>
               </span>
               <span
                 className="sc-card-art svc-tile-art"

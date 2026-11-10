@@ -8,6 +8,7 @@ import type { AdminFormField } from "@/lib/admin/form-types";
 import { ColorField } from "./color-field";
 import { ImageField } from "./image-field";
 import { FormWidget } from "./field-widgets";
+import { GalleryInput } from "./gallery-input";
 
 type AdminRecordFormProps = {
   action: (formData: FormData) => Promise<AdminActionResult>;
@@ -162,6 +163,22 @@ export function AdminRecordForm({
                   fields={field.itemFields}
                   itemLabel={field.itemLabel}
                   max={field.maxItems}
+                />
+                {field.hint ? <p className="admin-field-hint">{field.hint}</p> : null}
+                {errorMessage ? <p className="admin-field-error">{errorMessage}</p> : null}
+              </div>
+            );
+          }
+
+          if (field.type === "gallery") {
+            return (
+              <div className="admin-form-field is-full" key={field.name}>
+                <span className="admin-field-label">{field.label}</span>
+                <GalleryInput
+                  name={field.name}
+                  id={`field-${field.name}`}
+                  defaultValue={String(field.defaultValue ?? "[]")}
+                  folder={field.folder}
                 />
                 {field.hint ? <p className="admin-field-hint">{field.hint}</p> : null}
                 {errorMessage ? <p className="admin-field-error">{errorMessage}</p> : null}

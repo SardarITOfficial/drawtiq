@@ -1,4 +1,5 @@
 import "server-only";
+import { textGlyphs } from "@/lib/content/glyphs";
 
 import { getPageSections } from "./cms";
 import { isCmsV2 } from "./cms-version";
@@ -47,8 +48,9 @@ export async function pageContent<T extends Record<string, any>>(
   const [{ data }, v2] = await Promise.all([getPageSections(pageKey), isCmsV2()]);
   const stored = data.find((section) => section.section_key === sectionKey)?.content;
   const base = v2 ? blankLike(fallback) : fallback;
+  // textGlyphs: symbols typed in the CMS (↗ ✳ …) render as text, not emoji.
   return stored && typeof stored === "object"
-    ? (mergeContent(base, stored) as T)
+    ? textGlyphs(mergeContent(base, stored) as T)
     : base;
 }
 

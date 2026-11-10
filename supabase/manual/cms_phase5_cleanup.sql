@@ -84,7 +84,7 @@ alter table public.homepage_sections drop column if exists section_type;
 alter table public.about_sections drop column if exists title;
 alter table public.contact_settings drop column if exists email_address;
 alter table public.careers_roles drop column if exists meta;
-alter table public.projects drop column if exists gallery;
+-- projects.gallery is kept: it holds the case-study gallery (Migration B).
 alter table public.services drop column if exists faqs;
 
 -- Replace with COMMIT only after explicit approval.

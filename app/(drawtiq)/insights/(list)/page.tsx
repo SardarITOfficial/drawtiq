@@ -81,7 +81,7 @@ export default async function InsightsPage() {
                   <span>{post.readTime}</span>
                 </div>
                 <h3>{post.title}</h3>
-                <span className="insight-link">{listHeading.cardLinkLabel} ↗</span>
+                <span className="insight-link">{listHeading.cardLinkLabel} {"\u2197\uFE0E"}</span>
               </Link>
             ))}
           </div>
@@ -96,7 +96,7 @@ export default async function InsightsPage() {
           </div>
           {showLink(cta.label, cta.href) ? (
             <Link href={cta.href} className="button button-dark">
-              {cta.label} <span>↗</span>
+              {cta.label} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
         </div>

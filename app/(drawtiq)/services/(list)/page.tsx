@@ -73,7 +73,7 @@ export default async function ServicesPage() {
               <p>{panel.body}</p>
               {showLink(panel.label, panel.href) ? (
                 <Link href={panel.href} className="text-link">
-                  {panel.label} <span>↗</span>
+                  {panel.label} <span>{"\u2197\uFE0E"}</span>
                 </Link>
               ) : null}
             </article>
@@ -87,7 +87,7 @@ export default async function ServicesPage() {
           </div>
           {showLink(cta.label, cta.href) ? (
             <Link href={cta.href} className="button button-dark">
-              {cta.label} <span>↗</span>
+              {cta.label} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
         </div>

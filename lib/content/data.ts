@@ -18,6 +18,7 @@ import type {
   PublicDeliverable,
   PublicFaq,
   PublicPost,
+  GalleryImage,
   PublicProject,
   PublicService,
   ServiceDetailFallback,
@@ -50,6 +51,8 @@ type ProjectRow = {
   lead?: string | null;
   stats?: unknown;
   is_concept?: boolean | null;
+  external_url?: string | null;
+  external_label?: string | null;
 };
 
 type ServiceRow = {
@@ -276,6 +279,24 @@ function normalizeDisplay(value: unknown): string {
   );
 }
 
+/** Gallery items are { src, alt } objects; plain path strings are accepted too. */
+function normalizeGallery(value: unknown): GalleryImage[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      if (typeof item === "string") return { src: item.trim(), alt: "" };
+      const record = asRecord(item);
+      return record ? { src: asString(record.src)?.trim() ?? "", alt: asString(record.alt)?.trim() ?? "" } : { src: "", alt: "" };
+    })
+    .filter((item) => item.src && (/^https:\/\//.test(item.src) || (item.src.startsWith("/") && !item.src.startsWith("//"))));
+}
+
+/** Only http(s) links are shown as the external project button. */
+function safeExternalUrl(value: unknown): string | null {
+  const url = asString(value)?.trim();
+  return url && /^https?:\/\/\S+$/i.test(url) ? url : null;
+}
+
 function mapProject(row: ProjectRow, v2 = false, version = 0): PublicProject {
   // In v2 the database is the only source for every text field.
   const fallback = v2 ? undefined : fallbackProjects.find((item) => item.slug === row.slug);
@@ -313,6 +334,9 @@ function mapProject(row: ProjectRow, v2 = false, version = 0): PublicProject {
     featured: row.featured === true,
     sortOrder: asNumber(row.sort_order),
     gallery: Array.isArray(row.gallery) ? row.gallery : [],
+    galleryImages: normalizeGallery(row.gallery),
+    externalUrl: safeExternalUrl(row.external_url),
+    externalLabel: asString(row.external_label) ?? null,
     coverImage: asString(row.cover_image_path) ?? (version >= 2 ? null : art?.coverImage) ?? null,
     backgroundColor: asString(row.background_color) ?? null,
     seoTitle: asString(row.seo_title) ?? fallback?.seoTitle ?? null,

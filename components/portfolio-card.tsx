@@ -51,7 +51,7 @@ export function PortfolioCard({
               <small>Total balance</small>
               <strong>{listNumber}</strong>
               <span className="growth">
-                {project.visual?.growth ?? labels?.growth ?? "↗ 12.8% this month"}
+                {project.visual?.growth ?? labels?.growth ?? "\u2197\uFE0E 12.8% this month"}
               </span>
             </div>
             <svg viewBox="0 0 500 140" preserveAspectRatio="none">
@@ -178,7 +178,7 @@ export function PortfolioCard({
           <h3>{project.title}</h3>
           <p>{project.summary ?? project.subtitle ?? ""}</p>
         </div>
-        <span className="round-arrow">↗</span>
+        <span className="round-arrow">{"\u2197\uFE0E"}</span>
       </div>
     </Link>
   );

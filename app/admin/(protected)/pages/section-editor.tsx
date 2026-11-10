@@ -124,7 +124,7 @@ export function SectionEditor({
         </Link>
         {viewHref ? (
           <a className="admin-text-link" href={viewHref} target="_blank" rel="noreferrer">
-            View on site ↗
+            View on site {"\u2197\uFE0E"}
           </a>
         ) : null}
       </div>

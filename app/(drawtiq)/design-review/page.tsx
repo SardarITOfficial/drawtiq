@@ -62,7 +62,7 @@ export default async function DesignReviewPage(props: { searchParams: Promise<{ 
           </div>
           {showLink(cta.button.label, cta.button.href) ? (
             <Link href={cta.button.href} className="button button-dark">
-              {cta.button.label} <span>↗</span>
+              {cta.button.label} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
         </div>

@@ -51,7 +51,7 @@ export async function ServiceDetailPage({ routeSlug: builtInRoute, serviceSlug }
         <div className="hero-actions" style={{ marginTop: "30px" }}>
           {showLink(copy.heroPrimaryLabel, copy.heroPrimaryHref) ? (
             <Link href={copy.heroPrimaryHref} className="button button-dark">
-              {copy.heroPrimaryLabel} <span>↗</span>
+              {copy.heroPrimaryLabel} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
           {showLink(copy.heroSecondaryLabel) ? (
@@ -87,7 +87,7 @@ export async function ServiceDetailPage({ routeSlug: builtInRoute, serviceSlug }
             ))}
             {showLink(detail.exploreLabel, detail.exploreHref) ? (
               <Link href={detail.exploreHref} className="text-link">
-                {detail.exploreLabel} <span>↗</span>
+                {detail.exploreLabel} <span>{"\u2197\uFE0E"}</span>
               </Link>
             ) : null}
           </div>
@@ -142,7 +142,7 @@ export async function ServiceDetailPage({ routeSlug: builtInRoute, serviceSlug }
           </div>
           {showLink(detail.cta.label, detail.cta.href) ? (
             <Link href={detail.cta.href} className="button button-dark">
-              {detail.cta.label} <span>↗</span>
+              {detail.cta.label} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
         </div>

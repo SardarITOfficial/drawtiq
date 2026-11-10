@@ -109,7 +109,7 @@ export function ReviewTool({ initialUrl, copy, ai = false }: { initialUrl: strin
             disabled={running}
           />
           <button className="button button-accent" type="submit" disabled={running} aria-busy={running || undefined}>
-            {running ? "Checking…" : copy.button} <span aria-hidden="true">↗</span>
+            {running ? "Checking…" : copy.button} <span aria-hidden="true">{"\u2197\uFE0E"}</span>
           </button>
         </div>
         <p id="dr-form-note" className="dr-form-note">{copy.note}</p>

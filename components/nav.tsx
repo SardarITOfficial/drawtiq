@@ -17,7 +17,11 @@ const links = [
   { href: "/careers", label: "Careers" },
 ];
 
-/** Show the design review ("Audit") after Services, even if the CMS menu predates it. */
+/**
+ * Before Migration B the design review ("Audit") was not a menu row, so it is
+ * added after Services. From Migration B it is an ordinary, editable row in
+ * Header & Footer, and the menu shows exactly what is stored.
+ */
 function withReviewLink(items: NavItem[]): NavItem[] {
   if (items.some((item) => item.href === "/design-review")) return items;
   const services = items.findIndex((item) => item.href === "/services");
@@ -28,8 +32,11 @@ function withReviewLink(items: NavItem[]): NavItem[] {
 export function Nav({
   items,
   site,
+  addReviewLink = true,
 }: {
   items?: NavItem[];
+  /** False once the "Audit" link is stored in the menu (CMS level 3). */
+  addReviewLink?: boolean;
   site?: {
     logoPath?: string;
     /** White logo shown in dark mode. */
@@ -45,7 +52,7 @@ export function Nav({
   const [isScrolled, setIsScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const navigation = items?.length ? withReviewLink(items) : links.map((link, index) => ({
+  const navigation = items?.length ? (addReviewLink ? withReviewLink(items) : items) : links.map((link, index) => ({
     ...link,
     id: link.href,
     order_index: index,
@@ -129,7 +136,7 @@ export function Nav({
           <ThemeToggle />
           {showLink(site?.navCtaLabel || "Start a project", site?.navCtaHref || "/contact") ? (
             <Link href={site?.navCtaHref || "/contact"} className="button button-dark header-cta">
-              {site?.navCtaLabel || "Start a project"} <span>↗</span>
+              {site?.navCtaLabel || "Start a project"} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
           <button
@@ -157,7 +164,7 @@ export function Nav({
           ))}
           <Link href={site?.navCtaHref || "/contact"} className="mobile-contact" onClick={() => setOpen(false)}>
             {site?.mobileCtaEyebrow || "Have a project in mind?"}
-            <span>{site?.mobileCtaLabel || "Start a project"} ↗</span>
+            <span>{site?.mobileCtaLabel || "Start a project"} {"\u2197\uFE0E"}</span>
           </Link>
         </nav>
       </div>

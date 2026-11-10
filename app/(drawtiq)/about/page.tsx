@@ -1,3 +1,4 @@
+import { textGlyphs } from "@/lib/content/glyphs";
 import Link from "next/link";
 import { getAboutSections, getAboutValues, getTeamMembers } from "@/lib/content/cms";
 import { getPageSeo } from "@/lib/content/page-content";
@@ -7,6 +8,7 @@ import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import { HomepageStudioArt } from "@/components/homepage-sections";
 import { FALLBACK_TEAM, TeamGrid } from "@/components/team-grid";
+import { TeamPeople } from "@/components/team-people";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo("about");
@@ -43,7 +45,7 @@ function mergeSection(base: any, override: any): any {
 function section(sections: any[], key: string, fallback: any, v2 = false) {
   const base = v2 ? blankLike(fallback) : fallback;
   const value = sections.find((item) => item.section_key === key)?.content;
-  return value && typeof value === "object" ? mergeSection(base, value) : base;
+  return value && typeof value === "object" ? textGlyphs(mergeSection(base, value)) : base;
 }
 
 export default async function AboutPage() {
@@ -51,17 +53,14 @@ export default async function AboutPage() {
   const hero = section(sections, "hero", { eyebrow: "05 / The studio", heading: "Not just how it looks.<br /><em>How it works.</em>", lead: "We make digital products and identities for teams who want the work to do a job—not just look the part." }, v2);
   const point = section(sections, "point-of-view", { eyebrow: "Our point of view", heading: "Curiosity, plain talk, and <em>care.</em>", paragraphs: ["We're a small studio. We work directly with founders and product teams, ask a lot of questions, and stay close to the work from first sketch to launch. No handoffs to a mystery team.", "No design theatre. No decks that die in a folder. Just clear decisions and work that ships.", "We do our best work when design is part of the thinking from the beginning—not a layer added at the end."] }, v2);
   const valueHeading = section(sections, "values", { eyebrow: "What guides us", heading: "A few things we <em>believe.</em>" }, v2);
-  const teamHeading = section(sections, "team", { eyebrow: "The people behind the pixels", heading: "Small team. <em>Long attention spans.</em>", note: "A flexible studio model brings the right creative skills together around each project.", disclaimer: "The team grid illustrates the studio disciplines, not named individual staff profiles." }, v2);
-  const studioBand = section(sections, "studio-band", {
-    image: "/assets/about/drawtiq-studio-1600.webp",
-    width: 2752,
-    height: 1536,
-    alt: "Inside the Drawtiq studio: a bright workspace with desks, plants, and the Drawtiq logo and slogan on the wall.",
-    captionIndex: "The studio, in real life",
-    captionText: "Better design. Bigger tomorrow.",
-  }, v2);
+  // The team section shows the people managed on the Team page (Admin → Team).
+  const teamHeading = section(sections, "team", { eyebrow: "The team", heading: "The people who <em>do the work.</em>", note: "The designers you meet at the start stay with your project through launch.", linkLabel: "Meet the whole team", linkHref: "/team" }, v2);
   const cta = section(sections, "cta", { heading: "Good work starts with a good question.", paragraph: "Tell us what you're hoping to make better.", button: { label: "Start a conversation", href: "/contact" } }, v2);
   const valueItems = values.length ? values.map((item) => [item.index_label, item.title, item.body]) : v2 ? [] : fallbackValues;
+  // Named people first (as on the Team page); without any, the discipline cards remain.
+  const people = team
+    .filter((item) => item.name?.trim())
+    .map((item) => ({ id: item.id, name: item.name!.trim(), role: item.role, photo: item.photo_path || null }));
   const teamItems: Array<[string, string]> = team.length ? team.map((item) => [item.role, item.discipline || ""]) : v2 ? [] : FALLBACK_TEAM;
   return (
     <main id="main">
@@ -75,26 +74,6 @@ export default async function AboutPage() {
           {hero.lead}
         </p>
       </section>
-
-      <figure className="studio-band">
-        <img
-          className="studio-band-media"
-          // Only the 1600px copy of the studio photo is kept.
-          src={/drawtiq-studio-\d+\.webp$|about\/drawtiq\.jpg$/.test(studioBand.image) ? "/assets/about/drawtiq-studio-1600.webp" : studioBand.image}
-          width={studioBand.width}
-          height={studioBand.height}
-          alt={studioBand.alt}
-          loading="lazy"
-          decoding="async"
-        />
-        <figcaption className="studio-band-caption">
-          <span className="mono">
-            <span className="status-dot" aria-hidden="true"></span>
-            {studioBand.captionIndex}
-          </span>
-          <span className="mono">{studioBand.captionText}</span>
-        </figcaption>
-      </figure>
 
       <section className="page-content section-wrap">
         <div className="about-split">
@@ -125,11 +104,15 @@ export default async function AboutPage() {
           <p className="heading-note">{teamHeading.note}</p>
         </div>
 
-        <TeamGrid items={teamItems} />
+        {people.length ? <TeamPeople people={people} href={teamHeading.linkHref || "/team"} /> : <TeamGrid items={teamItems} />}
 
-        <p className="team-note">
-          {teamHeading.disclaimer}
-        </p>
+        {showLink(teamHeading.linkLabel, teamHeading.linkHref) ? (
+          <p className="team-people-link">
+            <Link href={teamHeading.linkHref} className="text-link">
+              {teamHeading.linkLabel} <span aria-hidden="true">{"\u2192\uFE0E"}</span>
+            </Link>
+          </p>
+        ) : null}
 
         <div className="page-cta">
           <div>
@@ -138,7 +121,7 @@ export default async function AboutPage() {
           </div>
           {showLink(cta.button.label, cta.button.href) ? (
             <Link href={cta.button.href} className="button button-dark">
-              {cta.button.label} <span>↗</span>
+              {cta.button.label} <span>{"\u2197\uFE0E"}</span>
             </Link>
           ) : null}
         </div>

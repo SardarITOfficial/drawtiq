@@ -121,12 +121,12 @@ export default async function CareerRolePage(props: Props) {
             {role.isOpen ? (
               showLink(copy.applyLabel, applyHref) ? (
                 <Link href={applyHref} className="button button-accent">
-                  {copy.applyLabel} <span>↗</span>
+                  {copy.applyLabel} <span>{"\u2197\uFE0E"}</span>
                 </Link>
               ) : null
             ) : (
               <a href={`mailto:${careersEmail}`} className="text-link">
-                {careersEmail} <span>↗</span>
+                {careersEmail} <span>{"\u2197\uFE0E"}</span>
               </a>
             )}
           </div>
@@ -189,12 +189,12 @@ export default async function CareerRolePage(props: Props) {
           {role.isOpen ? (
             showLink(copy.applyLabel, applyHref) ? (
               <Link href={applyHref} className="button button-dark">
-                {copy.applyLabel} <span>↗</span>
+                {copy.applyLabel} <span>{"\u2197\uFE0E"}</span>
               </Link>
             ) : null
           ) : (
             <a href={`mailto:${careersEmail}`} className="button button-dark">
-              {careersEmail} <span>↗</span>
+              {careersEmail} <span>{"\u2197\uFE0E"}</span>
             </a>
           )}
         </div>

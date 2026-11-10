@@ -91,7 +91,7 @@ export const WEBSITE_PAGES: WebsitePage[] = [
     key: "about",
     label: "About",
     publicHref: "/about",
-    description: "Studio story, photo, values and the team introduction.",
+    description: "Studio story, values and the team section (people come from Team).",
     tables: [{ table: "about_values", title: "Value cards", description: "The belief cards on the About page." }],
   },
   {

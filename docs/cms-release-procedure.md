@@ -79,12 +79,16 @@ applies them automatically.
 | Migration A (content into the database, CMS v2 switch) | `supabase/migrations/20261108000100_cms_v2_content.sql` | Run on 2026-11-08 |
 | Verify A | `supabase/manual/20261108000100_cms_v2_content.verify.sql` | Optional re-check |
 | Code release (Phases L, 1, 3, 4) | branch `cms/restructure` → `main` | Deploys automatically |
-| Migration A2 (cover images, service previews, case-study lead, application form text) | `supabase/migrations/20261108000200_cms_v2_media.sql` | Run after the code is live |
+| Migration A2 (cover images, service previews, case-study lead, application form text) | `supabase/migrations/20261108000200_cms_v2_media.sql` | Run on 2026-11-10 |
 | Verify A2 | `supabase/manual/20261108000200_cms_v2_media.verify.sql` | Every row ok = true |
+| Code release (media library, case-study gallery and button, About team, iPhone symbols) | `main` | Deploys automatically; works before and after Migration B |
+| Migration B (case-study button columns, Audit as a menu row, About team copy, studio photo hidden, team duplicates allowed) | `supabase/migrations/20261110000100_cms_v3_gallery_audit.sql` | Run after the code is live |
+| Verify B | `supabase/manual/20261110000100_cms_v3_gallery_audit.verify.sql` | Every row ok = true |
 | Phase 5 cleanup | `supabase/manual/cms_phase5_cleanup.sql` | Only after separate approval (ends with ROLLBACK) |
 
 Rollback switches, from fastest to slowest:
 
-1. Back to level 1 (built-in images, previews, leads and form text): step 1 of the A2 rollback file.
-2. Back to the previous rendering entirely (marker hidden): step 1 of the A rollback file.
-3. Previous code: revert the merge commit on `main` and push, or upload `.cms-phase0/rollback/drawtiq-e78ed96.zip`.
+1. Back to level 2 (Audit added by code again, button fields hidden): the B rollback file.
+2. Back to level 1 (built-in images, previews, leads and form text): step 1 of the A2 rollback file.
+3. Back to the previous rendering entirely (marker hidden): step 1 of the A rollback file.
+4. Previous code: revert the merge commit on `main` and push, or upload `.cms-phase0/rollback/drawtiq-e78ed96.zip`.
