@@ -5,6 +5,7 @@ import { CONTACT_FIELD_FALLBACKS } from "@/lib/content/contact-fallbacks";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
+import { breadcrumbJsonLd, JsonLd, webPageJsonLd } from "@/components/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [seo, { data: cms }] = await Promise.all([getPageSeo("contact"), getContactSettings()]);
@@ -52,6 +53,12 @@ export default async function ContactPage() {
   };
   return (
     <main id="main">
+      <JsonLd
+        data={[
+          webPageJsonLd({ type: "ContactPage", name: "Contact Drawtiq", path: "/contact" }),
+          breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }]),
+        ]}
+      />
       <section className="page-hero section-wrap">
         <p className="eyebrow">
           <span className="status-dot"></span>

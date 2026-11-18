@@ -4,6 +4,7 @@ import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import { showLink } from "@/lib/content/show";
+import { breadcrumbJsonLd, collectionJsonLd, JsonLd } from "@/components/json-ld";
 
 // Render per request: cached refreshes never complete on the host.
 export const dynamic = "force-dynamic";
@@ -43,6 +44,17 @@ export default async function InsightsPage() {
 
   return (
     <main id="main">
+      <JsonLd
+        data={[
+          collectionJsonLd({
+            type: "Blog",
+            name: "Drawtiq Insights",
+            path: "/insights",
+            items: (posts ?? []).map((post) => ({ name: post.title, path: `/insights/${post.slug}` })),
+          }),
+          breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Insights", path: "/insights" }]),
+        ]}
+      />
       <section className="page-hero section-wrap">
         <p className="eyebrow">
           <span className="status-dot"></span>

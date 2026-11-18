@@ -76,12 +76,19 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const description =
     project.seoDescription ||
     seo.description ||
-    `Design concept for ${project.title}. ${project.lead ?? project.summary ?? ""}`.trim();
+    `${project.title}: a ${project.category ?? "design"} case study by Drawtiq. ${project.lead || project.summary || ""}`.trim().slice(0, 160);
 
   return pageSeo({
-    title: project.seoTitle || seo.title || `${project.title} — Case Study`,
+    title: project.seoTitle || `${project.title} Case Study`,
     description,
     alternates: { canonical: `/case-study/${project.slug}` },
+    // The project's own cover is the image shown when this page is shared.
+    ...(project.coverImage
+      ? {
+          openGraph: { images: [{ url: project.coverImage, alt: project.title }] },
+          twitter: { images: [project.coverImage] },
+        }
+      : {}),
   });
 }
 
@@ -119,6 +126,11 @@ export default async function CaseStudyPage(props: Props) {
             title: project.title,
             description: lead,
             category: project.category,
+            industry: project.industry,
+            scope: project.scope,
+            image: project.coverImage,
+            externalUrl: project.externalUrl,
+            updatedAt: project.updatedAt,
           }),
           breadcrumbJsonLd([
             { name: "Home", path: "/" },

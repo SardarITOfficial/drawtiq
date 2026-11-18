@@ -1,5 +1,5 @@
-import { getGlobalSettings, getPricingFaqs, getPricingPlans } from "@/lib/content/cms";
-import { getPublishedPosts, getPublishedServices } from "@/lib/content/data";
+import { getGlobalSettings } from "@/lib/content/cms";
+import { getStudioKnowledge } from "@/lib/ai/studio-knowledge";
 import { absoluteUrl, isIndexingAllowed, SITE_NAME } from "@/lib/seo";
 
 // llms.txt (https://llmstxt.org): a plain-language map of the site for AI
@@ -9,13 +9,8 @@ export const dynamic = "force-dynamic";
 const DEFAULT_DESCRIPTION =
   "Drawtiq is an independent design studio for digital products and brand identities that need to work in the real world.";
 
-function clean(value: string | null | undefined) {
-  return (value ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
-}
-
-function usd(value: number) {
-  return `$${value.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
-}
+const usd = (value: number) => `$${value.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+const clean = (value: string | null | undefined) => (value ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
 
 export async function GET() {
   // No map for AI answer engines while the site is kept out of indexes.
@@ -26,68 +21,73 @@ export async function GET() {
     });
   }
 
-  const [{ data: settings }, { data: services }, { data: plans }, { data: faqs }, { data: posts }] =
-    await Promise.all([
-      getGlobalSettings(),
-      getPublishedServices(),
-      getPricingPlans(),
-      getPricingFaqs(),
-      getPublishedPosts(),
-    ]);
+  const [{ data: settings }, k] = await Promise.all([getGlobalSettings(), getStudioKnowledge()]);
+  const link = (name: string, path: string, note?: string) => `- [${name}](${absoluteUrl(path)})${note ? `: ${note}` : ""}`;
 
-  const email = settings?.contact_email || "contact@drawtiq.com";
   const lines: string[] = [
     `# ${SITE_NAME}`,
     "",
     `> ${clean(settings?.seo_description) || DEFAULT_DESCRIPTION}`,
     "",
-    `${SITE_NAME} designs UI/UX and digital products, brand identities, graphic design, motion design, and video for small teams and growing companies. Work is offered as monthly design plans or fixed-scope projects. New business: ${email}.`,
-    "",
+    ...k.about.flatMap((paragraph) => [paragraph, ""]),
     "## Main pages",
-    `- [Home](${absoluteUrl("/")}): Studio overview, selected work, services, and process.`,
-    `- [Work](${absoluteUrl("/work")}): Portfolio and case studies.`,
-    `- [Services](${absoluteUrl("/services")}): What the studio designs and how engagements work.`,
-    `- [Pricing](${absoluteUrl("/pricing")}): Monthly plans, add-ons, and pricing questions.`,
-    `- [About](${absoluteUrl("/about")}): The studio, its values, and disciplines.`,
-    `- [Team](${absoluteUrl("/team")}): The studio disciplines and how the team works.`,
-    `- [Insights](${absoluteUrl("/insights")}): Studio notes on design and product thinking.`,
-    `- [Careers](${absoluteUrl("/careers")}): Open roles and the hiring process.`,
-    `- [Contact](${absoluteUrl("/contact")}): Start a project.`,
+    link("Home", "/", "Studio overview, selected work, services and process."),
+    link("Work", "/work", "Portfolio and case studies."),
+    link("Services", "/services", "What the studio designs and how engagements work."),
+    link("Pricing", "/pricing", "Monthly plans, one-off packages and pricing questions."),
+    link("Free website design review", "/design-review", "Checks a public website for layout, contrast, readability and speed."),
+    link("About", "/about", "The studio, its values and its people."),
+    link("Team", "/team", "The people who do the work."),
+    link("Insights", "/insights", "Articles on design and product thinking."),
+    link("Careers", "/careers", "Open roles and how the studio hires."),
+    link("Contact", "/contact", "Start a project."),
   ];
 
-  if (services?.length) {
+  if (k.services.length) {
     lines.push("", "## Services");
-    for (const service of services) {
-      const summary = clean(service.blurb || service.intro);
-      lines.push(`- [${clean(service.title)}](${absoluteUrl(service.detailPath)})${summary ? `: ${summary}` : ""}`);
+    for (const service of k.services) {
+      const includes = service.tags.length ? ` Includes ${service.tags.join(", ")}.` : "";
+      lines.push(link(service.title, service.path, `${service.intro || service.blurb}${includes}`));
     }
   }
 
-  const visiblePlans = (plans ?? []).filter((plan) => plan.monthly_price > 0);
-  if (visiblePlans.length) {
-    lines.push("", "## Pricing (USD, indicative starting points)");
-    for (const plan of visiblePlans) {
-      const tagline = clean(plan.tagline);
-      lines.push(`- ${clean(plan.name)}: ${usd(plan.monthly_price)} per month${tagline ? ` — ${tagline}` : ""}`);
+  if (k.plans.length || k.addons.length) {
+    lines.push("", "## Pricing (USD, starting points)");
+    for (const plan of k.plans) {
+      lines.push(`- ${plan.name}: ${usd(plan.monthly)} per month, or ${usd(plan.quarterly)} per month billed quarterly. ${plan.tagline}`);
     }
+    for (const addon of k.addons) lines.push(`- ${addon.title}: ${addon.price}. ${addon.note}`.trim());
+    if (k.pricingNote) lines.push("", k.pricingNote);
     lines.push(`Details: ${absoluteUrl("/pricing")}`);
   }
 
-  if (faqs?.length) {
+  if (k.process.length) {
+    lines.push("", "## How a project works");
+    k.process.forEach((step, index) => lines.push(`${index + 1}. ${step.title}: ${step.body}`));
+  }
+
+  if (k.projects.length) {
+    lines.push("", "## Selected work");
+    for (const project of k.projects) lines.push(link(project.title, project.path, project.summary || project.category));
+  }
+
+  if (k.team.length) {
+    lines.push("", "## Team");
+    for (const member of k.team) lines.push(`- ${member.name}: ${member.role}`);
+  }
+
+  const faqs = [...k.faqs, ...k.services.flatMap((service) => service.faqs)];
+  if (faqs.length) {
     lines.push("", "## Frequently asked questions");
-    for (const faq of faqs) {
-      lines.push(`### ${clean(faq.question)}`, clean(faq.answer), "");
-    }
+    for (const faq of faqs) lines.push(`### ${faq.q}`, faq.a, "");
   }
 
-  if (posts?.length) {
+  if (k.posts.length) {
     lines.push("", "## Insights");
-    for (const post of posts.slice(0, 10)) {
-      lines.push(`- [${clean(post.title)}](${absoluteUrl(`/insights/${post.slug}`)})${post.excerpt ? `: ${clean(post.excerpt)}` : ""}`);
-    }
+    for (const post of k.posts.slice(0, 12)) lines.push(link(post.title, post.path, post.excerpt));
   }
 
-  lines.push("", "## Contact", `- Email: ${email}`, `- Project inquiries: ${absoluteUrl("/contact")}`, "");
+  lines.push("", "## Contact", `- Email: ${k.email}`, `- Project inquiries: ${absoluteUrl("/contact")}`, "");
 
   return new Response(lines.join("\n"), {
     headers: {

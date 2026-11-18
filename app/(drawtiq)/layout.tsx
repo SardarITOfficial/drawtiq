@@ -17,6 +17,8 @@ import { getFooterLinks, getFooterSocial, getGlobalSettings, getNavItems } from 
 import { pageContent } from "@/lib/content/page-content";
 import { getCmsVersion, isCmsV2 } from "@/lib/content/cms-version";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/components/json-ld";
+import { getTeamMembers } from "@/lib/content/cms";
+import { getPublishedServices } from "@/lib/content/data";
 
 // Every public page renders per request with live CMS content. Next's
 // background cache refresh never completes on Hostinger, which froze pages
@@ -40,6 +42,7 @@ export default async function DrawtiqLayout({ children }: { children: ReactNode 
       copyrightSuffix: "Made with care.",
     }),
   ]);
+  const [{ data: team }, { data: services }] = await Promise.all([getTeamMembers(), getPublishedServices()]);
   const [footerCopy, chatbotCopy, v2, cmsVersion] = await Promise.all([
     pageContent("global", "footer-modern", FOOTER_MODERN_DEFAULTS),
     pageContent("global", "chatbot", CHATBOT_DEFAULTS),
@@ -65,7 +68,15 @@ export default async function DrawtiqLayout({ children }: { children: ReactNode 
   return (
     <ThemeProvider>
       <>
-        <JsonLd data={[organizationJsonLd(settings, footerSocial, navSite.logoPath), websiteJsonLd(settings)]} />
+        <JsonLd
+          data={[
+            organizationJsonLd(settings, footerSocial, navSite.logoPath, {
+              founder: team.find((member) => /founder/i.test(member.role) && member.name?.trim())?.name,
+              services: services.map((service) => ({ name: service.title, path: service.detailPath, description: service.intro || service.blurb })),
+            }),
+            websiteJsonLd(settings),
+          ]}
+        />
         <SkipLink />
          <Nav items={navItems} site={navSite} addReviewLink={cmsVersion < 3} />
 

@@ -20,14 +20,11 @@ export default function robots(): MetadataRoute.Robots {
   }
 
   // Public pages are open to search engines and AI answer engines. The admin,
-  // auth callbacks, and APIs are not content.
+  // auth callbacks, APIs and per-visitor review links are not content.
   return {
     rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: PRIVATE_PATHS,
-      },
+      { userAgent: "*", allow: "/", disallow: [...PRIVATE_PATHS, "/design-review?url="] },
+      { userAgent: AI_CRAWLERS, allow: "/", disallow: [...PRIVATE_PATHS, "/design-review?url="] },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),
     host: SITE_URL,

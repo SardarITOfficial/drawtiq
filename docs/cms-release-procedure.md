@@ -84,6 +84,8 @@ applies them automatically.
 | Code release (media library, case-study gallery and button, About team, iPhone symbols) | `main` | Deploys automatically; works before and after Migration B |
 | Migration B (case-study button columns, Audit as a menu row, About team copy, studio photo hidden, team duplicates allowed) | `supabase/migrations/20261110000100_cms_v3_gallery_audit.sql` | Run after the code is live |
 | Verify B | `supabase/manual/20261110000100_cms_v3_gallery_audit.verify.sql` | Every row ok = true |
+| Migration C (search titles and descriptions, unfinished homepage note removed) | `supabase/migrations/20261118000100_seo_launch_content.sql` | Run before the release that opens indexing |
+| Verify C | `supabase/manual/20261118000100_seo_launch_content.verify.sql` | Every row ok = true |
 | Phase 5 cleanup | `supabase/manual/cms_phase5_cleanup.sql` | Only after separate approval (ends with ROLLBACK) |
 
 Rollback switches, from fastest to slowest:

@@ -14,7 +14,7 @@ import { pageContent, getPageSeo } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import { isCmsV2 } from "@/lib/content/cms-version";
-import { breadcrumbJsonLd, faqJsonLd, JsonLd } from "@/components/json-ld";
+import { breadcrumbJsonLd, faqJsonLd, JsonLd, pricingJsonLd } from "@/components/json-ld";
 import { showLink } from "@/lib/content/show";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -172,6 +172,7 @@ export default async function PricingPage() {
          <Faq items={faqItems} />
         <JsonLd
           data={[
+            pricingJsonLd(plansResult.data, addonsResult.data),
             faqJsonLd(faqItems.map((item) => ({ question: item.q, answer: item.a }))),
             breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Pricing", path: "/pricing" }]),
           ]}

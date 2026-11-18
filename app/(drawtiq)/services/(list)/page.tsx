@@ -5,6 +5,7 @@ import { pageContent, getPageSeo } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import { showLink } from "@/lib/content/show";
+import { breadcrumbJsonLd, collectionJsonLd, JsonLd } from "@/components/json-ld";
 
 // Render per request: cached refreshes never complete on the host.
 export const dynamic = "force-dynamic";
@@ -41,6 +42,16 @@ export default async function ServicesPage() {
 
   return (
     <main id="main">
+      <JsonLd
+        data={[
+          collectionJsonLd({
+            name: "Drawtiq design services",
+            path: "/services",
+            items: (services ?? []).map((service) => ({ name: service.title, path: service.detailPath })),
+          }),
+          breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }]),
+        ]}
+      />
       <section className="page-hero section-wrap">
         <p className="eyebrow">
           <span className="status-dot"></span>

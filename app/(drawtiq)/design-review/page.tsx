@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ReviewTool } from "@/components/design-review/review-tool";
-import { breadcrumbJsonLd, JsonLd } from "@/components/json-ld";
+import { breadcrumbJsonLd, JsonLd, reviewToolJsonLd } from "@/components/json-ld";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import { aiConfigured } from "@/lib/ai/claude";
 import { pageSeo } from "@/lib/seo";
@@ -42,7 +42,7 @@ export default async function DesignReviewPage(props: { searchParams: Promise<{ 
 
   return (
     <main id="main">
-      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Design review", path: "/design-review" }])} />
+      <JsonLd data={[reviewToolJsonLd("Check any public website for responsive layout, colour contrast, readability and speed issues, with design suggestions."), breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Design review", path: "/design-review" }])]} />
       <section className="page-hero section-wrap">
         <p className="eyebrow">
           <span className="status-dot"></span>

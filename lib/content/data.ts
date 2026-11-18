@@ -53,6 +53,7 @@ type ProjectRow = {
   is_concept?: boolean | null;
   external_url?: string | null;
   external_label?: string | null;
+  updated_at?: string | null;
 };
 
 type ServiceRow = {
@@ -84,6 +85,7 @@ type PostRow = {
   sort_order: number | null;
   published_at: string | null;
   created_at: string | null;
+  updated_at?: string | null;
   seo_title: string | null;
   seo_description: string | null;
 };
@@ -97,7 +99,7 @@ const PROJECT_COLUMNS = "*";
 const SERVICE_COLUMNS = "*";
 
 const POST_COLUMNS =
-  "slug, title, excerpt, category, read_time, visual, label, display, body, sort_order, published_at, created_at, seo_title, seo_description";
+  "slug, title, excerpt, category, read_time, visual, label, display, body, sort_order, published_at, created_at, updated_at, seo_title, seo_description";
 
 const SERVICE_DETAIL_PATHS: Record<string, string> = {
   "service-ui-ux": "/service-ui-ux",
@@ -346,6 +348,7 @@ function mapProject(row: ProjectRow, v2 = false, version = 0): PublicProject {
     projectType: asString(row.project_type) ?? null,
     stats: normalizeStats(row.stats),
     isConcept: row.is_concept === true,
+    updatedAt: asString(row.updated_at) ?? null,
   };
 }
 
@@ -452,6 +455,7 @@ function mapPost(row: PostRow, v2 = false): PublicPost {
     sortOrder: asNumber(row.sort_order),
     seoTitle: asString(row.seo_title) ?? null,
     seoDescription: asString(row.seo_description) ?? null,
+    updatedAt: asString(row.updated_at) ?? null,
   };
 }
 

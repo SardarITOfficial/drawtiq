@@ -32,7 +32,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   }
 
   return pageSeo({
-    title: post.seoTitle || seo.title || `${post.title} — Insights`,
+    title: post.seoTitle || post.title,
     description: post.seoDescription || seo.description || post.excerpt,
     alternates: { canonical: `/insights/${post.slug}` },
   }, { type: "article", publishedTime: post.date || null });

@@ -1,5 +1,5 @@
 /** The live site. Auth emails always land here unless NEXT_PUBLIC_SITE_URL says otherwise. */
-export const LIVE_SITE_URL = "https://drawtiq.netlify.app";
+export const LIVE_SITE_URL = "https://drawtiq.com";
 
 /**
  * Canonical public site URL used in auth email redirects (password reset,

@@ -9,6 +9,7 @@ import { pageSeo } from "@/lib/seo";
 import { HomepageStudioArt } from "@/components/homepage-sections";
 import { FALLBACK_TEAM, TeamGrid } from "@/components/team-grid";
 import { TeamPeople } from "@/components/team-people";
+import { breadcrumbJsonLd, JsonLd, webPageJsonLd } from "@/components/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo("about");
@@ -64,6 +65,12 @@ export default async function AboutPage() {
   const teamItems: Array<[string, string]> = team.length ? team.map((item) => [item.role, item.discipline || ""]) : v2 ? [] : FALLBACK_TEAM;
   return (
     <main id="main">
+      <JsonLd
+        data={[
+          webPageJsonLd({ type: "AboutPage", name: "About Drawtiq", path: "/about" }),
+          breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "About", path: "/about" }]),
+        ]}
+      />
       <section className="page-hero section-wrap">
         <p className="eyebrow">
           <span className="status-dot"></span>

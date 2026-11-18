@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { breadcrumbJsonLd, JsonLd } from "@/components/json-ld";
+import { breadcrumbJsonLd, JsonLd, teamJsonLd } from "@/components/json-ld";
 import { TeamRoster, type RosterMember } from "@/components/team-roster";
 import { getTeamMembers } from "@/lib/content/cms";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
@@ -82,7 +82,7 @@ export default async function TeamPage() {
 
   return (
     <main id="main">
-      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Team", path: "/team" }])} />
+      <JsonLd data={[teamJsonLd(named.map((member) => ({ name: member.name!, role: member.role, photo: member.photo_path, linkedin: member.linkedin_url, website: member.website_url }))), breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Team", path: "/team" }])]} />
       <section className="page-hero section-wrap">
         <p className="eyebrow">
           <span className="status-dot"></span>

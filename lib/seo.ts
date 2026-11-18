@@ -2,21 +2,21 @@ import type { Metadata } from "next";
 import { getSiteUrl } from "@/lib/site-url";
 
 /** Public origin used for canonical URLs, sitemaps, and structured data. */
-export const SITE_URL = getSiteUrl() || "https://drawtiq.netlify.app";
+export const SITE_URL = getSiteUrl() || "https://drawtiq.com";
 
 export const SITE_NAME = "Drawtiq";
 
 /**
- * Search and AI indexing switch. Off unless ALLOW_INDEXING=true is set, so
- * demo content stays out of Google and AI answer engines. Turning it on:
- * set ALLOW_INDEXING=true in the host's environment and rebuild (the
- * X-Robots-Tag header in next.config.js is fixed at build time).
+ * Search and AI indexing switch. On by default now that the real content is
+ * live. To take the site out of search again, set ALLOW_INDEXING=false in the
+ * host's environment and rebuild (the X-Robots-Tag header in next.config.js is
+ * fixed at build time).
  */
 export function isIndexingAllowed(): boolean {
-  return process.env.ALLOW_INDEXING?.trim().toLowerCase() === "true";
+  return process.env.ALLOW_INDEXING?.trim().toLowerCase() !== "false";
 }
 
-/** Crawlers of AI assistants and answer engines, blocked while indexing is off. */
+/** Crawlers of AI assistants and answer engines: welcome, and blocked only while indexing is off. */
 export const AI_CRAWLERS = [
   "GPTBot",
   "ChatGPT-User",
@@ -78,12 +78,15 @@ export function pageSeo(
   // "| Drawtiq") is used as written, so the layout template does not add
   // " | Drawtiq" a second time.
   const hasBrand = Boolean(title && title.toLowerCase().includes(SITE_NAME.toLowerCase()));
-  const socialTitle = title && !hasBrand ? `${title} | ${SITE_NAME}` : title;
+  // Search results cut titles at about 60 characters: a long title keeps its
+  // own words instead of losing them to the brand suffix.
+  const useAsWritten = hasBrand || Boolean(title && title.length > 50);
+  const socialTitle = title && !useAsWritten ? `${title} | ${SITE_NAME}` : title;
   const description = metadata.description ?? undefined;
 
   return {
     ...metadata,
-    ...(hasBrand && title ? { title: { absolute: title } } : {}),
+    ...(useAsWritten && title ? { title: { absolute: title } } : {}),
     openGraph: {
       type: options.type ?? "website",
       siteName: SITE_NAME,

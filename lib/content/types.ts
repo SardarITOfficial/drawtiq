@@ -54,6 +54,8 @@ export type PublicProject = {
   isConcept?: boolean;
   seoTitle: string | null;
   seoDescription: string | null;
+  /** Last edit in the CMS, for search engines. */
+  updatedAt?: string | null;
   visual?: ProjectVisualMeta;
 };
 
@@ -132,6 +134,8 @@ export type PostBlock =
   | { type: "list"; items: string[] };
 
 export type PublicPost = {
+  /** Last edit in the CMS, for search engines. */
+  updatedAt?: string | null;
   slug: string;
   title: string;
   excerpt: string;

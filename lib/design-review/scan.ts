@@ -45,6 +45,9 @@ const AUDIT_GROUPS: Record<string, IssueGroup> = {
 
 const MAX_ITEMS = 6;
 
+export const SCANNER_OFFLINE_MESSAGE =
+  "Our website scanner is temporarily offline. Send us your link on the contact page and we'll review it ourselves.";
+
 /** "example.com" -> "https://example.com/"; null when it is not a public web address. */
 export function normalizeUrl(input: string): string | null {
   const value = input.trim();
@@ -138,10 +141,22 @@ async function runPageSpeed(url: string, strategy: Strategy, signal?: AbortSigna
   const key = process.env.NEXT_PUBLIC_PAGESPEED_API_KEY;
   if (key) params.set("key", key);
 
-  const response = await fetch(`${PSI_ENDPOINT}?${params}`, { signal });
+  let response: Response;
+  try {
+    response = await fetch(`${PSI_ENDPOINT}?${params}`, { signal });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new Error("The scanner could not be reached. Check your connection and try again.");
+  }
   const json = await response.json().catch(() => null);
   if (!response.ok || !json?.lighthouseResult) {
     const message: string = json?.error?.message || "";
+    // The scanning service refused our access key: retrying cannot help, so
+    // say so, and leave the real reason in the browser console for diagnosis.
+    if (response.status === 401 || response.status === 403 || /api key/i.test(message)) {
+      console.error("Design review scanner refused the request", response.status, json?.error?.status, message);
+      throw new Error(SCANNER_OFFLINE_MESSAGE);
+    }
     if (response.status === 429 || /quota/i.test(message)) {
       throw new Error("The scanner is busy right now. Please try again in a few minutes.");
     }

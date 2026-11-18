@@ -5,6 +5,7 @@ import { pageContent, getPageSeo } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
 import { showLink } from "@/lib/content/show";
+import { breadcrumbJsonLd, collectionJsonLd, JsonLd } from "@/components/json-ld";
 
 // Render per request: cached refreshes never complete on the host.
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: seo.title || "Selected Work",
     description:
       seo.description ||
-      "Explore Drawtiq concept projects across UI/UX design, brand identity, and graphic design.",
+      "Explore Drawtiq's portfolio of brand identity, logo, UI/UX, social media and graphic design case studies.",
     alternates: { canonical: "/work" },
   });
 }
@@ -42,6 +43,16 @@ export default async function WorkPage() {
 
   return (
     <main id="main">
+      <JsonLd
+        data={[
+          collectionJsonLd({
+            name: "Drawtiq design portfolio",
+            path: "/work",
+            items: (projects ?? []).map((project) => ({ name: project.title, path: `/case-study/${project.slug}` })),
+          }),
+          breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Work", path: "/work" }]),
+        ]}
+      />
       <section className="page-hero section-wrap">
         <p className="eyebrow">
           <span className="status-dot"></span>
