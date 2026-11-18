@@ -240,7 +240,7 @@ export function ProjectForm({
       label: "SEO description",
       type: "textarea",
       rows: 3,
-      defaultValue: initial?.seo_description || (initial ? seoText(`Design concept for ${initial.title}. ${initial.summary || initial.subtitle || ""}`) : ""),
+      defaultValue: initial?.seo_description || (initial ? seoText(`${initial.title}: a case study by Drawtiq. ${initial.summary || ""}`) : ""),
       fullWidth: true,
     },
   ];

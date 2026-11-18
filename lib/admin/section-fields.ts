@@ -69,7 +69,7 @@ export const PAGE_SECTIONS: Record<string, SectionDef[]> = {
     { table: "homepage_sections", key: "insights-section", title: "06 · Notes from the studio", kinds: { featuredPosts: "posts" }, max: { featuredPosts: 3 }, labels: { featuredPosts: "Posts shown here", cardLinkLabel: "Card link label", ctaHeading: "Closing heading", ctaBody: "Closing text", ctaLabel: "Closing button label", ctaHref: "Closing button link" } },
     seo("homepage"),
   ],
-  work: [ps("work", "hero", "Hero"), ps("work", "filters", "Filters and project cards"), ps("work", "cta", "Closing call to action"), seo("work")],
+  work: [ps("work", "hero", "Hero"), ps("work", "filters", "Filters and project cards"), ps("work", "cta", "Closing call to action", { hide: ["disclaimer"] }), seo("work")],
   "case-studies": [
     ps("case-studies", "shared", "Labels on every case study", { hide: ["stats", "projectType"], hints: { disclaimer: "Shown only on projects marked as concept projects." } }),
   ],

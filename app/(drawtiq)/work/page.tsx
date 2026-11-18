@@ -25,7 +25,7 @@ export default async function WorkPage() {
   const [{ data: projects }, hero, cta, filters] = await Promise.all([
     getPublishedProjects(),
     pageContent("work", "hero", { eyebrow: "01 / Selected work", heading: "Thoughtful work.<br /><em>Made to be used.</em>", lead: "A few projects, shown properly: the brief, the decisions, and the work.", kicker: "SELECTED PROJECTS / 2024—26" }),
-    pageContent("work", "cta", { heading: "Have a good idea?", body: "Let's make it work.", label: "Start a project", href: "/contact", disclaimer: "Portfolio projects shown here are illustrative concepts created for this website preview, not claims of commissioned client work." }),
+    pageContent("work", "cta", { heading: "Have a good idea?", body: "Let's make it work.", label: "Start a project", href: "/contact" }),
     pageContent("work", "filters", {
       heading: "Selected projects",
       allLabel: "All work",
@@ -114,9 +114,6 @@ export default async function WorkPage() {
             </Link>
           ) : null}
         </div>
-        <p className="team-note">
-          {cta.disclaimer}
-        </p>
       </section>
     </main>
   );

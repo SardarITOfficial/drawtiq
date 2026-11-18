@@ -103,7 +103,8 @@ export function projectFilterCategory(project: PublicProject): string {
 export function projectListLabel(project: PublicProject): string {
   return (
     project.visual?.listLabel ??
-    `${projectCategoryLabel(project).toUpperCase()} / CONCEPT`
+    // Only a project marked as a concept in the admin is labelled as one.
+    `${projectCategoryLabel(project).toUpperCase()} / ${project.isConcept ? "CONCEPT" : "DRAWTIQ"}`
   );
 }
 

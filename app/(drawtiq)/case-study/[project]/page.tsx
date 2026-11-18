@@ -112,10 +112,14 @@ export default async function CaseStudyPage(props: Props) {
   const disclaimer = v2 ? (project.isConcept ? copy.disclaimer : "") : copy.disclaimer;
   // The short description under the title: the hero line, else the summary.
   const lead = hasText(project.lead) ? project.lead! : project.summary ?? "";
-  const challenge = project.challenge || copy.challengeFallback;
-  const approach = project.approach || copy.approachFallback;
-  const solution = project.solution || copy.solutionFallback;
-  const outcome = project.outcome || copy.outcomeFallback;
+  // The shared stand-in text describes concept work, so a real client project
+  // only ever shows what was written for it.
+  const standIn = (text: string) => (!v2 || project.isConcept ? text : "");
+  const challenge = project.challenge || standIn(copy.challengeFallback);
+  const challengeExtra = standIn(copy.challengeExtra);
+  const approach = project.approach || standIn(copy.approachFallback);
+  const solution = project.solution || standIn(copy.solutionFallback);
+  const outcome = project.outcome || standIn(copy.outcomeFallback);
 
   return (
     <main id="main">
@@ -195,9 +199,7 @@ export default async function CaseStudyPage(props: Props) {
             <p id="case-challenge" data-reveal data-reveal-delay="0.25">
               {challenge}
             </p>
-            <p>
-              {copy.challengeExtra}
-            </p>
+            {hasText(challengeExtra) ? <p>{challengeExtra}</p> : null}
           </div>
         </div>
         <div className="case-story">
@@ -207,7 +209,7 @@ export default async function CaseStudyPage(props: Props) {
           </div>
           <div>
             <p id="case-approach">{approach}</p>
-            {!project.approach && (
+            {!project.approach && hasText(approach) && (
               <ul>
                 {(copy.approachHighlights as string[]).map((highlight) => (
                   <li key={highlight}>{highlight}</li>
