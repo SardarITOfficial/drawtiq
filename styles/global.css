@@ -8484,8 +8484,3 @@ main :is(p, h1, h2, h3, h4, blockquote):empty,
 .fm-legal a:focus-visible {
   text-decoration: underline;
 }
-
-/* Label over uploaded project images: readable on every project colour. */
-.has-shot .visual-label {
-  opacity: 1;
-}
