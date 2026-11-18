@@ -89,6 +89,7 @@ export function ReviewTool({ initialUrl, copy, ai = false }: { initialUrl: strin
     <div className="dr-tool">
       <form
         className="dr-form"
+        {...{ toolname: "review_website", tooldescription: "Run Drawtiq's free design review on a public website address." }}
         onSubmit={(event) => {
           event.preventDefault();
           void start(value);

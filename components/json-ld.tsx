@@ -40,7 +40,7 @@ export function organizationJsonLd(
   social: FooterSocial[] | null | undefined,
   /** The header logo the site actually shows (CMS v2: from global/site). */
   logoPath?: string | null,
-  extra: { founder?: string | null; services?: Array<{ name: string; path: string; description?: string | null }> } = {}
+  extra: { telephone?: string | null; founder?: string | null; services?: Array<{ name: string; path: string; description?: string | null }> } = {}
 ): JsonLdObject {
   const email = settings?.contact_email || "contact@drawtiq.com";
   const sameAs = (social ?? [])
@@ -58,6 +58,7 @@ export function organizationJsonLd(
     description: settings?.seo_description || DEFAULT_DESCRIPTION,
     ...(settings?.footer_tagline ? { slogan: stripHtml(settings.footer_tagline) } : {}),
     email,
+    ...(extra.telephone ? { telephone: extra.telephone } : {}),
     address: { "@type": "PostalAddress", addressCountry: "BD" },
     areaServed: "Worldwide",
     ...(extra.founder ? { founder: { "@type": "Person", name: extra.founder } } : {}),
@@ -82,6 +83,7 @@ export function organizationJsonLd(
       "@type": "ContactPoint",
       contactType: "new business",
       email,
+      ...(extra.telephone ? { telephone: extra.telephone } : {}),
       url: absoluteUrl("/contact"),
       availableLanguage: ["English"],
     },

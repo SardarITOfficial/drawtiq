@@ -10,7 +10,12 @@ const nextConfig = {
   images: {
     remotePatterns: [
       { hostname: 'images.unsplash.com' },
+      // Images uploaded in the admin.
+      { protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' },
     ],
+    formats: ['image/avif', 'image/webp'],
+    // Uploaded files have unique names, so optimized copies can be kept long.
+    minimumCacheTTL: 2592000,
   },
   // Optimize font loading with next/font when needed
   // Keep Google Fonts in HTML for design fidelity
@@ -39,7 +44,7 @@ const nextConfig = {
         ],
       },
       ...(indexingAllowed
-        ? ['/admin/:path*', '/auth/:path*', '/api/:path*'].map((source) => ({ source, headers: noindex }))
+        ? ['/admin/:path*', '/auth/:path*', '/api/:path*', '/mcp'].map((source) => ({ source, headers: noindex }))
         : [{ source: '/:path*', headers: noindex }]),
     ];
   },

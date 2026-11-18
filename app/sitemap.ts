@@ -17,6 +17,8 @@ const PAGES: Array<{ path: string; priority: number; changeFrequency: MetadataRo
   { path: "/insights", priority: 0.7, changeFrequency: "weekly" },
   { path: "/careers", priority: 0.5, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.7, changeFrequency: "yearly" },
+  { path: "/terms", priority: 0.2, changeFrequency: "yearly" },
+  { path: "/privacy", priority: 0.2, changeFrequency: "yearly" },
 ];
 
 const lastEdit = (value?: string | null) => {

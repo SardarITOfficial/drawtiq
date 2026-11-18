@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { PublicProject } from "@/lib/content/types";
 import { projectVisualKind } from "@/lib/content/presentation";
+import { responsiveImage } from "@/lib/content/responsive-image";
 
 /** The coloured backgrounds the project illustrations always used. */
 function backdrop(project: PublicProject, detail: boolean): { className: string; style?: CSSProperties } {
@@ -36,7 +37,7 @@ export function ProjectShot({
   return (
     <div className={`${detail ? "case-visual" : "project-visual"} ${className} has-shot`} style={style}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="project-shot" src={image} alt={`${project.title} preview`} loading="lazy" decoding="async" />
+      <img className="project-shot" {...responsiveImage(image, detail ? "(max-width: 900px) 100vw, 1240px" : "(max-width: 900px) 100vw, 50vw")} alt={`${project.title} preview`} loading="lazy" decoding="async" />
       <span className="visual-label mono">{label}</span>
     </div>
   );

@@ -9,6 +9,7 @@
  * form can never write anything the site does not read.
  */
 import { NOT_FOUND_DEFAULTS } from "@/lib/content/not-found-defaults";
+import { PRIVACY_DEFAULTS, TERMS_DEFAULTS } from "@/lib/content/legal-defaults";
 import { breaksToText, sanitizeHeadingMarkup, textToBreaks } from "./heading";
 
 export type SectionTable = "homepage_sections" | "page_sections" | "about_sections";
@@ -45,6 +46,8 @@ export type SectionDef = {
   max?: Record<string, number>;
   /** Starting content when the section is created with "Set up" (else empty). */
   defaults?: Record<string, unknown>;
+  /** Fields offered even when nothing is stored for them yet. */
+  ensure?: Record<string, string>;
 };
 
 // ---------------------------------------------------------------------------
@@ -90,6 +93,10 @@ export const PAGE_SECTIONS: Record<string, SectionDef[]> = {
     { table: "about_sections", key: "cta", title: "Closing call to action" },
     seo("about"),
   ],
+  legal: [
+    ps("terms", "content", "Terms of Service", { defaults: TERMS_DEFAULTS, description: "Until this is set up, the built-in text is shown.", labels: { updated: "Last updated line", sections: "Sections" } }),
+    ps("privacy", "content", "Privacy Policy", { defaults: PRIVACY_DEFAULTS, description: "Until this is set up, the built-in text is shown.", labels: { updated: "Last updated line", sections: "Sections" } }),
+  ],
   "not-found": [
     ps("not-found", "content", "404 page", {
       description: "Shown for any address the site does not have. Until this is set up, the built-in text is used.",
@@ -121,7 +128,7 @@ export const PAGE_SECTIONS: Record<string, SectionDef[]> = {
     ps("global", "chatbot", "Chat assistant", { kinds: { quickReplies: "list", knowledge: "textarea" }, labels: { quickReplies: "Quick replies", knowledge: "Extra facts (one per line)", enabled: "Show the chat assistant" } }),
   ],
   "header-footer": [
-    ps("global", "site", "Header, logos and copyright", { kinds: { logoPath: "image", footerLogoPath: "image" }, labels: { logoPath: "Logo (light backgrounds)", footerLogoPath: "White logo (dark backgrounds)", logoAlt: "Logo description (alt text)", footerLogoAlt: "White logo description", logoAriaLabel: "Logo link label (screen readers)", navCtaLabel: "Header button label", navCtaHref: "Header button link", mobileCtaEyebrow: "Mobile menu label", mobileCtaLabel: "Mobile menu button", footerCtaLabel: "Footer button label", copyrightSuffix: "Text after the copyright" } }),
+    ps("global", "site", "Header, logos and copyright", { ensure: { telephone: "" }, hints: { telephone: "Business phone in international format, for example +8801XXXXXXXXX. Used in search and AI listings." }, kinds: { logoPath: "image", footerLogoPath: "image" }, labels: { logoPath: "Logo (light backgrounds)", footerLogoPath: "White logo (dark backgrounds)", logoAlt: "Logo description (alt text)", footerLogoAlt: "White logo description", logoAriaLabel: "Logo link label (screen readers)", navCtaLabel: "Header button label", navCtaHref: "Header button link", mobileCtaEyebrow: "Mobile menu label", mobileCtaLabel: "Mobile menu button", footerCtaLabel: "Footer button label", copyrightSuffix: "Text after the copyright" } }),
     ps("global", "footer-modern", "Footer", { labels: { marquee: "Moving word strip", exploreLabel: "First column title", companyLabel: "Second column title", connectLabel: "Social column title", wordmark: "Large wordmark", status: "Status line" } }),
   ],
 };
@@ -251,7 +258,7 @@ function inferField(key: string, value: unknown, def: SectionDef, prefix = ""): 
 
 /** The input fields for a section, from its stored content. */
 export function fieldsForSection(def: SectionDef, content: Record<string, unknown> | null | undefined): SectionField[] {
-  const value = content && typeof content === "object" ? content : {};
+  const value = { ...(def.ensure ?? {}), ...(content && typeof content === "object" ? content : {}) };
   return sortKeys(Object.keys(value))
     .filter((key) => !(def.hide ?? []).includes(key))
     .map((key) => inferField(key, value[key], def))

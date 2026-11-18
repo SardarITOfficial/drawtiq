@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { responsiveImage } from "@/lib/content/responsive-image";
 
 export type RosterMember = {
   id: string;
@@ -40,7 +41,7 @@ export function TeamRoster({ members }: { members: RosterMember[] }) {
               <span className="roster-name">{member.name}</span>
               <span className="roster-role">{member.role}</span>
               <span className="roster-team mono">{member.team}</span>
-              <img className="roster-thumb" src={member.photo} alt="" loading="lazy" decoding="async" />
+              <img className="roster-thumb" {...responsiveImage(member.photo, "(max-width: 900px) 100vw, 120px", 828)} alt="" loading="lazy" decoding="async" />
             </button>
           </li>
         ))}
@@ -48,7 +49,7 @@ export function TeamRoster({ members }: { members: RosterMember[] }) {
 
       <aside className="roster-card" aria-live="polite">
         <div className="roster-photo" key={current.id}>
-          <img src={current.photo} alt={current.name} loading="lazy" decoding="async" />
+          <img {...responsiveImage(current.photo, "(max-width: 900px) 100vw, 420px", 828)} alt={current.name} loading="lazy" decoding="async" />
           <span className="roster-badge mono">{current.team}</span>
         </div>
         <div className="roster-meta">

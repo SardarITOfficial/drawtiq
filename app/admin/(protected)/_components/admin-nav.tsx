@@ -128,6 +128,7 @@ const navGroups: NavGroup[] = [
       { href: "/admin/pages/insights", label: "Insights / Blog", icon: "pen", permission: "content:write", matches: ["/admin/posts"] },
       { href: "/admin/pages/contact", label: "Contact", icon: "mail", permission: "content:write", matches: ["/admin/cms/contact_settings", "/admin/cms/contact_form_fields"] },
       { href: "/admin/pages/ai-tools", label: "AI Chat & Review", icon: "inbox", permission: "content:write" },
+      { href: "/admin/pages/legal", label: "Legal pages", icon: "shield", permission: "content:write" },
       { href: "/admin/pages/not-found", label: "404 page", icon: "info", permission: "content:write" },
     ],
   },

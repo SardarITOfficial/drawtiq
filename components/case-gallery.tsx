@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GalleryImage } from "@/lib/content/types";
+import { responsiveImage } from "@/lib/content/responsive-image";
 
 /**
  * Layout from the number of images: one wide image, then pairs. Rows follow
@@ -65,7 +66,7 @@ export function CaseGallery({ images, title }: { images: GalleryImage[]; title: 
             data-reveal
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={image.src} alt={altFor(image, index)} loading="lazy" decoding="async" />
+            <img {...responsiveImage(image.src, spans[index] === "wide" ? "(max-width: 700px) 100vw, 1240px" : "(max-width: 700px) 100vw, 620px")} alt={altFor(image, index)} loading="lazy" decoding="async" />
           </button>
         ))}
       </div>

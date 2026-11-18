@@ -145,6 +145,12 @@ export const WEBSITE_PAGES: WebsitePage[] = [
     ],
   },
   {
+    key: "legal",
+    label: "Legal pages",
+    publicHref: "/terms",
+    description: "The Terms of Service and Privacy Policy linked in the footer.",
+  },
+  {
     key: "not-found",
     label: "404 page",
     publicHref: "/this-page-does-not-exist",

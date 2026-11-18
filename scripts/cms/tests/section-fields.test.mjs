@@ -9,9 +9,10 @@ import assert from "node:assert/strict";
 import ts from "typescript";
 
 const dir = mkdtempSync(join(tmpdir(), "sections-"));
-const compile = (src, out) => writeFileSync(join(dir, out), ts.transpileModule(readFileSync(src, "utf8"), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText.replace('from "./heading"', 'from "./heading.mjs"').replace('from "@/lib/content/not-found-defaults"', 'from "./not-found-defaults.mjs"'));
+const compile = (src, out) => writeFileSync(join(dir, out), ts.transpileModule(readFileSync(src, "utf8"), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText.replace('from "./heading"', 'from "./heading.mjs"').replace('from "@/lib/content/not-found-defaults"', 'from "./not-found-defaults.mjs"').replace('from "@/lib/content/legal-defaults"', 'from "./legal-defaults.mjs"'));
 compile("lib/admin/heading.ts", "heading.mjs");
 compile("lib/content/not-found-defaults.ts", "not-found-defaults.mjs");
+compile("lib/content/legal-defaults.ts", "legal-defaults.mjs");
 compile("lib/admin/section-fields.ts", "section-fields.mjs");
 const { PAGE_SECTIONS, fieldsForSection, applySectionFields } = await import(pathToFileURL(join(dir, "section-fields.mjs")).href);
 
@@ -34,7 +35,7 @@ for (const [page, defs] of Object.entries(PAGE_SECTIONS)) {
     const { value, errors } = applySectionFields(fields, stored, structuredClone(stored), slugs);
     assert.deepEqual(errors, {}, `${page}/${def.key} errors ${JSON.stringify(errors)}`);
     // Saving drops references to projects/posts that are no longer published; nothing else may change.
-    const expected = structuredClone(stored);
+    const expected = { ...(def.ensure ?? {}), ...structuredClone(stored) };
     for (const field of fields) {
       if ((field.kind === "projects" || field.kind === "posts") && Array.isArray(expected[field.key])) {
         expected[field.key] = expected[field.key].filter((slug) => slugs[field.kind].includes(slug));

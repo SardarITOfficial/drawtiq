@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { responsiveImage } from "@/lib/content/responsive-image";
 
 export type TeamPerson = {
   id: string;
@@ -30,7 +31,7 @@ export function TeamPeople({ people, href = "/team" }: { people: TeamPerson[]; h
             <span className="team-person-photo">
               {person.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={person.photo} alt={person.name} loading="lazy" decoding="async" />
+                <img {...responsiveImage(person.photo, "(max-width: 700px) 50vw, 240px", 640)} alt={person.name} loading="lazy" decoding="async" />
               ) : (
                 <span className="team-person-initials" aria-hidden="true">{initials(person.name)}</span>
               )}

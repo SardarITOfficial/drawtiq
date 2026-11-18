@@ -17,6 +17,7 @@ import { getFooterLinks, getFooterSocial, getGlobalSettings, getNavItems } from 
 import { pageContent } from "@/lib/content/page-content";
 import { getCmsVersion, isCmsV2 } from "@/lib/content/cms-version";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/components/json-ld";
+import { WebMcpTools } from "@/components/webmcp-tools";
 import { getTeamMembers } from "@/lib/content/cms";
 import { getPublishedServices } from "@/lib/content/data";
 
@@ -29,6 +30,7 @@ export default async function DrawtiqLayout({ children }: { children: ReactNode 
   const [{ data: navItems }, { data: footerLinks }, { data: footerSocial }, { data: settings }, site] = await Promise.all([
     getNavItems(), getFooterLinks(), getFooterSocial(), getGlobalSettings(),
     pageContent("global", "site", {
+      telephone: "",
       logoPath: "",
       logoAlt: "Drawtiq",
       logoAriaLabel: "Drawtiq home",
@@ -71,6 +73,7 @@ export default async function DrawtiqLayout({ children }: { children: ReactNode 
         <JsonLd
           data={[
             organizationJsonLd(settings, footerSocial, navSite.logoPath, {
+              telephone: site.telephone.trim() || null,
               founder: team.find((member) => /founder/i.test(member.role) && member.name?.trim())?.name,
               services: services.map((service) => ({ name: service.title, path: service.detailPath, description: service.intro || service.blurb })),
             }),
@@ -96,6 +99,7 @@ export default async function DrawtiqLayout({ children }: { children: ReactNode 
         <GsapBootstrap />
         <AnimationsProvider />
         <AnalyticsTracker />
+        <WebMcpTools />
       </>
     </ThemeProvider>
   );

@@ -5,6 +5,8 @@ import {
   HomepageContent,
 } from "@/components/homepage-sections";
 import { pageSeo } from "@/lib/seo";
+import { caseStudyJsonLd, JsonLd, serviceJsonLd, webPageJsonLd } from "@/components/json-ld";
+import { getPublishedProjects, getPublishedServices } from "@/lib/content/data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [seo, { data: settings }] = await Promise.all([
@@ -30,9 +32,33 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [{ data: services }, { data: projects }, seo] = await Promise.all([
+    getPublishedServices(),
+    getPublishedProjects(),
+    getPageSeo("homepage"),
+  ]);
   return (
     <main id="main">
+      <JsonLd
+        data={[
+          webPageJsonLd({ type: "WebPage", name: seo.title || "Drawtiq", path: "/", description: seo.description }),
+          ...(services ?? []).map((service) =>
+            serviceJsonLd({ name: service.title, description: service.intro || service.blurb, path: service.detailPath })
+          ),
+          ...(projects ?? []).slice(0, 6).map((project) =>
+            caseStudyJsonLd({
+              slug: project.slug,
+              title: project.title,
+              description: project.lead || project.summary,
+              category: project.category,
+              industry: project.industry,
+              image: project.coverImage,
+              updatedAt: project.updatedAt,
+            })
+          ),
+        ]}
+      />
       <HomepageContent />
     </main>
   );

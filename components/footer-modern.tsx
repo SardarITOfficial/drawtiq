@@ -192,6 +192,10 @@ export function FooterModern({
             <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 2.6 4.5 6.4 4.1c2.2-.2 4 .9 5.6 2.9 1.6-2 3.4-3.1 5.6-2.9 3.8.4 5.5 4.5 4 7.7C19.5 16.4 12 21 12 21z" />
           </svg>
         </span>
+        <nav className="fm-legal" aria-label="Legal">
+          <Link className="mono" href="/privacy">Privacy</Link>
+          <Link className="mono" href="/terms">Terms</Link>
+        </nav>
         {v2 ? (hasText(settings?.footer_bottom_text) ? <span className="mono">{settings?.footer_bottom_text}</span> : null) : <span className="mono">{settings?.footer_bottom_text || "DESIGNED TO MOVE YOU."}</span>}
         </div>
       </div>
