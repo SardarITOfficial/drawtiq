@@ -21,7 +21,9 @@ export type AdminFormFieldType =
   /** Article body blocks (paragraphs, sub-headings, quotes, lists). */
   | "blocks"
   /** Any number of images ({ src, alt }) from the media library or uploads. */
-  | "gallery";
+  | "gallery"
+  /** Formatted text (headings, size, weight, bold, italic, lists, links). */
+  | "richText";
 
 export type AdminFormField = {
   name: string;

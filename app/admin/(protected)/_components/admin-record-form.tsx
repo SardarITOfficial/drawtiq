@@ -9,6 +9,13 @@ import { ColorField } from "./color-field";
 import { ImageField } from "./image-field";
 import { FormWidget } from "./field-widgets";
 import { GalleryInput } from "./gallery-input";
+import dynamic from "next/dynamic";
+
+// The editor loads only on forms that use it.
+const RichTextInput = dynamic(() => import("./rich-text-input").then((module) => module.RichTextInput), {
+  ssr: false,
+  loading: () => <p className="admin-field-hint">Loading the editor…</p>,
+});
 
 type AdminRecordFormProps = {
   action: (formData: FormData) => Promise<AdminActionResult>;
@@ -164,6 +171,17 @@ export function AdminRecordForm({
                   itemLabel={field.itemLabel}
                   max={field.maxItems}
                 />
+                {field.hint ? <p className="admin-field-hint">{field.hint}</p> : null}
+                {errorMessage ? <p className="admin-field-error">{errorMessage}</p> : null}
+              </div>
+            );
+          }
+
+          if (field.type === "richText") {
+            return (
+              <div className="admin-form-field is-full" key={field.name}>
+                <span className="admin-field-label">{field.label}</span>
+                <RichTextInput name={field.name} id={`field-${field.name}`} defaultValue={String(field.defaultValue ?? "")} />
                 {field.hint ? <p className="admin-field-hint">{field.hint}</p> : null}
                 {errorMessage ? <p className="admin-field-error">{errorMessage}</p> : null}
               </div>

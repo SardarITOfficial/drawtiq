@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getCmsVersion } from "@/lib/content/cms-version";
 import { getPost } from "@/lib/admin/data";
 import {
   AdminBackLink,
@@ -41,6 +42,7 @@ export default async function EditPostPage(props: PageProps) {
       <div className="admin-form-card">
         <PostForm
           initial={result.data}
+          cmsVersion={await getCmsVersion()}
           saved={searchParams?.saved === "1"}
         />
       </div>

@@ -1,4 +1,5 @@
 import "server-only";
+import { cleanRichDoc } from "./rich-text";
 
 import { cache } from "react";
 import { hasSupabaseEnv } from "@/lib/env";
@@ -54,6 +55,7 @@ type ProjectRow = {
   external_url?: string | null;
   external_label?: string | null;
   updated_at?: string | null;
+  content?: unknown;
 };
 
 type ServiceRow = {
@@ -86,6 +88,7 @@ type PostRow = {
   published_at: string | null;
   created_at: string | null;
   updated_at?: string | null;
+  cover_image_path?: string | null;
   seo_title: string | null;
   seo_description: string | null;
 };
@@ -98,8 +101,7 @@ const PROJECT_COLUMNS = "*";
 // (20261101000100) is read when it exists and never breaks the query before.
 const SERVICE_COLUMNS = "*";
 
-const POST_COLUMNS =
-  "slug, title, excerpt, category, read_time, visual, label, display, body, sort_order, published_at, created_at, updated_at, seo_title, seo_description";
+const POST_COLUMNS = "*";
 
 const SERVICE_DETAIL_PATHS: Record<string, string> = {
   "service-ui-ux": "/service-ui-ux",
@@ -349,6 +351,7 @@ function mapProject(row: ProjectRow, v2 = false, version = 0): PublicProject {
     stats: normalizeStats(row.stats),
     isConcept: row.is_concept === true,
     updatedAt: asString(row.updated_at) ?? null,
+    content: cleanRichDoc(row.content),
   };
 }
 
@@ -456,6 +459,7 @@ function mapPost(row: PostRow, v2 = false): PublicPost {
     seoTitle: asString(row.seo_title) ?? null,
     seoDescription: asString(row.seo_description) ?? null,
     updatedAt: asString(row.updated_at) ?? null,
+    coverImage: asString(row.cover_image_path) ?? null,
   };
 }
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getPublishedPosts } from "@/lib/content/data";
+import { InsightVisual } from "@/components/insight-visual";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import type { Metadata } from "next";
 import { pageSeo } from "@/lib/seo";
@@ -80,14 +81,14 @@ export default async function InsightsPage() {
                 href={`/insights/${post.slug}`}
                 className="insight-card reveal"
               >
-                <div className={`insight-visual insight-${post.visual}`}>
+                <InsightVisual post={post}>
                   <span className="mono">{post.label}</span>
                   {post.visual === "one" && <span className="insight-shape"></span>}
                   <div
                     className="note-visual-copy"
                     dangerouslySetInnerHTML={{ __html: post.display }}
                   />
-                </div>
+                </InsightVisual>
                 <div className="insight-meta">
                   <span>{post.category}</span>
                   <span>{post.readTime}</span>

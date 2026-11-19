@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ProjectShot } from "@/components/project-shot";
 import { StudioVisual } from "@/components/studio-visual";
+import { InsightVisual } from "@/components/insight-visual";
 import { ShowcaseStage } from "@/components/showcase-motion";
 import { BrandArt, MotionArt, ProductArt, VideoArt } from "@/components/service-art";
 import { TestimonialCarousel } from "@/components/testimonial-carousel";
@@ -1067,9 +1068,13 @@ export async function HomepageInsightsSection() {
   const featuredSlugs = Array.isArray(content.featuredPosts)
     ? content.featuredPosts.filter((slug: unknown): slug is string => typeof slug === "string")
     : [];
-  const insightPosts = featuredSlugs.length
-    ? (posts ?? []).filter((post) => featuredSlugs.includes(post.slug))
-    : posts ?? [];
+  // The design shows three posts: the chosen ones first (in the chosen order),
+  // then the newest published posts fill any gap, e.g. when one is unpublished.
+  const published = posts ?? [];
+  const chosen = featuredSlugs
+    .map((slug: string) => published.find((post) => post.slug === slug))
+    .filter((post: (typeof published)[number] | undefined): post is (typeof published)[number] => Boolean(post));
+  const insightPosts = [...chosen, ...published.filter((post) => !chosen.includes(post))].slice(0, 3);
 
   return (
     <section className="insights-section section-wrap section-pad" id="insights">
@@ -1087,11 +1092,11 @@ export async function HomepageInsightsSection() {
       <div className="insight-grid">
         {insightPosts.map((post) => (
           <Link key={post.slug} href={`/insights/${post.slug}`} className="insight-card reveal">
-            <div className={`insight-visual insight-${post.visual}`}>
+            <InsightVisual post={post}>
               <span className="mono">{post.label}</span>
               {post.visual === "one" && <span className="insight-shape"></span>}
               <div className="note-visual-copy"><RichText value={post.display} /></div>
-            </div>
+            </InsightVisual>
             <div className="insight-meta">
               <span>{post.category}</span>
               <span>{post.readTime}</span>

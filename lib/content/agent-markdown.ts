@@ -6,6 +6,7 @@ import { getCareerRole } from "@/lib/content/careers";
 import { getPublishedPost, getPublishedProject } from "@/lib/content/data";
 import { getLegalContent } from "@/lib/content/legal";
 import { absoluteUrl, SITE_NAME } from "@/lib/seo";
+import { richDocToMarkdown } from "@/lib/content/rich-text";
 
 const DEFAULT_DESCRIPTION =
   "Drawtiq is an independent design studio for digital products and brand identities that need to work in the real world.";
@@ -112,6 +113,7 @@ export async function pageMarkdown(rawPath: string): Promise<string | null> {
     return page(clean(project.title), path, [
       [project.category, project.industry, project.scope].filter(Boolean).join(" | "), "",
       clean(project.lead || project.summary), "",
+      project.content ? `${richDocToMarkdown(project.content)}\n` : null,
       project.challenge ? `## The challenge\n${clean(project.challenge)}\n` : null,
       project.approach ? `## The approach\n${clean(project.approach)}\n` : null,
       project.solution ? `## The solution\n${clean(project.solution)}\n` : null,

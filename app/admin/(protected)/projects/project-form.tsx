@@ -16,7 +16,7 @@ export function ProjectForm({
   /** CMS migration level: 1 adds type/stats/concept, 2 adds the hero line, 3 the external link. */
   cmsVersion?: number;
 }) {
-  const extra = (initial ?? {}) as AdminProject & { project_type?: string | null; stats?: unknown; is_concept?: boolean; lead?: string | null; external_url?: string | null; external_label?: string | null };
+  const extra = (initial ?? {}) as AdminProject & { project_type?: string | null; stats?: unknown; is_concept?: boolean; lead?: string | null; external_url?: string | null; external_label?: string | null; content?: unknown };
   const fields: AdminFormField[] = [
     {
       name: "title",
@@ -161,6 +161,15 @@ export function ProjectForm({
             hint: "The full project on Behance, Dribbble or another platform. Opens in a new tab.",
           },
         ]
+      : []),
+    ...(cmsVersion >= 4
+      ? [{
+          name: "content",
+          label: "Project content",
+          type: "richText" as const,
+          defaultValue: JSON.stringify(extra.content ?? null),
+          hint: "Formatted description shown under the main project image, like a Dribbble shot description. Choose headings, size and weight from the toolbar.",
+        }]
       : []),
     {
       name: "gallery",

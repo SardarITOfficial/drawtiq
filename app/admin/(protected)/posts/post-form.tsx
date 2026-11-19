@@ -19,9 +19,12 @@ function displayHtml(display: unknown): string {
 export function PostForm({
   initial,
   saved = false,
+  cmsVersion = 0,
 }: {
   initial?: AdminPost;
   saved?: boolean;
+  /** CMS level 4 adds the card thumbnail. */
+  cmsVersion?: number;
 }) {
   const fields: AdminFormField[] = [
     {
@@ -84,6 +87,17 @@ export function PostForm({
       defaultValue: initial?.label ?? "",
       placeholder: "FIELD NOTES / 001",
     },
+    ...(cmsVersion >= 4
+      ? [{
+          name: "cover_image_path",
+          label: "Card thumbnail",
+          type: "image" as const,
+          folder: "posts",
+          defaultValue: (initial as (AdminPost & { cover_image_path?: string | null }) | undefined)?.cover_image_path ?? "",
+          hint: "Shown on the blog cards and when the post is shared. Landscape, about 1200 × 750 px. Empty keeps the colour artwork.",
+          fullWidth: true,
+        }]
+      : []),
     {
       name: "display_html",
       label: "Card headline",
@@ -124,7 +138,7 @@ export function PostForm({
       name: "seo_title",
       label: "SEO title",
       type: "text",
-      defaultValue: initial?.seo_title || (initial ? `${initial.title} — Insights` : ""),
+      defaultValue: initial?.seo_title || "",
       fullWidth: true,
     },
     {

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CaseStudyVisual } from "@/components/case-study-visual";
 import { CaseGallery } from "@/components/case-gallery";
+import { RichDocument } from "@/components/rich-document";
+import { hasRichText } from "@/lib/content/rich-text";
 import { getPublishedProject } from "@/lib/content/data";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import { isCmsV2 } from "@/lib/content/cms-version";
@@ -189,7 +191,14 @@ export default async function CaseStudyPage(props: Props) {
         <CaseStudyVisual project={project} />
       </section>
 
+      {project.content && hasRichText(project.content) ? (
+        <section className="section-wrap">
+          <RichDocument doc={project.content} className="post-body case-content" />
+        </section>
+      ) : null}
+
       <section className="section-wrap">
+        {hasText(challenge) ? (
         <div className="case-story">
           <div>
             <p className="eyebrow">{copy.challengeEyebrow}</p>
@@ -202,6 +211,8 @@ export default async function CaseStudyPage(props: Props) {
             {hasText(challengeExtra) ? <p>{challengeExtra}</p> : null}
           </div>
         </div>
+        ) : null}
+        {hasText(approach) ? (
         <div className="case-story">
           <div>
             <p className="eyebrow">{copy.approachEyebrow}</p>
@@ -218,6 +229,8 @@ export default async function CaseStudyPage(props: Props) {
             )}
           </div>
         </div>
+        ) : null}
+        {hasText(solution) || stats.length ? (
         <div className="case-story">
           <div>
             <p className="eyebrow">{copy.solutionEyebrow}</p>
@@ -237,6 +250,8 @@ export default async function CaseStudyPage(props: Props) {
             ) : null}
           </div>
         </div>
+        ) : null}
+        {hasText(outcome) || hasText(disclaimer) ? (
         <div className="case-story">
           <div>
             <p className="eyebrow">{copy.outcomeEyebrow}</p>
@@ -251,6 +266,7 @@ export default async function CaseStudyPage(props: Props) {
             ) : null}
           </div>
         </div>
+        ) : null}
       </section>
 
       {project.galleryImages.length ? (

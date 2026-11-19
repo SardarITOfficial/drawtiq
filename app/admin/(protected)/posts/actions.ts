@@ -26,6 +26,12 @@ function revalidatePost(id?: string) {
   }
 }
 
+/** An uploaded image address or a site path; anything else is dropped. */
+function cleanImagePath(value: string) {
+  const path = value.trim().slice(0, 500);
+  return /^https:\/\//i.test(path) || (path.startsWith("/") && !path.startsWith("//")) ? path : null;
+}
+
 export async function savePost(
   formData: FormData
 ): Promise<AdminActionResult> {
@@ -82,10 +88,15 @@ export async function savePost(
     };
   }
 
+  const record = {
+    ...parsed.data,
+    ...(formData.has("cover_image_path") ? { cover_image_path: cleanImagePath(formString(formData, "cover_image_path")) } : {}),
+  };
+
   if (id) {
     const { data, error } = await supabase
       .from("blog_posts")
-      .update(parsed.data)
+      .update(record)
       .eq("id", id)
       .select("id")
       .maybeSingle();
@@ -107,7 +118,7 @@ export async function savePost(
 
   const { data, error } = await supabase
     .from("blog_posts")
-    .insert(parsed.data)
+    .insert(record)
     .select("id")
     .single();
 

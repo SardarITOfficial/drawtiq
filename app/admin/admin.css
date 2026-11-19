@@ -2731,3 +2731,121 @@ a.admin-analytics-bar-label:hover {
     position: static;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Rich text editor (project content)
+   --------------------------------------------------------------------------- */
+.admin-rte {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.admin-rte-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.admin-rte-toolbar .admin-input {
+  width: auto;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+.admin-rte-button {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.admin-rte-button:hover {
+  border-color: var(--ink);
+}
+
+.admin-rte-button.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.admin-rte-divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 2px;
+  background: var(--line);
+}
+
+.admin-rte-content {
+  min-height: 260px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 16px 18px;
+  outline: none;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.admin-rte-content:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.admin-rte-content > :first-child {
+  margin-top: 0;
+}
+
+.admin-rte-content p {
+  margin: 0 0 12px;
+}
+
+.admin-rte-content h2 {
+  margin: 22px 0 10px;
+  font-size: 24px;
+}
+
+.admin-rte-content h3 {
+  margin: 18px 0 8px;
+  font-size: 19px;
+}
+
+.admin-rte-content ul,
+.admin-rte-content ol {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+
+.admin-rte-content blockquote {
+  margin: 0 0 12px;
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+
+.admin-rte-content hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 18px 0;
+}
+
+.admin-rte-content a {
+  color: inherit;
+  text-decoration: underline;
+}

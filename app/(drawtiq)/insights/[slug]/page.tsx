@@ -6,6 +6,7 @@ import { formatPostDate } from "@/lib/content/presentation";
 import { getPageSeo, pageContent } from "@/lib/content/page-content";
 import { pageSeo } from "@/lib/seo";
 import { articleJsonLd, breadcrumbJsonLd, JsonLd } from "@/components/json-ld";
+import { InsightVisual } from "@/components/insight-visual";
 import { showLink } from "@/lib/content/show";
 
 // Render per request: cached refreshes never complete on the host.
@@ -35,6 +36,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     title: post.seoTitle || post.title,
     description: post.seoDescription || seo.description || post.excerpt,
     alternates: { canonical: `/insights/${post.slug}` },
+    ...(post.coverImage
+      ? { openGraph: { images: [{ url: post.coverImage, alt: post.title }] }, twitter: { images: [post.coverImage] } }
+      : {}),
   }, { type: "article", publishedTime: post.date || null });
 }
 
@@ -136,13 +140,13 @@ export default async function PostPage(props: Props) {
                 href={`/insights/${item.slug}`}
                 className="insight-card"
               >
-                <div className={`insight-visual insight-${item.visual}`}>
+                <InsightVisual post={item}>
                   <span className="mono">{item.label}</span>
                   <div
                     className="note-visual-copy"
                     dangerouslySetInnerHTML={{ __html: item.display }}
                   />
-                </div>
+                </InsightVisual>
                 <div className="insight-meta">
                   <span>{item.category}</span>
                   <span>{item.readTime}</span>

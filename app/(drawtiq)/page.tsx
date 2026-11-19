@@ -40,6 +40,8 @@ export default async function HomePage() {
   ]);
   return (
     <main id="main">
+      <HomepageContent />
+      {/* After the sections: the hero must stay the first element in <main>. */}
       <JsonLd
         data={[
           webPageJsonLd({ type: "WebPage", name: seo.title || "Drawtiq", path: "/", description: seo.description }),
@@ -59,7 +61,6 @@ export default async function HomePage() {
           ),
         ]}
       />
-      <HomepageContent />
     </main>
   );
 }

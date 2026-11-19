@@ -12,6 +12,7 @@ import {
   zodFieldErrors,
 } from "@/lib/admin/form-data";
 import { projectInputSchema, uuidSchema } from "@/lib/validation/content";
+import { cleanRichDoc } from "@/lib/content/rich-text";
 
 function revalidateProject(id?: string) {
   revalidatePath("/admin");
@@ -110,6 +111,19 @@ export async function saveProject(
     }
     extras.external_url = url.slice(0, 500) || null;
     extras.external_label = formString(formData, "external_label").trim().slice(0, 80) || null;
+  }
+  if (formData.has("content")) {
+    let doc: unknown = null;
+    try {
+      doc = JSON.parse(formString(formData, "content") || "null");
+    } catch {
+      return { ok: false, error: "Please fix the highlighted fields.", fieldErrors: { content: ["The content could not be read. Please try again."] } };
+    }
+    const content = cleanRichDoc(doc);
+    if (content && JSON.stringify(content).length > 250000) {
+      return { ok: false, error: "Please fix the highlighted fields.", fieldErrors: { content: ["The content is too long."] } };
+    }
+    extras.content = content;
   }
   if (formData.has("lead")) extras.lead = formString(formData, "lead").trim().slice(0, 600) || null;
   const { gallery: parsedGallery, ...baseData } = parsed.data as typeof parsed.data & { gallery?: unknown };

@@ -17,6 +17,8 @@ export type ProjectVisualMeta = {
   listEyebrow?: string;
 };
 
+import type { RichDoc } from "./rich-text";
+
 export type GalleryImage = { src: string; alt: string };
 
 export type PublicProject = {
@@ -39,6 +41,8 @@ export type PublicProject = {
   gallery: unknown[];
   /** Case-study gallery images, in order (empty = no gallery section). */
   galleryImages: GalleryImage[];
+  /** Formatted case-study content from the rich text editor (CMS level 4). */
+  content?: RichDoc | null;
   /** Button under the case-study description, e.g. "View on Behance". */
   externalUrl?: string | null;
   externalLabel?: string | null;
@@ -136,6 +140,8 @@ export type PostBlock =
 export type PublicPost = {
   /** Last edit in the CMS, for search engines. */
   updatedAt?: string | null;
+  /** Uploaded thumbnail for the blog cards (CMS level 4); empty = colour artwork. */
+  coverImage?: string | null;
   slug: string;
   title: string;
   excerpt: string;
