@@ -33,7 +33,7 @@ export function EmailCheck({ status, siteDomain }: { status: Status; siteDomain:
   return (
     <div className="admin-email-check">
       <ul className="admin-email-rows">
-        <Row ok={status.provider === "resend"} label="EMAIL_PROVIDER" value={status.provider} />
+        <Row ok={status.provider === "resend"} label="EMAIL_PROVIDER" value={status.provider === "resend" ? "resend" : `${status.provider} (should be resend; Resend is used anyway)`} />
         <Row
           ok={status.apiKeySet && status.apiKeyLooksRight}
           label="RESEND_API_KEY"

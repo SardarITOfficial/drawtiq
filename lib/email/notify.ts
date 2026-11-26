@@ -114,9 +114,10 @@ export async function sendEmail(message: EmailMessage): Promise<NotificationResu
     return { sent: false, reason: "disabled" };
   }
 
+  // Resend is the only provider: any other value (e.g. a typo such as "rsend")
+  // still sends through Resend rather than silently dropping every email.
   if (provider !== "resend") {
-    console.error("Email skipped: unsupported EMAIL_PROVIDER.");
-    return { sent: false, reason: "unsupported" };
+    console.warn(`EMAIL_PROVIDER is "${provider.slice(0, 20)}"; sending through Resend.`);
   }
 
   const apiKey = envValue("RESEND_API_KEY");
