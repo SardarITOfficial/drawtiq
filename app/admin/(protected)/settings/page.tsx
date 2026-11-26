@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { EmailCheck } from "./email-check";
+import { emailSetupStatus } from "@/lib/email/notify";
+import { getSiteUrl } from "@/lib/site-url";
 import Link from "next/link";
 import { AdminPageHeader } from "../_components/admin-ui";
 import { CmsCollectionTable } from "../cms/collection-table";
@@ -40,6 +43,16 @@ export default function SiteSettingsPage() {
       </Link>
 
       <div className="admin-page-sections">
+        <section className="admin-panel">
+          <div className="admin-panel-header">
+            <div>
+              <p className="admin-kicker">Settings</p>
+              <h2>Email delivery</h2>
+              <p className="admin-field-hint">Contact-form notifications, visitor confirmations and job-application emails are sent through Resend.</p>
+            </div>
+          </div>
+          <EmailCheck status={emailSetupStatus()} siteDomain={new URL(getSiteUrl()).hostname.replace(/^www./, "")} />
+        </section>
         {SETTINGS.map((setting) => (
           <section className="admin-panel" key={setting.table}>
             <div className="admin-panel-header">

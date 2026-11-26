@@ -2849,3 +2849,52 @@ a.admin-analytics-bar-label:hover {
   color: inherit;
   text-decoration: underline;
 }
+
+/* Email delivery check (Site settings) */
+.admin-email-check {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.admin-email-rows {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-email-row {
+  display: grid;
+  grid-template-columns: 18px minmax(200px, auto) 1fr;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.admin-email-row strong {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.admin-email-row.is-ok > span:first-child {
+  color: #2f7d32;
+}
+
+.admin-email-row.is-bad > span:first-child,
+.admin-email-row.is-bad > span:last-child {
+  color: #8c1d18;
+}
+
+@media (max-width: 700px) {
+  .admin-email-row {
+    grid-template-columns: 18px 1fr;
+  }
+
+  .admin-email-row > span:last-child {
+    grid-column: 2;
+  }
+}

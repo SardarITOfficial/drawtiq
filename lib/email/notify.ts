@@ -13,7 +13,26 @@ export type InquiryNotification = {
 export type NotificationResult = {
   sent: boolean;
   reason: "sent" | "disabled" | "not-configured" | "unsupported" | "provider-error";
+  /** Why it was not sent, safe to show to an admin (never contains secrets). */
+  detail?: string;
 };
+
+/** Which email settings the running server has, for the admin check. Never returns the key. */
+export function emailSetupStatus() {
+  const provider = envValue("EMAIL_PROVIDER").toLowerCase() || "resend";
+  const key = envValue("RESEND_API_KEY");
+  const from = envValue("INQUIRY_NOTIFICATION_FROM");
+  const fromAddress = from.match(/<([^>]+)>/)?.[1] ?? from;
+  return {
+    provider,
+    apiKeySet: Boolean(key),
+    apiKeyLooksRight: key.startsWith("re_"),
+    from,
+    fromDomain: fromAddress.includes("@") ? fromAddress.split("@").pop()!.toLowerCase() : "",
+    inquiryTo: notificationRecipients("inquiry"),
+    careersTo: notificationRecipients("careers"),
+  };
+}
 
 function envValue(name: string): string {
   return process.env[name]?.trim() ?? "";
@@ -82,7 +101,9 @@ export async function sendEmail(message: EmailMessage): Promise<NotificationResu
   const recipients = message.to.map((value) => value.trim()).filter(Boolean);
 
   if (!apiKey || !from || recipients.length === 0) {
-    return { sent: false, reason: "not-configured" };
+    const missing = [!apiKey && "RESEND_API_KEY", !from && "INQUIRY_NOTIFICATION_FROM", recipients.length === 0 && "a recipient (INQUIRY_NOTIFICATION_TO)"].filter(Boolean).join(", ");
+    console.error(`Email skipped: missing ${missing}.`);
+    return { sent: false, reason: "not-configured", detail: `Missing setting: ${missing}.` };
   }
 
   const controller = new AbortController();
@@ -107,15 +128,18 @@ export async function sendEmail(message: EmailMessage): Promise<NotificationResu
     });
 
     if (!response.ok) {
-      console.error("Email failed:", response.status);
-      return { sent: false, reason: "provider-error" };
+      // Resend explains refusals (e.g. an unverified domain); the text has no secrets.
+      const body = (await response.json().catch(() => null)) as { message?: unknown; name?: unknown } | null;
+      const why = String(body?.message ?? body?.name ?? "").replace(/\s+/g, " ").slice(0, 300);
+      console.error("Email failed:", response.status, why);
+      return { sent: false, reason: "provider-error", detail: `Resend refused the email (${response.status})${why ? `: ${why}` : "."}` };
     }
 
     return { sent: true, reason: "sent" };
   } catch (error) {
     // Never log message bodies or recipient addresses.
     console.error("Email failed:", error instanceof Error ? error.name : "unknown error");
-    return { sent: false, reason: "provider-error" };
+    return { sent: false, reason: "provider-error", detail: "Resend could not be reached (network error or timeout)." };
   } finally {
     clearTimeout(timeout);
   }
