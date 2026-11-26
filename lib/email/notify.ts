@@ -1,6 +1,7 @@
 import "server-only";
 import { getGlobalSettings } from "@/lib/content/cms";
 import { getSiteUrl } from "@/lib/site-url";
+import { formatStudioDateTime } from "@/lib/admin/format";
 
 export type InquiryNotification = {
   id: string | null;
@@ -62,8 +63,7 @@ export async function studioRecipients(kind: "inquiry" | "careers"): Promise<str
 }
 
 function formatSubmittedAt(value: string): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toUTCString();
+  return formatStudioDateTime(value);
 }
 
 function plainTextBody(inquiry: InquiryNotification): string {

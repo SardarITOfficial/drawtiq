@@ -1,3 +1,4 @@
+import { ADMIN_TIME_ZONE } from "@/lib/admin/format";
 export function formatCount(value: number): string {
   return new Intl.NumberFormat("en").format(value);
 }
@@ -56,7 +57,7 @@ export function formatAdminAnalyticsDate(value: string | Date): string {
 
   return new Intl.DateTimeFormat("en", {
     dateStyle: "medium",
-    timeZone: "UTC",
+    timeZone: ADMIN_TIME_ZONE,
   }).format(date);
 }
 
@@ -70,7 +71,7 @@ export function formatAdminAnalyticsDateTime(value: string | Date): string {
   return new Intl.DateTimeFormat("en", {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone: "UTC",
+    timeZone: ADMIN_TIME_ZONE,
   }).format(date);
 }
 

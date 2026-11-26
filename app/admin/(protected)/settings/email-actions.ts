@@ -2,6 +2,7 @@
 
 import { checkPermission } from "@/lib/auth";
 import { sendEmail, studioRecipients } from "@/lib/email/notify";
+import { formatStudioDateTime } from "@/lib/admin/format";
 
 /**
  * Sends one test email to the studio inbox (INQUIRY_NOTIFICATION_TO) and
@@ -21,7 +22,7 @@ export async function sendTestEmailAction(): Promise<{ ok: boolean; message: str
       "",
       "If you can read this, contact-form notifications and confirmations will be delivered.",
       "",
-      `Sent: ${new Date().toUTCString()}`,
+      `Sent: ${formatStudioDateTime(new Date())}`,
     ].join("\n"),
   });
 

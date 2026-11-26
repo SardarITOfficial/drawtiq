@@ -5,6 +5,7 @@ import { z } from "@/lib/validation/zod";
 import { getCareerRole } from "@/lib/content/careers";
 import { getGlobalSettings } from "@/lib/content/cms";
 import { sendEmail, studioRecipients } from "@/lib/email/notify";
+import { formatStudioDateTime } from "@/lib/admin/format";
 import { getSupabasePublicEnv, hasSupabaseEnv } from "@/lib/env";
 import { sanitizeMultiline, sanitizeSingleLine } from "@/lib/validation/inquiry";
 
@@ -153,7 +154,7 @@ export async function POST(request: Request) {
   const studio = await studioRecipients("careers");
   const studioTo = studio.length ? studio : [settings?.careers_email || settings?.contact_email || "contact@drawtiq.com"];
   const roleTitle = role?.title ?? input.role.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  const submittedAt = new Date().toUTCString();
+  const submittedAt = formatStudioDateTime(new Date());
 
   const [studioMail, applicantMail] = await Promise.all([
     sendEmail({
