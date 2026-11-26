@@ -1,7 +1,7 @@
 "use server";
 
 import { checkPermission } from "@/lib/auth";
-import { notificationRecipients, sendEmail } from "@/lib/email/notify";
+import { sendEmail, studioRecipients } from "@/lib/email/notify";
 
 /**
  * Sends one test email to the studio inbox (INQUIRY_NOTIFICATION_TO) and
@@ -12,7 +12,7 @@ export async function sendTestEmailAction(): Promise<{ ok: boolean; message: str
   const auth = await checkPermission("settings:write");
   if (!auth.ok) return { ok: false, message: auth.error };
 
-  const to = notificationRecipients("inquiry");
+  const to = await studioRecipients("inquiry");
   const result = await sendEmail({
     to,
     subject: "Drawtiq website: test email",

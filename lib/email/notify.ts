@@ -1,4 +1,6 @@
 import "server-only";
+import { getGlobalSettings } from "@/lib/content/cms";
+import { getSiteUrl } from "@/lib/site-url";
 
 export type InquiryNotification = {
   id: string | null;
@@ -21,7 +23,7 @@ export type NotificationResult = {
 export function emailSetupStatus() {
   const provider = envValue("EMAIL_PROVIDER").toLowerCase() || "resend";
   const key = envValue("RESEND_API_KEY");
-  const from = envValue("INQUIRY_NOTIFICATION_FROM");
+  const from = senderAddress();
   const fromAddress = from.match(/<([^>]+)>/)?.[1] ?? from;
   return {
     provider,
@@ -29,13 +31,34 @@ export function emailSetupStatus() {
     apiKeyLooksRight: key.startsWith("re_"),
     from,
     fromDomain: fromAddress.includes("@") ? fromAddress.split("@").pop()!.toLowerCase() : "",
+    fromIsDefault: !envValue("INQUIRY_NOTIFICATION_FROM"),
     inquiryTo: notificationRecipients("inquiry"),
     careersTo: notificationRecipients("careers"),
   };
 }
 
 function envValue(name: string): string {
-  return process.env[name]?.trim() ?? "";
+  return process.env[name]?.trim().replace(/^["']|["']$/g, "") ?? "";
+}
+
+/** INQUIRY_NOTIFICATION_FROM, or "Drawtiq <hello@<site domain>>" when it is not set. */
+export function senderAddress(): string {
+  const configured = envValue("INQUIRY_NOTIFICATION_FROM");
+  if (configured) return configured;
+  const domain = new URL(getSiteUrl()).hostname.replace(/^www\./, "");
+  return `Drawtiq <hello@${domain}>`;
+}
+
+/**
+ * Studio recipients: the environment setting, otherwise the contact email in
+ * Admin → General settings (careers: the careers email, then the contact email).
+ */
+export async function studioRecipients(kind: "inquiry" | "careers"): Promise<string[]> {
+  const configured = notificationRecipients(kind);
+  if (configured.length) return configured;
+  const { data: settings } = await getGlobalSettings();
+  const fallback = (kind === "careers" ? settings?.careers_email : "") || settings?.contact_email || "";
+  return fallback.trim() ? [fallback.trim()] : [];
 }
 
 function formatSubmittedAt(value: string): string {
@@ -97,7 +120,7 @@ export async function sendEmail(message: EmailMessage): Promise<NotificationResu
   }
 
   const apiKey = envValue("RESEND_API_KEY");
-  const from = envValue("INQUIRY_NOTIFICATION_FROM");
+  const from = senderAddress();
   const recipients = message.to.map((value) => value.trim()).filter(Boolean);
 
   if (!apiKey || !from || recipients.length === 0) {
@@ -150,7 +173,7 @@ export async function sendInquiryNotification(
   inquiry: InquiryNotification
 ): Promise<NotificationResult> {
   return sendEmail({
-    to: notificationRecipients("inquiry"),
+    to: await studioRecipients("inquiry"),
     replyTo: inquiry.email,
     subject: `New Drawtiq inquiry — ${inquiry.service ?? "General"}`,
     text: plainTextBody(inquiry),
@@ -161,7 +184,7 @@ export async function sendInquiryNotification(
 export async function sendInquiryConfirmation(
   inquiry: Pick<InquiryNotification, "name" | "email" | "message">
 ): Promise<NotificationResult> {
-  const studio = notificationRecipients("inquiry")[0];
+  const studio = (await studioRecipients("inquiry"))[0];
   return sendEmail({
     to: [inquiry.email],
     ...(studio ? { replyTo: studio } : {}),

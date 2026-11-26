@@ -8,6 +8,7 @@ type Status = {
   apiKeySet: boolean;
   apiKeyLooksRight: boolean;
   from: string;
+  fromIsDefault: boolean;
   fromDomain: string;
   inquiryTo: string[];
   careersTo: string[];
@@ -41,9 +42,9 @@ export function EmailCheck({ status, siteDomain }: { status: Status; siteDomain:
         <Row
           ok={fromOk}
           label="INQUIRY_NOTIFICATION_FROM"
-          value={!status.from ? "Missing" : fromOk ? status.from : `${status.from} (must be an @${siteDomain} address)`}
+          value={fromOk ? `${status.from}${status.fromIsDefault ? " (default, not set in Hostinger)" : ""}` : `${status.from} (must be an @${siteDomain} address)`}
         />
-        <Row ok={status.inquiryTo.length > 0} label="INQUIRY_NOTIFICATION_TO" value={status.inquiryTo.join(", ") || "Missing"} />
+        <Row ok label="INQUIRY_NOTIFICATION_TO" value={status.inquiryTo.join(", ") || "Not set (uses the contact email in General settings)"} />
         <Row ok label="CAREERS_NOTIFICATION_TO" value={status.careersTo.join(", ") || "Not set (uses the inquiry inbox)"} />
       </ul>
       <p className="admin-field-hint">

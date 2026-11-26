@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { z } from "@/lib/validation/zod";
 import { getCareerRole } from "@/lib/content/careers";
 import { getGlobalSettings } from "@/lib/content/cms";
-import { notificationRecipients, sendEmail } from "@/lib/email/notify";
+import { sendEmail, studioRecipients } from "@/lib/email/notify";
 import { getSupabasePublicEnv, hasSupabaseEnv } from "@/lib/env";
 import { sanitizeMultiline, sanitizeSingleLine } from "@/lib/validation/inquiry";
 
@@ -150,7 +150,7 @@ export async function POST(request: Request) {
   }
 
   const [{ data: settings }, role] = await Promise.all([getGlobalSettings(), getCareerRole(input.role)]);
-  const studio = notificationRecipients("careers");
+  const studio = await studioRecipients("careers");
   const studioTo = studio.length ? studio : [settings?.careers_email || settings?.contact_email || "contact@drawtiq.com"];
   const roleTitle = role?.title ?? input.role.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const submittedAt = new Date().toUTCString();
